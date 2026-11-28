@@ -1,14 +1,27 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { BookingList } from "@/components/bookings/booking-list";
+import { MeetingLink } from "@/components/bookings/meeting-link";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { getDictionary } from "@/lib/dictionary";
 import { fill } from "@/lib/i18n";
 import type { Booking } from "@/lib/types";
 
-/** Dashboard card with the booking requests waiting for an answer (main org teachers only). */
-export async function BookingsSection({ pending }: { pending: Booking[] }) {
+export interface BookingsSectionProps {
+  pending: Booking[];
+  meetingUrl: string | null;
+}
+
+/**
+ * Dashboard card with the call link and the booking requests waiting for an answer (main org
+ * teachers only).
+ */
+export async function BookingsSection({
+  pending,
+  meetingUrl,
+}: BookingsSectionProps) {
   const t = (await getDictionary()).bookings;
 
   return (
@@ -30,12 +43,16 @@ export async function BookingsSection({ pending }: { pending: Booking[] }) {
         </Link>
       }
     >
-      <BookingList
-        bookings={pending}
-        emptyText={t.emptyPending}
-        clamp
-        className="-mr-2 max-h-112 overflow-y-auto pr-2"
-      />
+      <div className="flex flex-col gap-4">
+        <MeetingLink url={meetingUrl} />
+        <Separator />
+        <BookingList
+          bookings={pending}
+          emptyText={t.emptyPending}
+          clamp
+          className="-mr-2 max-h-112 overflow-y-auto pr-2"
+        />
+      </div>
     </DashboardSection>
   );
 }

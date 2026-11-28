@@ -12,6 +12,7 @@ export interface Organization {
   guid: string; // default gen_random_uuid()
   name: string; // 1–200 chars
   is_main: boolean; // default false
+  meeting_url: string | null; // https link, max 500 chars (db/2026-12-meeting-link.sql)
   created_at: Date; // timestamptz
 }
 
@@ -165,6 +166,26 @@ export const AVAILABILITY_CELL_MINUTES = 30;
 /** The availability grid's Prague hours: cells from 07:00 up to the one starting 20:30. */
 export const AVAILABILITY_FIRST_HOUR = 7;
 export const AVAILABILITY_END_HOUR = 21;
+
+export const MEETING_URL_MAX_LENGTH = 500;
+
+export const BOOKING_EMAIL_SUBJECT_MAX_LENGTH = 200;
+export const BOOKING_EMAIL_MESSAGE_MAX_LENGTH = 5000;
+export const BOOKING_EMAIL_SIGNATURE_MAX_LENGTH = 500;
+
+/** The plain-text parts of a booking email; the teacher can edit them before confirming. */
+export interface BookingEmailText {
+  subject: string;
+  message: string;
+  signature: string;
+}
+
+export interface BookingEmailDraft {
+  text: BookingEmailText;
+  /** What the app adds between the message and the signature, in the email's language. */
+  meeting: { label: string; url: string } | null;
+  calendar: { linkLabel: string; hint: string };
+}
 
 // public.booking_availability: PRIMARY KEY (organization_guid, starts_at)
 export interface BookingAvailabilityCell {

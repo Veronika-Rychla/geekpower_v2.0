@@ -18,7 +18,12 @@ import {
   requireUser,
   type CurrentUser,
 } from "@/lib/guards";
-import { sendBookingStatusEmail, sendSetPasswordEmail, setPasswordLink } from "@/lib/email";
+import {
+  bookingConfirmationDraft,
+  sendBookingStatusEmail,
+  sendSetPasswordEmail,
+  setPasswordLink,
+} from "@/lib/email";
 import { addDays, isDateString, pragueTimeToIso, toIso, weekStart } from "@/lib/dates";
 import { clientIpFromHeaders, createRateLimiter } from "@/lib/rate-limit";
 import { getDictionary, getLocale, type Dictionary } from "@/lib/dictionary";
@@ -38,10 +43,17 @@ import {
   ANNOUNCEMENT_TYPES,
   BLOG_POST_TYPES,
   AVAILABILITY_CELL_MINUTES,
+  BOOKING_EMAIL_MESSAGE_MAX_LENGTH,
+  BOOKING_EMAIL_SIGNATURE_MAX_LENGTH,
+  BOOKING_EMAIL_SUBJECT_MAX_LENGTH,
+  MEETING_URL_MAX_LENGTH,
   type AnnouncementType,
   type BlogPostType,
+  type BookingEmailDraft,
+  type BookingEmailText,
 } from "@/lib/types";
 import { BLOG_POSTS_CACHE_TAG } from "@/lib/blog";
+import { getMeetingUrl } from "@/lib/bookings";
 import {
   IMAGE_FOLDERS,
   signImageUpload,
@@ -1120,6 +1132,40 @@ export async function setWeekAvailability(
   return { success: true };
 }
 
+// Empty removes the link. "meet.google.com/…" as typed or copied gets https:// added.
+const meetingUrlSchema = z
+  .string()
+  .trim()
+  .transform((url) => (url && !url.includes("://") ? `https://${url}` : url))
+  .pipe(
+    z.union([
+      z.literal(""),
+      z
+        .url({ protocol: /^https$/, hostname: z.regexes.domain })
+        .max(MEETING_URL_MAX_LENGTH)
+        .regex(/^\S+$/),
+    ]),
+  );
+
+/** Saves the org's permanent call link, sent in booking confirmations from now on. */
+export async function setMeetingUrl(
+  urlInput: string,
+): Promise<{ success: true } | { success: false; error: string }> {
+  const teacher = await requireBookingManager();
+  const parsed = meetingUrlSchema.safeParse(urlInput);
+  if (!parsed.success) {
+    return { success: false, error: (await getDictionary()).bookings.meetingLink.invalid };
+  }
+
+  await sql`
+    UPDATE organizations SET meeting_url = ${parsed.data || null}
+    WHERE guid = ${teacher.organizationGuid}
+  `;
+
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
 /** Which status each teacher action moves a booking from. */
 const BOOKING_TRANSITIONS = {
   confirmed: ["pending"],
@@ -1127,18 +1173,73 @@ const BOOKING_TRANSITIONS = {
   cancelled: ["confirmed"],
 } as const;
 
+const bookingEmailSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1)
+    .max(BOOKING_EMAIL_SUBJECT_MAX_LENGTH)
+    .regex(/^[^\r\n]*$/),
+  message: z.string().trim().min(1).max(BOOKING_EMAIL_MESSAGE_MAX_LENGTH),
+  signature: z.string().trim().max(BOOKING_EMAIL_SIGNATURE_MAX_LENGTH),
+});
+
+/** What the booking emails need from a `bookings` row. */
+function toEmailedBooking(row: Record<string, unknown>) {
+  return {
+    guid: row.guid as string,
+    startsAt: toIso(row.starts_at),
+    name: row.name as string,
+    email: row.email as string,
+    locale: hasLocale(row.locale) ? row.locale : defaultLocale,
+  };
+}
+
+/** The standard confirmation email for a pending booking, to edit before confirming it. */
+export async function getBookingConfirmationDraft(
+  guidInput: string,
+): Promise<{ success: true; draft: BookingEmailDraft } | { success: false; error: string }> {
+  const teacher = await requireBookingManager();
+  const guid = parseOrThrow(guidSchema, guidInput);
+
+  const [row] = await sql`
+    SELECT guid, starts_at, name, email, locale FROM bookings
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid} AND status = 'pending'
+  `;
+  if (!row) {
+    return { success: false, error: (await getDictionary()).bookings.actionFailed };
+  }
+  const meetingUrl = await getMeetingUrl(teacher.organizationGuid);
+  return { success: true, draft: bookingConfirmationDraft(toEmailedBooking(row), meetingUrl) };
+}
+
 /**
  * Confirms or declines a pending booking, or cancels a confirmed one; declining and
- * cancelling free the slot. The visitor is emailed after the response is sent.
+ * cancelling free the slot. The visitor is emailed after the response is sent; a
+ * confirmation uses the teacher's `emailInput` instead of the standard wording if given.
  */
 export async function setBookingStatus(
   guidInput: string,
   statusInput: keyof typeof BOOKING_TRANSITIONS,
+  emailInput?: BookingEmailText,
 ): Promise<{ success: true } | { success: false; error: string }> {
   const teacher = await requireBookingManager();
   const guid = parseOrThrow(guidSchema, guidInput);
   const status = parseOrThrow(z.enum(["confirmed", "declined", "cancelled"]), statusInput);
   const from = [...BOOKING_TRANSITIONS[status]];
+
+  // Checked before the status changes, so a rejected text leaves the request pending
+  let text: BookingEmailText | undefined;
+  if (status === "confirmed" && emailInput !== undefined) {
+    const parsed = bookingEmailSchema.safeParse(emailInput);
+    if (!parsed.success) {
+      return { success: false, error: (await getDictionary()).bookings.email.invalid };
+    }
+    text = parsed.data;
+  }
+  // Read before the status changes too, so a failure leaves the request pending
+  const meetingUrl =
+    status === "confirmed" ? await getMeetingUrl(teacher.organizationGuid) : null;
 
   const [row] = await sql`
     UPDATE bookings SET status = ${status}
@@ -1149,16 +1250,10 @@ export async function setBookingStatus(
     return { success: false, error: (await getDictionary()).bookings.actionFailed };
   }
 
-  const booking = {
-    guid: row.guid as string,
-    startsAt: toIso(row.starts_at),
-    name: row.name as string,
-    email: row.email as string,
-    locale: hasLocale(row.locale) ? row.locale : defaultLocale,
-  };
+  const booking = toEmailedBooking(row);
   after(async () => {
     try {
-      await sendBookingStatusEmail(booking, status);
+      await sendBookingStatusEmail(booking, status, { meetingUrl, text });
     } catch (error) {
       console.error("[bookings] status email failed", error);
     }

@@ -157,6 +157,36 @@
     "keep": "Keep",
     "working": "Saving…",
     "actionFailed": "This booking has already changed. Reload the page.",
+    "email": {
+      "title": "Confirm the lesson with {name}?",
+      "intro": "Check the email and change anything you like. It goes to {email}.",
+      "writtenIn": { "cs": "The request came from the Czech website, so the email is in Czech.", "en": "The request came from the English website, so the email is in English." },
+      "subject": "Subject",
+      "message": "Message",
+      "messageHint": "Web addresses become clickable.",
+      "noMeetingUrl": "No call link is saved. Add one on the dashboard, or paste it into the message.",
+      "automatic": "Added automatically, together with the calendar file",
+      "signature": "Signature",
+      "reset": "Restore original text",
+      "send": "Confirm and send",
+      "sending": "Confirming…",
+      "loading": "Loading the email…",
+      "loadFailed": "The email couldn't be loaded. Close this window and try again.",
+      "sendFailed": "Confirming failed. Try again.",
+      "invalid": "Fill in the subject and the message, and keep them within the length limit."
+    },
+    "meetingLink": {
+      "title": "Call link",
+      "empty": "No link yet. Confirmations say you'll send it before the lesson.",
+      "add": "Add link",
+      "edit": "Edit the call link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "hint": "Paste a permanent link, for example from meet.google.com. It's sent in every confirmation. Emails already sent keep the old link. Leave empty to remove it.",
+      "invalid": "Enter a valid link starting with https://.",
+      "saveFailed": "Saving failed. Try again.",
+      "copyFailed": "Copying failed. Select the link and copy it yourself."
+    },
     "availability": {
       "title": "Free slots",
       "intro": "Click the half hours when visitors can book. A lesson takes an hour, so it can start at any open half hour followed by another open one. Hold the mouse button to mark several cells.",
@@ -458,6 +488,8 @@
     "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same."
   },
   "bookingEmail": {
+    "joinCall": "Link to the call",
+    "confirmedBodyWithLink": "Your lesson is confirmed for {date}, {time} (Prague time). Join it through the link below.",
     "confirmedSubject": "Your GeekPower lesson is confirmed: {date}",
     "confirmedBody": "Your lesson is confirmed for {date}, {time} (Prague time). I'll send you the link to the call before the lesson.",
     "addToCalendar": "Add to Google Calendar",
