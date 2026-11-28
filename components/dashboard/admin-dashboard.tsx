@@ -1,4 +1,5 @@
-import type { AnnouncementView, BlogMessage, ContactMessage } from "@/lib/types";
+import type { AnnouncementView, BlogMessage, Booking, ContactMessage } from "@/lib/types";
+import { BookingsSection } from "@/components/bookings/bookings-section";
 import { AnnouncementDialog } from "@/components/announcements/announcement-dialog";
 import { AnnouncementList } from "@/components/announcements/announcement-list";
 import { BlogPostList, NewBlogPostLink } from "@/components/blog/blog-post-list";
@@ -10,9 +11,11 @@ interface AdminDashboardProps {
   announcements: AnnouncementView[];
   blogPosts: BlogMessage[];
   contactMessages: ContactMessage[];
+  /** Pending booking requests; null outside the main org. */
+  pendingBookings: Booking[] | null;
 }
 
-export async function AdminDashboard({ announcements, blogPosts, contactMessages }: AdminDashboardProps) {
+export async function AdminDashboard({ announcements, blogPosts, contactMessages, pendingBookings }: AdminDashboardProps) {
   const t = (await getDictionary()).dashboard;
 
   return (
@@ -25,6 +28,7 @@ export async function AdminDashboard({ announcements, blogPosts, contactMessages
         <DashboardSection title={t.blog} actions={<NewBlogPostLink />}>
           <BlogPostList posts={blogPosts} canManage />
         </DashboardSection>
+        {pendingBookings && <BookingsSection pending={pendingBookings} />}
         <ContactMessagesSection messages={contactMessages} canDelete />
       </div>
     </div>

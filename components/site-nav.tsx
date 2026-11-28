@@ -5,7 +5,8 @@ import { useSession } from "next-auth/react";
 import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n-provider";
 
-export function useNavLinks() {
+/** `showBookings`: the user manages the website's bookings (canManageBookings, decided on the server). */
+export function useNavLinks(showBookings = false) {
   const { data: session } = useSession();
   const t = useDictionary().nav;
 
@@ -18,6 +19,7 @@ export function useNavLinks() {
     ...(hasTeacherAccess(session.user.role)
       ? [{ href: "/students", label: t.students }]
       : []),
+    ...(showBookings ? [{ href: "/bookings", label: t.bookings }] : []),
     { href: "/practice", label: t.practice },
     { href: "/dictionary", label: t.dictionary },
     { href: "/extra", label: t.extra },
@@ -28,8 +30,8 @@ export function useNavLinks() {
   ];
 }
 
-export function SiteNav() {
-  const links = useNavLinks();
+export function SiteNav({ showBookings = false }: { showBookings?: boolean }) {
+  const links = useNavLinks(showBookings);
 
   if (!links) {
     return null;

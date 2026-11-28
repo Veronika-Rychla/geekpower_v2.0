@@ -1,0 +1,41 @@
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+import { BookingList } from "@/components/bookings/booking-list";
+import { DashboardSection } from "@/components/dashboard/dashboard-section";
+import { getDictionary } from "@/lib/dictionary";
+import { fill } from "@/lib/i18n";
+import type { Booking } from "@/lib/types";
+
+/** Dashboard card with the booking requests waiting for an answer (main org teachers only). */
+export async function BookingsSection({ pending }: { pending: Booking[] }) {
+  const t = (await getDictionary()).bookings;
+
+  return (
+    <DashboardSection
+      title={
+        <span className="flex items-center gap-2">
+          {t.title}
+          <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 tabular-nums dark:text-amber-300">
+            {fill(t.pendingCount, { count: pending.length })}
+          </span>
+        </span>
+      }
+      actions={
+        <Link
+          href="/bookings"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {t.openAll}
+        </Link>
+      }
+    >
+      <BookingList
+        bookings={pending}
+        emptyText={t.emptyPending}
+        clamp
+        className="-mr-2 max-h-112 overflow-y-auto pr-2"
+      />
+    </DashboardSection>
+  );
+}

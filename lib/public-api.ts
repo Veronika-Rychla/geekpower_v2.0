@@ -35,15 +35,19 @@ function baseHeaders(request: Request, cacheControl: string): Headers {
   return headers;
 }
 
-/** JSON response with CORS and security headers. Errors are never cached. */
+/**
+ * JSON response with CORS and security headers. Errors are never cached; pass
+ * `{ cache: false }` for data that must always be fresh (e.g. free booking slots).
+ */
 export function publicJson(
   request: Request,
   body: unknown,
   status = 200,
+  { cache = true }: { cache?: boolean } = {},
 ): Response {
   return Response.json(body, {
     status,
-    headers: baseHeaders(request, status === 200 ? CACHEABLE : "no-store"),
+    headers: baseHeaders(request, cache && status === 200 ? CACHEABLE : "no-store"),
   });
 }
 

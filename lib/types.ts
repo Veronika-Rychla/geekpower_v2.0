@@ -7,7 +7,7 @@ export type Role = "Admin" | "Teacher" | "User";
 // public.organizations: a group of teachers sharing students and content.
 // Every user and every lesson, blog post, announcement and contact message belongs to one.
 // UNIQUE INDEX on is_main WHERE is_main: at most one main org (GeekPower), which owns
-// the public website's blog and the contact-form messages.
+// the public website's blog, the contact-form messages and the lesson bookings.
 export interface Organization {
   guid: string; // default gen_random_uuid()
   name: string; // 1–200 chars
@@ -145,6 +145,63 @@ export interface ContactMessage {
   message: string;
   createdAt: string; // timestamptz
   resolved: boolean;
+}
+
+// --- Lesson bookings from the public website (main org only, db/2026-12-bookings.sql) ---
+
+/** Course ids as the website names them; only open courses can be booked. */
+export const BOOKING_COURSES = ["it"] as const;
+export const BOOKING_LEVELS = ["A2", "B1", "B2", "C1", "unsure"] as const;
+export const BOOKING_GOALS = ["interview", "meetings", "writing", "presentations", "smalltalk", "other"] as const;
+export const BOOKING_STATUSES = ["pending", "confirmed", "declined", "cancelled"] as const;
+export type BookingCourse = (typeof BOOKING_COURSES)[number];
+export type BookingLevel = (typeof BOOKING_LEVELS)[number];
+export type BookingGoal = (typeof BOOKING_GOALS)[number];
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+/** A lesson always lasts an hour: two consecutive half-hour availability cells. */
+export const LESSON_MINUTES = 60;
+export const AVAILABILITY_CELL_MINUTES = 30;
+/** The availability grid's Prague hours: cells from 07:00 up to the one starting 20:30. */
+export const AVAILABILITY_FIRST_HOUR = 7;
+export const AVAILABILITY_END_HOUR = 21;
+
+// public.booking_availability: PRIMARY KEY (organization_guid, starts_at)
+export interface BookingAvailabilityCell {
+  organization_guid: string; // FK organizations ON DELETE CASCADE
+  starts_at: Date; // timestamptz, on :00 or :30
+  created_by: string | null; // FK users ON DELETE SET NULL
+}
+
+// public.bookings: EXCLUDE (bookings_no_overlap) overlapping [starts_at, ends_at) while pending/confirmed
+export interface BookingRow {
+  guid: string;
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
+  starts_at: Date; // timestamptz
+  ends_at: Date; // timestamptz, CHECK = starts_at + 1 hour (stored so the exclusion index can use it)
+  name: string;
+  email: string;
+  course: string;
+  level: string | null;
+  goals: string[];
+  message: string | null;
+  locale: Locale; // the visitor's website language, for the status emails
+  status: BookingStatus; // default 'pending'
+  created_at: Date; // timestamptz
+}
+
+export interface Booking {
+  guid: string;
+  startsAt: string;
+  name: string;
+  email: string;
+  course: string;
+  level: string | null;
+  goals: string[];
+  message: string | null;
+  locale: Locale;
+  status: BookingStatus;
+  createdAt: string;
 }
 
 export const BLOG_POST_TYPES = [

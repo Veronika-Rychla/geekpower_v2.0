@@ -27,6 +27,7 @@
     "dictionary": "Slovník",
     "extra": "Extra",
     "blog": "Blog",
+    "bookings": "Rezervace",
     "toggleMenu": "Otevřít nebo zavřít menu",
     "admin": "Administrace"
   },
@@ -101,7 +102,8 @@
     "teacherTitle": "Přehled učitele",
     "userTitle": "Přehled",
     "announcements": "Oznámení",
-    "blog": "Blog"
+    "blog": "Blog",
+    "bookings": "Rezervace"
   },
   "announcements": {
     "empty": "Zatím žádná oznámení.",
@@ -126,6 +128,56 @@
     "summary": "Celkem {total}, nevyřízené: {unresolved}",
     "markResolved": "Označit jako vyřízené",
     "markUnresolved": "Označit jako nevyřízené"
+  },
+  "bookings": {
+    "title": "Rezervace",
+    "intro": "Žádosti o lekci z webu. Potvrzení nebo odmítnutí odejde návštěvníkovi e-mailem.",
+    "freeSlots": "Volné termíny",
+    "pendingTitle": "Čeká na tebe",
+    "upcomingTitle": "Nadcházející lekce",
+    "pastTitle": "Proběhlé a uzavřené",
+    "emptyPending": "Žádné čekající žádosti.",
+    "emptyUpcoming": "Žádné nadcházející lekce.",
+    "emptyPast": "Zatím nic.",
+    "pendingCount": "{count} čeká",
+    "openAll": "Všechny rezervace",
+    "statuses": { "pending": "Čeká", "confirmed": "Potvrzeno", "declined": "Odmítnuto", "cancelled": "Zrušeno", "expired": "Propadlo" },
+    "courses": { "it": "IT angličtina", "ja": "Japonština", "cz": "Čeština pro cizince" },
+    "levels": { "A2": "A2", "B1": "B1", "B2": "B2", "C1": "C1", "unsure": "Neví" },
+    "goals": { "interview": "Pohovor", "meetings": "Meetingy", "writing": "Psaní", "presentations": "Prezentace", "smalltalk": "Small talk", "other": "Jiné" },
+    "level": "Úroveň",
+    "lessonTime": "{date}, {time}",
+    "requested": "Odesláno {date}",
+    "confirm": "Potvrdit",
+    "decline": "Odmítnout",
+    "cancel": "Zrušit lekci",
+    "declineTitle": "Odmítnout žádost od {name}?",
+    "cancelTitle": "Zrušit lekci s {name}?",
+    "statusDialogBody": "{name} dostane e-mail a termín se na webu znovu uvolní.",
+    "keep": "Ponechat",
+    "working": "Ukládám…",
+    "actionFailed": "Tahle rezervace se mezitím změnila. Obnov stránku.",
+    "availability": {
+      "title": "Volné termíny",
+      "intro": "Klikni na půlhodiny, kdy si návštěvníci můžou lekci zarezervovat. Lekce trvá hodinu, takže může začít v každé volné půlhodině, po které následuje další volná. Podržením tlačítka myši označíš víc políček najednou.",
+      "pragueTime": "Pražský čas",
+      "previousWeek": "Předchozí týden",
+      "nextWeek": "Další týden",
+      "thisWeek": "Tento týden",
+      "copyPrevious": "Zkopírovat minulý týden",
+      "clear": "Vymazat týden",
+      "save": "Uložit",
+      "saving": "Ukládám…",
+      "saved": "Uloženo",
+      "unsaved": "Neuložené změny",
+      "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
+      "legendOpen": "Volno",
+      "legendBooked": "Rezervováno",
+      "legendClosed": "Zavřeno",
+      "back": "Rezervace",
+      "bookedBy": "Rezervace: {name}",
+      "leaveWarning": "Máš neuložené změny. Opravdu odejít?"
+    }
   },
   "deleteDialog": {
     "body": "„{title}“ zmizí pro všechny. Nejde to vrátit zpět.",
@@ -404,5 +456,18 @@
     "resetPasswordSubject": "Obnovení hesla do GeekPower",
     "resetPasswordBody": "Někdo (nejspíš ty) požádal o nové heslo k tvému účtu GeekPower. Nové heslo si nastavíš kliknutím na odkaz níže:",
     "notRequested": "Pokud jsi o nové heslo nežádal(a), tento e-mail ignoruj. Tvoje heslo zůstane beze změny."
+  },
+  "bookingEmail": {
+    "confirmedSubject": "Tvoje lekce GeekPower je potvrzená: {date}",
+    "confirmedBody": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Odkaz na hovor ti pošlu před lekcí.",
+    "addToCalendar": "Přidat do Google Kalendáře",
+    "calendarHint": "Pozvánku máš i v příloze, takže si ji přidáš do jakéhokoli kalendáře.",
+    "declinedSubject": "Tvoje žádost o lekci GeekPower",
+    "declinedBody": "Bohužel mi termín {date}, {time} (pražský čas) nevyjde. Vyber si prosím jiný tady:",
+    "cancelledSubject": "Tvoje lekce GeekPower je zrušená",
+    "cancelledBody": "Bohužel musím lekci {date}, {time} (pražský čas) zrušit. Vyber si prosím jiný termín tady:",
+    "eventTitle": "Lekce GeekPower",
+    "eventDescription": "Individuální lekce angličtiny s GeekPower (60 min).",
+    "signature": "Veronika, GeekPower"
   }
 }
