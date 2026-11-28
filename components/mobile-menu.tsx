@@ -7,7 +7,11 @@ import { Menu, X } from "lucide-react";
 import { useNavLinks } from "@/components/site-nav";
 import { useDictionary } from "@/components/i18n-provider";
 
-export function MobileMenu({ showBookings = false }: { showBookings?: boolean }) {
+export function MobileMenu({
+  showBookings = false,
+}: {
+  showBookings?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const links = useNavLinks(showBookings);
   const t = useDictionary().nav;

@@ -11,7 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionary()).editor.editSection };
 }
 
-export default async function EditSublessonPage({ params }: PageProps<"/lesson-editor/[sublessonGuid]">) {
+export default async function EditSublessonPage({
+  params,
+}: PageProps<"/lesson-editor/[sublessonGuid]">) {
   const user = await getCurrentUser();
   if (!user || !hasTeacherAccess(user.role)) {
     notFound();

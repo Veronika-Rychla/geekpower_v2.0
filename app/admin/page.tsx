@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { OrganizationDialog } from "@/components/admin/organization-dialog";
 import { TeacherDialog } from "@/components/admin/teacher-dialog";
 import { getCurrentUser } from "@/lib/guards";
@@ -45,14 +50,21 @@ export default async function AdminPage() {
                   <CardTitle>
                     {org.name}
                     {org.isMain && (
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">{t.mainOrganization}</span>
+                      <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        {t.mainOrganization}
+                      </span>
                     )}
                   </CardTitle>
                   <CardDescription>
-                    {fill(t.organizationCounts, { teachers: org.teacherCount, students: org.studentCount })}
+                    {fill(t.organizationCounts, {
+                      teachers: org.teacherCount,
+                      students: org.studentCount,
+                    })}
                   </CardDescription>
                 </div>
-                <OrganizationDialog organization={{ guid: org.guid, name: org.name }} />
+                <OrganizationDialog
+                  organization={{ guid: org.guid, name: org.name }}
+                />
               </div>
             </CardHeader>
           </Card>
@@ -73,7 +85,8 @@ export default async function AdminPage() {
                     {teacher.firstName} {teacher.lastName}
                   </CardTitle>
                   <CardDescription>
-                    {teacher.email} · {dictionary.students.statuses[teacher.status]}
+                    {teacher.email} ·{" "}
+                    {dictionary.students.statuses[teacher.status]}
                   </CardDescription>
                   <CardDescription>{teacher.organizationName}</CardDescription>
                 </div>
@@ -82,7 +95,9 @@ export default async function AdminPage() {
             </CardHeader>
           </Card>
         ))}
-        {teachers.length === 0 && <p className="text-sm text-muted-foreground">{t.noTeachers}</p>}
+        {teachers.length === 0 && (
+          <p className="text-sm text-muted-foreground">{t.noTeachers}</p>
+        )}
       </section>
     </div>
   );

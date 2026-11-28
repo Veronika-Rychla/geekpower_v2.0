@@ -1,8 +1,15 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { SetPasswordForm } from "@/components/set-password-form";
 import { getDictionary } from "@/lib/dictionary";
 
-export default async function SetPasswordPage({ searchParams }: PageProps<"/set-password">) {
+export default async function SetPasswordPage({
+  searchParams,
+}: PageProps<"/set-password">) {
   const { token } = await searchParams;
   const t = (await getDictionary()).setPassword;
 

@@ -25,10 +25,15 @@ const CONNECT_ERROR_CODES = new Set([
 
 function isConnectError(error: unknown): boolean {
   const cause = (error as { cause?: { code?: string } } | null)?.cause;
-  return error instanceof TypeError && CONNECT_ERROR_CODES.has(cause?.code ?? "");
+  return (
+    error instanceof TypeError && CONNECT_ERROR_CODES.has(cause?.code ?? "")
+  );
 }
 
-async function fetchWithRetry(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+async function fetchWithRetry(
+  input: string | URL | Request,
+  init?: RequestInit,
+): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fetch(input, init);
@@ -37,7 +42,9 @@ async function fetchWithRetry(input: string | URL | Request, init?: RequestInit)
       if (delay === undefined || !isConnectError(error)) {
         throw error;
       }
-      console.warn(`Neon connection failed (${(error as { cause?: { code?: string } }).cause?.code}), retrying in ${delay} ms`);
+      console.warn(
+        `Neon connection failed (${(error as { cause?: { code?: string } }).cause?.code}), retrying in ${delay} ms`,
+      );
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }

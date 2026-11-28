@@ -56,8 +56,37 @@
     "cancel": "Cancel",
     "reset": "Reset to default",
     "presetsLabel": "Presets",
-    "presets": { "amethyst": "Amethyst", "violet": "Violet", "royal": "Royal", "indigo": "Indigo", "iris": "Iris", "wisteria": "Wisteria", "neon": "Neon", "orchid": "Orchid", "dusk": "Dusk", "plum": "Plum", "eggplant": "Eggplant", "mauve": "Mauve", "midnight": "Midnight", "ultraviolet": "Ultraviolet", "nebula": "Nebula", "obsidian": "Obsidian", "galaxy": "Galaxy", "velvet": "Velvet", "lavender": "Lavender", "lilac": "Lilac", "heather": "Heather" },
-    "colors": { "bg": "Background", "surface": "Surface", "text": "Text", "accent": "Accent", "neutral": "Neutral", "section-glow": "Glow" }
+    "presets": {
+      "amethyst": "Amethyst",
+      "violet": "Violet",
+      "royal": "Royal",
+      "indigo": "Indigo",
+      "iris": "Iris",
+      "wisteria": "Wisteria",
+      "neon": "Neon",
+      "orchid": "Orchid",
+      "dusk": "Dusk",
+      "plum": "Plum",
+      "eggplant": "Eggplant",
+      "mauve": "Mauve",
+      "midnight": "Midnight",
+      "ultraviolet": "Ultraviolet",
+      "nebula": "Nebula",
+      "obsidian": "Obsidian",
+      "galaxy": "Galaxy",
+      "velvet": "Velvet",
+      "lavender": "Lavender",
+      "lilac": "Lilac",
+      "heather": "Heather"
+    },
+    "colors": {
+      "bg": "Background",
+      "surface": "Surface",
+      "text": "Text",
+      "accent": "Accent",
+      "neutral": "Neutral",
+      "section-glow": "Glow"
+    }
   },
   "login": {
     "title": "Welcome back",
@@ -141,10 +170,33 @@
     "emptyPast": "Nothing here yet.",
     "pendingCount": "{count} waiting",
     "openAll": "All bookings",
-    "statuses": { "pending": "Waiting", "confirmed": "Confirmed", "declined": "Declined", "cancelled": "Cancelled", "expired": "Expired" },
-    "courses": { "it": "IT English", "ja": "Japanese", "cz": "Czech for foreigners" },
-    "levels": { "A2": "A2", "B1": "B1", "B2": "B2", "C1": "C1", "unsure": "Not sure" },
-    "goals": { "interview": "Interview", "meetings": "Meetings", "writing": "Writing", "presentations": "Presentations", "smalltalk": "Small talk", "other": "Other" },
+    "statuses": {
+      "pending": "Waiting",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "courses": {
+      "it": "IT English",
+      "ja": "Japanese",
+      "cz": "Czech for foreigners"
+    },
+    "levels": {
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1",
+      "unsure": "Not sure"
+    },
+    "goals": {
+      "interview": "Interview",
+      "meetings": "Meetings",
+      "writing": "Writing",
+      "presentations": "Presentations",
+      "smalltalk": "Small talk",
+      "other": "Other"
+    },
     "level": "Level",
     "lessonTime": "{date}, {time}",
     "requested": "Requested {date}",
@@ -160,7 +212,10 @@
     "email": {
       "title": "Confirm the lesson with {name}?",
       "intro": "Check the email and change anything you like. It goes to {email}.",
-      "writtenIn": { "cs": "The request came from the Czech website, so the email is in Czech.", "en": "The request came from the English website, so the email is in English." },
+      "writtenIn": {
+        "cs": "The request came from the Czech website, so the email is in Czech.",
+        "en": "The request came from the English website, so the email is in English."
+      },
       "subject": "Subject",
       "message": "Message",
       "messageHint": "Web addresses become clickable.",
@@ -216,9 +271,18 @@
     "delete": "Delete",
     "deleting": "Deleting…",
     "items": {
-      "announcement": { "button": "Delete announcement", "title": "Delete this announcement?" },
-      "blogPost": { "button": "Delete blog post", "title": "Delete this blog post?" },
-      "contactMessage": { "button": "Delete contact message", "title": "Delete this contact message?" },
+      "announcement": {
+        "button": "Delete announcement",
+        "title": "Delete this announcement?"
+      },
+      "blogPost": {
+        "button": "Delete blog post",
+        "title": "Delete this blog post?"
+      },
+      "contactMessage": {
+        "button": "Delete contact message",
+        "title": "Delete this contact message?"
+      },
       "lesson": { "button": "Delete lesson", "title": "Delete this lesson?" },
       "section": { "button": "Delete section", "title": "Delete this section?" }
     }
@@ -242,7 +306,13 @@
     "messageRequired": "Message is required",
     "messageHint": "Markdown · paste or drop images to upload",
     "messagePlaceholder": "Write in Markdown… Paste (Ctrl+V) or drop images here.",
-    "types": { "Vocabulary": "Vocabulary", "Meetings": "Meetings", "Career": "Career", "Study skills": "Study skills", "Opinion": "Opinion" }
+    "types": {
+      "Vocabulary": "Vocabulary",
+      "Meetings": "Meetings",
+      "Career": "Career",
+      "Study skills": "Study skills",
+      "Opinion": "Opinion"
+    }
   },
   "markdownEditor": {
     "write": "Write",
@@ -349,7 +419,10 @@
     "update": "Update quiz",
     "markdownHint": "The question and options can use Markdown, e.g. **bold** or `code`.",
     "kinds": {
-      "choice": { "label": "Multiple choice", "description": "One question, one correct answer." }
+      "choice": {
+        "label": "Multiple choice",
+        "description": "One question, one correct answer."
+      }
     },
     "choice": {
       "question": "Question",

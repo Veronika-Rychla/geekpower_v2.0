@@ -6,10 +6,17 @@ import { AnnouncementDialog } from "@/components/announcements/announcement-dial
 import { DeleteDialog } from "@/components/delete-dialog";
 import { deleteAnnouncement } from "@/lib/actions";
 
-const TYPE_STYLES: Record<AnnouncementType, { border: string; badge: string }> = {
-  Announcement: { border: "border-l-sky-500", badge: "bg-sky-500/10 text-sky-700 dark:text-sky-300" },
-  Update: { border: "border-l-emerald-500", badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" },
-};
+const TYPE_STYLES: Record<AnnouncementType, { border: string; badge: string }> =
+  {
+    Announcement: {
+      border: "border-l-sky-500",
+      badge: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
+    },
+    Update: {
+      border: "border-l-emerald-500",
+      badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    },
+  };
 
 interface AnnouncementListProps {
   announcements: AnnouncementView[];
@@ -17,8 +24,14 @@ interface AnnouncementListProps {
   canManage?: boolean;
 }
 
-export async function AnnouncementList({ announcements, canManage = false }: AnnouncementListProps) {
-  const [{ announcements: t, common }, locale] = await Promise.all([getDictionary(), getLocale()]);
+export async function AnnouncementList({
+  announcements,
+  canManage = false,
+}: AnnouncementListProps) {
+  const [{ announcements: t, common }, locale] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+  ]);
 
   if (announcements.length === 0) {
     return <p className="text-sm text-muted-foreground">{t.empty}</p>;
@@ -36,7 +49,12 @@ export async function AnnouncementList({ announcements, canManage = false }: Ann
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-col items-start gap-1">
-              <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", TYPE_STYLES[announcement.type].badge)}>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-xs font-medium",
+                  TYPE_STYLES[announcement.type].badge,
+                )}
+              >
                 {t.types[announcement.type]}
               </span>
               <h3 className="font-medium">{announcement.title}</h3>
@@ -52,9 +70,12 @@ export async function AnnouncementList({ announcements, canManage = false }: Ann
               </div>
             )}
           </div>
-          <p className="whitespace-pre-wrap text-muted-foreground">{announcement.body}</p>
+          <p className="whitespace-pre-wrap text-muted-foreground">
+            {announcement.body}
+          </p>
           <p className="text-right text-xs text-muted-foreground">
-            {announcement.authorName} · {formatDateTime(announcement.createdAt, locale)}
+            {announcement.authorName} ·{" "}
+            {formatDateTime(announcement.createdAt, locale)}
             {announcement.updatedAt && common.edited}
           </p>
         </li>

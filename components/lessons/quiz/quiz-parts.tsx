@@ -1,4 +1,9 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 /*
  * `<Question>` and `<Option>` inside a quiz. They never render on their own:
@@ -47,7 +52,10 @@ export function readChoiceQuizParts(children: ReactNode): {
       if (element.type === QuizQuestion) {
         question = element.props.children;
       } else if (element.type === QuizOption) {
-        options.push({ id: element.props.id ?? "", content: element.props.children });
+        options.push({
+          id: element.props.id ?? "",
+          content: element.props.children,
+        });
       } else {
         walk(element.props.children);
       }

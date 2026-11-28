@@ -3,7 +3,12 @@ import Link from "next/link";
 
 import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { CreateStudentDialog } from "@/components/students/create-student-dialog";
 import { getStudents } from "@/lib/lessons";
 import { getDictionary } from "@/lib/dictionary";
@@ -32,7 +37,9 @@ export default async function StudentsPage() {
           <Link key={student.guid} href={`/students/${student.guid}`}>
             <Card className="transition-colors hover:bg-muted">
               <CardHeader>
-                <CardTitle>{student.firstName} {student.lastName}</CardTitle>
+                <CardTitle>
+                  {student.firstName} {student.lastName}
+                </CardTitle>
                 <CardDescription>{student.email}</CardDescription>
                 <CardDescription>
                   {fill(t.progress, {

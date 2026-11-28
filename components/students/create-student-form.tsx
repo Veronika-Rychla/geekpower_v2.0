@@ -18,7 +18,12 @@ export function CreateStudentForm() {
       submittingLabel={t.creating}
       defaultValues={{}}
       onSubmit={async ({ firstName, lastName, email, status }) => {
-        const result = await createStudent({ firstName, lastName, email, status });
+        const result = await createStudent({
+          firstName,
+          lastName,
+          email,
+          status,
+        });
         if ("error" in result) return result.error;
         router.push(`/students/${result.guid}`);
         return null;

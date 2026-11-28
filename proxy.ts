@@ -8,7 +8,11 @@ const OPEN_PATH_PREFIXES = ["/blog"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
-  if (OPEN_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+  if (
+    OPEN_PATH_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
     return;
   }
 
@@ -25,5 +29,7 @@ export default auth((req) => {
 
 export const config = {
   // The tab icons (app/favicon.ico, icon.svg, apple-icon.png) must load signed out too.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)",
+  ],
 };

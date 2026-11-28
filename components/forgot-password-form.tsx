@@ -44,7 +44,10 @@ export function ForgotPasswordForm() {
           <CardDescription>{t.sentDescription}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <Link
+            href="/"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
             {t.backToLogin}
           </Link>
         </CardContent>
@@ -69,7 +72,9 @@ export function ForgotPasswordForm() {
               aria-invalid={!!errors.email}
               {...register("email", { required: t.emailRequired })}
             />
-            {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email.message}</p>
+            )}
           </div>
 
           <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>

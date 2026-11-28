@@ -2,7 +2,11 @@
 
 import { useLayoutEffect, useState, type ReactElement } from "react";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface ClampedTextProps {
   text: string;
@@ -20,7 +24,10 @@ export function ClampedText({ text, render }: ClampedTextProps) {
     if (!el) return;
 
     const measure = () =>
-      setIsClamped(el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+      setIsClamped(
+        el.scrollHeight > el.clientHeight + 1 ||
+          el.scrollWidth > el.clientWidth + 1,
+      );
 
     measure();
     // Width changes (window resize, layout shifts) change how many lines the text needs
@@ -41,7 +48,9 @@ export function ClampedText({ text, render }: ClampedTextProps) {
         hoverable, so long text can be scrolled.
       */}
       <TooltipContent className="block w-max max-w-[min(28rem,calc(100vw-2rem))]">
-        <div className="max-h-80 overflow-y-auto overscroll-contain break-words whitespace-pre-wrap">{text}</div>
+        <div className="max-h-80 overflow-y-auto overscroll-contain break-words whitespace-pre-wrap">
+          {text}
+        </div>
       </TooltipContent>
     </Tooltip>
   );

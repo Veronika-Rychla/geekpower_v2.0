@@ -24,17 +24,20 @@ export default async function DashboardPage() {
   // Drafts are visible only to the people who can manage posts
   // Contact messages hold visitors' personal data, so students never load them
   // Bookings exist only in the main org; null hides the section elsewhere
-  const [announcements, blogPosts, contactMessages, bookings] = await Promise.all([
-    getAnnouncements(org),
-    getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
-    isTeacher ? getContactMessages(org) : Promise.resolve([]),
-    canManageBookings(user)
-      ? Promise.all([getPendingBookings(org), getMeetingUrl(org)]).then(([pending, meetingUrl]) => ({
-          pending,
-          meetingUrl,
-        }))
-      : Promise.resolve(null),
-  ]);
+  const [announcements, blogPosts, contactMessages, bookings] =
+    await Promise.all([
+      getAnnouncements(org),
+      getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
+      isTeacher ? getContactMessages(org) : Promise.resolve([]),
+      canManageBookings(user)
+        ? Promise.all([getPendingBookings(org), getMeetingUrl(org)]).then(
+            ([pending, meetingUrl]) => ({
+              pending,
+              meetingUrl,
+            }),
+          )
+        : Promise.resolve(null),
+    ]);
 
   if (isAdmin) {
     return (
