@@ -157,6 +157,36 @@
     "keep": "Ponechat",
     "working": "Ukládám…",
     "actionFailed": "Tahle rezervace se mezitím změnila. Obnov stránku.",
+    "email": {
+      "title": "Potvrdit lekci s {name}?",
+      "intro": "Zkontroluj e-mail a uprav, co chceš. Odejde na {email}.",
+      "writtenIn": { "cs": "Žádost přišla z české verze webu, takže e-mail je česky.", "en": "Žádost přišla z anglické verze webu, takže e-mail je anglicky." },
+      "subject": "Předmět",
+      "message": "Text e-mailu",
+      "messageHint": "Webové adresy budou klikatelné.",
+      "noMeetingUrl": "Není uložený žádný odkaz na hovor. Přidej ho na nástěnce, nebo ho vlož do textu.",
+      "automatic": "Doplní se automaticky, spolu se souborem do kalendáře",
+      "signature": "Podpis",
+      "reset": "Vrátit původní text",
+      "send": "Potvrdit a odeslat",
+      "sending": "Potvrzuji…",
+      "loading": "Načítám e-mail…",
+      "loadFailed": "E-mail se nepodařilo načíst. Zavři okno a zkus to znovu.",
+      "sendFailed": "Potvrzení se nepovedlo. Zkus to znovu.",
+      "invalid": "Vyplň předmět i text a nepřekroč povolenou délku."
+    },
+    "meetingLink": {
+      "title": "Odkaz na hovor",
+      "empty": "Zatím žádný odkaz. V potvrzení stojí, že ho pošleš před lekcí.",
+      "add": "Přidat odkaz",
+      "edit": "Upravit odkaz na hovor",
+      "copy": "Zkopírovat odkaz",
+      "copied": "Zkopírováno",
+      "hint": "Vlož trvalý odkaz, třeba z meet.google.com. Posílá se v každém potvrzení. Už odeslané e-maily mají původní odkaz. Prázdné pole odkaz smaže.",
+      "invalid": "Zadej platný odkaz začínající https://.",
+      "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
+      "copyFailed": "Kopírování se nepovedlo. Označ odkaz a zkopíruj ho ručně."
+    },
     "availability": {
       "title": "Volné termíny",
       "intro": "Klikni na půlhodiny, kdy si návštěvníci můžou lekci zarezervovat. Lekce trvá hodinu, takže může začít v každé volné půlhodině, po které následuje další volná. Podržením tlačítka myši označíš víc políček najednou.",
@@ -458,6 +488,8 @@
     "notRequested": "Pokud jsi o nové heslo nežádal(a), tento e-mail ignoruj. Tvoje heslo zůstane beze změny."
   },
   "bookingEmail": {
+    "joinCall": "Odkaz na hovor",
+    "confirmedBodyWithLink": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Připojíš se přes odkaz níže.",
     "confirmedSubject": "Tvoje lekce GeekPower je potvrzená: {date}",
     "confirmedBody": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Odkaz na hovor ti pošlu před lekcí.",
     "addToCalendar": "Přidat do Google Kalendáře",
