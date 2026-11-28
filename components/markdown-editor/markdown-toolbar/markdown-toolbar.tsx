@@ -1,0 +1,71 @@
+"use client";
+
+import type { ReactNode, RefObject } from "react";
+import { ImageIcon, SquarePlay } from "lucide-react";
+
+import { Separator } from "@/components/ui/separator";
+import { useDictionary } from "@/components/i18n-provider";
+import { FORMAT_ACTIONS, type ToolbarAction } from "./constants";
+import { ToolbarButton } from "./toolbar-button";
+import { useYoutubeInsert } from "./use-youtube-insert";
+import { YoutubeDialog } from "./youtube-dialog";
+
+interface MarkdownToolbarProps {
+  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  onPickImage: () => void;
+  /** Extra buttons after the built-in ones (e.g. the lesson editor's quiz button). */
+  children?: ReactNode;
+}
+
+export function MarkdownToolbar({
+  textareaRef,
+  onPickImage,
+  children,
+}: MarkdownToolbarProps) {
+  const dictionary = useDictionary();
+  const t = dictionary.markdownEditor;
+  const youtube = useYoutubeInsert(textareaRef);
+
+  function run(action: ToolbarAction) {
+    if (textareaRef.current) {
+      action.run(textareaRef.current);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-0.5 border-b border-input p-1">
+      {FORMAT_ACTIONS.map((group, i) => (
+        <div key={i} className="flex items-center gap-0.5">
+          {i > 0 && (
+            <Separator
+              orientation="vertical"
+              className="mx-1 h-5 self-center"
+            />
+          )}
+          {group.map((action) => (
+            <ToolbarButton
+              key={action.label}
+              label={t.toolbar[action.label]}
+              icon={action.icon}
+              onClick={() => run(action)}
+            />
+          ))}
+        </div>
+      ))}
+      <Separator orientation="vertical" className="mx-1 h-5 self-center" />
+      <ToolbarButton
+        label={t.toolbar.image}
+        icon={ImageIcon}
+        onClick={onPickImage}
+      />
+      <ToolbarButton
+        label={t.toolbar.youtube}
+        icon={SquarePlay}
+        onClick={() => youtube.openYoutube(true)}
+      />
+      {children}
+
+      <YoutubeDialog textareaRef={textareaRef} {...youtube} />
+    </div>
+  );
+}

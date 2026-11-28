@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <head>
-        {/* Applies the theme picked here or on the website before first paint (see lib/theme.ts). */}
+        {/* Applies the theme picked here or on the website before first paint (see lib/theme/). */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">

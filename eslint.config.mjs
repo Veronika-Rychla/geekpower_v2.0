@@ -7,6 +7,21 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettierConfig,
+  // "Small files" in AGENTS.md.
+  {
+    ignores: [
+      "**/*.{stories,test,spec}.*",
+      "**/{__tests__,__fixtures__,fixtures}/**",
+      // shadcn CLI output: splitting it would make updates harder.
+      "components/ui/**",
+    ],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 100, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

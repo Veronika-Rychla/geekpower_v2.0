@@ -4,8 +4,8 @@
  *
  * A new quiz kind needs: a definition type in `QuizDefinition`, a tag in
  * `QUIZ_TAGS`, a branch in `gradeQuiz`, a parser in
- * `lib/mdx/remark-lesson-components.ts`, a renderer for the lesson page and
- * the editor preview, and a builder in `components/lessons/editor/quiz-builders.tsx`.
+ * `lib/mdx/remark-lesson-components/`, a renderer for the lesson page and
+ * the editor preview, and a builder in `components/lessons/editor/quiz-builders/`.
  */
 
 export interface ChoiceOption {

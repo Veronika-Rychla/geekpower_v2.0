@@ -1,0 +1,39 @@
+"use client";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useDictionary } from "@/components/i18n-provider";
+
+/** The URL slug input ("Name in URL"), shared by the lesson dialog and the section editor. */
+export function SlugField({
+  id,
+  error,
+  warnOnChange,
+  kind,
+  ...props
+}: React.ComponentProps<typeof Input> & {
+  id: string;
+  error?: string;
+  warnOnChange?: boolean;
+  kind: "lesson" | "section";
+}) {
+  const t = useDictionary().lessons.slug;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>{t.label}</Label>
+      <Input id={id} aria-invalid={!!error} className="font-mono" {...props} />
+      {error ? (
+        <p className="text-sm text-destructive">{error}</p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {kind === "lesson" ? t.hintLesson : t.hintSection}{" "}
+          <span className="font-mono">
+            {kind === "lesson" ? t.exampleLesson : t.exampleSection}
+          </span>
+          .{warnOnChange && ` ${t.warnOnChange}`}
+        </p>
+      )}
+    </div>
+  );
+}

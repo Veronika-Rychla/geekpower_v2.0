@@ -52,7 +52,7 @@
 /*
  * Colors: the public website's palette (geekpower_website/app/theme.css). These
  * are the defaults; a theme picked in the color picker, here or on the website,
- * overrides the --theme-* variables inline on <html> (see lib/theme.ts), and
+ * overrides the --theme-* variables inline on <html> (see lib/theme/), and
  * every shadcn token below is derived from them. The `dark` class is set when
  * the picked background is dark, which is the default.
  */
