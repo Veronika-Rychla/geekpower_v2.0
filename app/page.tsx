@@ -31,7 +31,10 @@ export default async function Home() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16">
       <LoginForm devLogins={getDevLogins(t)} />
-      <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/blog"
+        className="text-sm text-muted-foreground hover:text-foreground"
+      >
         {t.readBlog}
       </Link>
     </div>

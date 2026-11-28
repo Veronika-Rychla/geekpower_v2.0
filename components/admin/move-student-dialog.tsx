@@ -16,7 +16,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { optionClassName, selectClassName } from "@/components/students/account-form";
+import {
+  optionClassName,
+  selectClassName,
+} from "@/components/students/account-form";
 import { useDictionary } from "@/components/i18n-provider";
 import { moveUserToOrganization } from "@/lib/actions";
 import type { OrganizationOption } from "@/lib/organizations";
@@ -36,7 +39,9 @@ export function MoveStudentDialog({
 }) {
   const router = useRouter();
   const { common, admin: t } = useDictionary();
-  const targets = organizations.filter((org) => org.guid !== currentOrganizationGuid);
+  const targets = organizations.filter(
+    (org) => org.guid !== currentOrganizationGuid,
+  );
   const [target, setTarget] = useState(targets[0]?.guid ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -71,15 +76,25 @@ export function MoveStudentDialog({
             onChange={(event) => setTarget(event.target.value)}
           >
             {targets.map((org) => (
-              <option key={org.guid} value={org.guid} className={optionClassName}>
+              <option
+                key={org.guid}
+                value={org.guid}
+                className={optionClassName}
+              >
                 {org.name}
               </option>
             ))}
           </select>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" />}>{common.cancel}</DialogClose>
-          <Button variant="destructive" disabled={isPending || !target} onClick={move}>
+          <DialogClose render={<Button type="button" variant="outline" />}>
+            {common.cancel}
+          </DialogClose>
+          <Button
+            variant="destructive"
+            disabled={isPending || !target}
+            onClick={move}
+          >
             {isPending ? t.moving : t.move}
           </Button>
         </DialogFooter>

@@ -4,7 +4,11 @@ import { useTransition } from "react";
 import { Check, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { setContactMessageResolved } from "@/lib/actions";
 import { useDictionary } from "@/components/i18n-provider";
 
@@ -36,7 +40,11 @@ export function ResolveButton({ guid, resolved }: ResolveButtonProps) {
           />
         }
       >
-        {resolved ? <RotateCcw className="size-3.5" /> : <Check className="size-3.5" />}
+        {resolved ? (
+          <RotateCcw className="size-3.5" />
+        ) : (
+          <Check className="size-3.5" />
+        )}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

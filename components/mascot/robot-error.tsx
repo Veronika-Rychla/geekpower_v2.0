@@ -16,7 +16,10 @@ interface RobotErrorProps {
 export function RobotError({ error, retry }: RobotErrorProps) {
   const t = useDictionary().robot;
   const [isPending, startTransition] = useTransition();
-  const [eyes, setEyes] = useState({ left: { x: 0, y: 0 }, right: { x: 0, y: 0 } });
+  const [eyes, setEyes] = useState({
+    left: { x: 0, y: 0 },
+    right: { x: 0, y: 0 },
+  });
 
   useEffect(() => {
     console.error(error);
@@ -26,13 +29,19 @@ export function RobotError({ error, retry }: RobotErrorProps) {
   useEffect(() => {
     const id = setInterval(() => {
       const jitter = () => Math.round(Math.random() * 6 - 3);
-      setEyes({ left: { x: jitter(), y: jitter() }, right: { x: jitter(), y: jitter() } });
+      setEyes({
+        left: { x: jitter(), y: jitter() },
+        right: { x: jitter(), y: jitter() },
+      });
     }, 450);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <div role="alert" className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center">
+    <div
+      role="alert"
+      className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center"
+    >
       <div className="mascot-mood-shake size-36">
         <MascotArt variant="wild" staring sweating eyes={eyes} />
       </div>
@@ -40,10 +49,15 @@ export function RobotError({ error, retry }: RobotErrorProps) {
         <h1 className="text-xl font-semibold">{t.errorTitle}</h1>
         <p className="text-sm text-muted-foreground">{t.errorBody}</p>
         {error.digest && (
-          <p className="font-mono text-xs text-muted-foreground">{fill(t.errorCode, { digest: error.digest })}</p>
+          <p className="font-mono text-xs text-muted-foreground">
+            {fill(t.errorCode, { digest: error.digest })}
+          </p>
         )}
       </div>
-      <Button disabled={isPending} onClick={() => startTransition(() => retry())}>
+      <Button
+        disabled={isPending}
+        onClick={() => startTransition(() => retry())}
+      >
         {isPending ? t.retrying : t.retry}
       </Button>
     </div>

@@ -44,7 +44,12 @@ export function OrganizationSubmenu({
       <DropdownMenuSubContent className="w-56">
         <DropdownMenuRadioGroup value={current.guid} onValueChange={change}>
           {organizations.map((org) => (
-            <DropdownMenuRadioItem key={org.guid} value={org.guid} disabled={isPending} closeOnClick>
+            <DropdownMenuRadioItem
+              key={org.guid}
+              value={org.guid}
+              disabled={isPending}
+              closeOnClick
+            >
               <span className="truncate">{org.name}</span>
             </DropdownMenuRadioItem>
           ))}

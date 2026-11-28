@@ -20,7 +20,9 @@ import type { QuizDefinition } from "@/lib/quizzes";
  * dropped or crash into an error instead.
  */
 
-type MdxOptions = NonNullable<NonNullable<Parameters<typeof serialize>[1]>["mdxOptions"]>;
+type MdxOptions = NonNullable<
+  NonNullable<Parameters<typeof serialize>[1]>["mdxOptions"]
+>;
 
 export function lessonMdxOptions(
   onQuizzes?: (quizzes: QuizDefinition[]) => void,
@@ -55,11 +57,15 @@ function describeError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
   return message
     .replace(/^\[next-mdx-remote\] error compiling MDX:\n/, "")
-    .replace(/\n*More information: https:\/\/mdxjs\.com\/docs\/troubleshooting-mdx\s*$/, "")
+    .replace(
+      /\n*More information: https:\/\/mdxjs\.com\/docs\/troubleshooting-mdx\s*$/,
+      "",
+    )
     .trim();
 }
 
-type CompileResult = { compiledSource: string; quizzes: QuizDefinition[] } | { error: string };
+type CompileResult =
+  { compiledSource: string; quizzes: QuizDefinition[] } | { error: string };
 
 /**
  * Compiles for the browser (`MDXRemote` from "next-mdx-remote"), or returns a
@@ -82,7 +88,9 @@ export async function compileLessonSource(
 }
 
 /** The quizzes in a saved section. Saved content was validated, so a failure here is a bug. */
-export async function getLessonQuizzes(source: string): Promise<QuizDefinition[]> {
+export async function getLessonQuizzes(
+  source: string,
+): Promise<QuizDefinition[]> {
   const result = await compileLessonSource(source);
   if ("error" in result) {
     throw new Error(`Saved lesson content doesn't compile: ${result.error}`);

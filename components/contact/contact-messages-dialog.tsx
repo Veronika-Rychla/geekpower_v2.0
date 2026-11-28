@@ -20,20 +20,30 @@ interface ContactMessagesDialogProps {
   canDelete?: boolean;
 }
 
-export function ContactMessagesDialog({ messages, canDelete = false }: ContactMessagesDialogProps) {
+export function ContactMessagesDialog({
+  messages,
+  canDelete = false,
+}: ContactMessagesDialogProps) {
   const t = useDictionary().contact;
   const unresolvedCount = messages.filter((m) => !m.resolved).length;
   // Unresolved first. The DB returns newest first and sort() is stable, so that order holds within each group.
-  const sorted = messages.toSorted((a, b) => Number(a.resolved) - Number(b.resolved));
+  const sorted = messages.toSorted(
+    (a, b) => Number(a.resolved) - Number(b.resolved),
+  );
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>{t.showAll}</DialogTrigger>
+      <DialogTrigger render={<Button size="sm" variant="outline" />}>
+        {t.showAll}
+      </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t.allTitle}</DialogTitle>
           <DialogDescription>
-            {fill(t.summary, { total: messages.length, unresolved: unresolvedCount })}
+            {fill(t.summary, {
+              total: messages.length,
+              unresolved: unresolvedCount,
+            })}
           </DialogDescription>
         </DialogHeader>
         <ContactMessageList

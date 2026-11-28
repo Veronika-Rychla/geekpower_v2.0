@@ -2,7 +2,12 @@ import Link from "next/link";
 
 import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { LessonManager } from "@/components/lessons/manage/lesson-manager";
 import { getLessons } from "@/lib/lessons";
 import { getDictionary } from "@/lib/dictionary";
@@ -32,7 +37,9 @@ export default async function LessonsPage() {
       <h1 className="text-2xl font-semibold">{t.title}</h1>
       <div className="flex flex-col gap-4">
         {lessons.map((lesson) => {
-          const completedCount = lesson.sublessons.filter((s) => s.completedAt).length;
+          const completedCount = lesson.sublessons.filter(
+            (s) => s.completedAt,
+          ).length;
 
           return (
             <Link key={lesson.guid} href={`/lessons/${lesson.slug}`}>
@@ -51,9 +58,7 @@ export default async function LessonsPage() {
           );
         })}
         {lessons.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            {t.noneUnlocked}
-          </p>
+          <p className="text-sm text-muted-foreground">{t.noneUnlocked}</p>
         )}
       </div>
     </div>

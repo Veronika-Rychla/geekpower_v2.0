@@ -6,11 +6,20 @@ import { updateUser } from "@/lib/actions";
 
 interface EditUserFormProps {
   guid: string;
-  defaultValues: { firstName: string; lastName: string; email: string; status: "Active" | "Inactive" };
+  defaultValues: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    status: "Active" | "Inactive";
+  };
   onSuccess: () => void;
 }
 
-export function EditUserForm({ guid, defaultValues, onSuccess }: EditUserFormProps) {
+export function EditUserForm({
+  guid,
+  defaultValues,
+  onSuccess,
+}: EditUserFormProps) {
   const { common, students: t } = useDictionary();
 
   return (
@@ -21,7 +30,12 @@ export function EditUserForm({ guid, defaultValues, onSuccess }: EditUserFormPro
       submittingLabel={common.saving}
       defaultValues={defaultValues}
       onSubmit={async ({ firstName, lastName, email, status }) => {
-        const result = await updateUser(guid, { firstName, lastName, email, status });
+        const result = await updateUser(guid, {
+          firstName,
+          lastName,
+          email,
+          status,
+        });
         if ("error" in result) return result.error;
         onSuccess();
         return null;

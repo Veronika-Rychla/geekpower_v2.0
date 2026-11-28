@@ -9,7 +9,10 @@ interface UserDashboardProps {
   blogPosts: BlogMessage[];
 }
 
-export async function UserDashboard({ announcements, blogPosts }: UserDashboardProps) {
+export async function UserDashboard({
+  announcements,
+  blogPosts,
+}: UserDashboardProps) {
   const t = (await getDictionary()).dashboard;
 
   return (

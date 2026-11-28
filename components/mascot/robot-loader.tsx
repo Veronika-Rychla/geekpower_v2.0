@@ -43,7 +43,10 @@ export function RobotLoader({ size = "page", className }: RobotLoaderProps) {
   // Jokes rotate only once the robot is out, so the first one gets its full time
   useEffect(() => {
     if (!showRobot) return;
-    const rotate = setInterval(() => setMessageIndex((index) => (index + 1) % messages.length), MESSAGE_EVERY_MS);
+    const rotate = setInterval(
+      () => setMessageIndex((index) => (index + 1) % messages.length),
+      MESSAGE_EVERY_MS,
+    );
     return () => clearInterval(rotate);
   }, [showRobot, messages.length]);
 
@@ -57,7 +60,10 @@ export function RobotLoader({ size = "page", className }: RobotLoaderProps) {
           className,
         )}
       >
-        <Loader2 aria-hidden className="size-6 animate-spin text-muted-foreground" />
+        <Loader2
+          aria-hidden
+          className="size-6 animate-spin text-muted-foreground"
+        />
         <span className="sr-only">{dictionary.common.loading}</span>
       </div>
     );
@@ -81,18 +87,26 @@ export function RobotLoader({ size = "page", className }: RobotLoaderProps) {
         <span
           aria-hidden
           className="robot-loader-byte absolute top-[22%] left-[18%] rounded-[3px] px-1 font-mono text-[9px] leading-tight font-bold"
-          style={{ background: "var(--theme-accent-500)", color: "var(--theme-accent-900)" }}
+          style={{
+            background: "var(--theme-accent-500)",
+            color: "var(--theme-accent-900)",
+          }}
         >
           01
         </span>
       </div>
 
       <div className="flex min-h-12 flex-col items-center gap-1">
-        <p key={messageIndex} className="robot-message text-sm font-medium text-foreground">
+        <p
+          key={messageIndex}
+          className="robot-message text-sm font-medium text-foreground"
+        >
           {messages[messageIndex % messages.length]}
         </p>
         {slow && (
-          <p className="robot-message text-xs text-muted-foreground">{t.slow}</p>
+          <p className="robot-message text-xs text-muted-foreground">
+            {t.slow}
+          </p>
         )}
       </div>
       <span className="sr-only">{dictionary.common.loading}</span>

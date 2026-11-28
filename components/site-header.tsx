@@ -24,7 +24,9 @@ export async function SiteHeader() {
           <MobileMenu showBookings={showBookings} />
           <UserMenu
             organization={
-              user ? { guid: user.organizationGuid, name: user.organizationName } : null
+              user
+                ? { guid: user.organizationGuid, name: user.organizationName }
+                : null
             }
             organizations={organizations}
           />

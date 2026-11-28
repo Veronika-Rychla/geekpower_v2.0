@@ -96,7 +96,9 @@ export async function requireAdmin(): Promise<CurrentUser> {
 }
 
 /** True if the user manages the website's lesson bookings: a Teacher/Admin looking at the main org. */
-export function canManageBookings(user: CurrentUser | null): user is CurrentUser {
+export function canManageBookings(
+  user: CurrentUser | null,
+): user is CurrentUser {
   return !!user && hasTeacherAccess(user.role) && user.isMainOrganization;
 }
 

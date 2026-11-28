@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { AccountForm } from "@/components/students/account-form";
 import { useDictionary } from "@/components/i18n-provider";
-import { createTeacher, moveUserToOrganization, updateTeacher } from "@/lib/actions";
+import {
+  createTeacher,
+  moveUserToOrganization,
+  updateTeacher,
+} from "@/lib/actions";
 import type { OrganizationOption, TeacherSummary } from "@/lib/organizations";
 
 /**
@@ -26,7 +30,9 @@ export function TeacherDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant={teacher ? "outline" : "default"} />}>
+      <DialogTrigger
+        render={<Button size="sm" variant={teacher ? "outline" : "default"} />}
+      >
         {teacher ? (
           <>
             <Pencil className="size-3.5" />
@@ -56,7 +62,10 @@ export function TeacherDialog({
           }
           onSubmit={async ({ organizationGuid, ...account }) => {
             if (!teacher) {
-              const result = await createTeacher({ ...account, organizationGuid });
+              const result = await createTeacher({
+                ...account,
+                organizationGuid,
+              });
               if ("error" in result) return result.error;
             } else {
               const result = await updateTeacher(teacher.guid, account);

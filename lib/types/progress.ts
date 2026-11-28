@@ -19,6 +19,6 @@ export interface ProgressInteraction {
   sublesson_guid: string; // FK content.sublessons ON DELETE CASCADE
   interaction_id: string; // the quiz id
   type: string; // quiz kind, e.g. "choice"
-  response: unknown; // e.g. ChoiceQuizResponse from lib/quizzes.ts
+  response: unknown; // e.g. ChoiceQuizResponse from lib/quizzes/
   completed_at: Date; // timestamptz
 }

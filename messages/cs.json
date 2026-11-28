@@ -56,8 +56,37 @@
     "cancel": "Zrušit",
     "reset": "Výchozí barvy",
     "presetsLabel": "Předvolby",
-    "presets": { "amethyst": "Ametyst", "violet": "Fialka", "royal": "Královská", "indigo": "Indigo", "iris": "Kosatec", "wisteria": "Vistárie", "neon": "Neon", "orchid": "Orchidej", "dusk": "Soumrak", "plum": "Švestka", "eggplant": "Lilek", "mauve": "Slézová", "midnight": "Půlnoc", "ultraviolet": "Ultrafialová", "nebula": "Mlhovina", "obsidian": "Obsidián", "galaxy": "Galaxie", "velvet": "Samet", "lavender": "Levandule", "lilac": "Šeřík", "heather": "Vřes" },
-    "colors": { "bg": "Pozadí", "surface": "Plocha", "text": "Text", "accent": "Akcent", "neutral": "Neutrální", "section-glow": "Záře" }
+    "presets": {
+      "amethyst": "Ametyst",
+      "violet": "Fialka",
+      "royal": "Královská",
+      "indigo": "Indigo",
+      "iris": "Kosatec",
+      "wisteria": "Vistárie",
+      "neon": "Neon",
+      "orchid": "Orchidej",
+      "dusk": "Soumrak",
+      "plum": "Švestka",
+      "eggplant": "Lilek",
+      "mauve": "Slézová",
+      "midnight": "Půlnoc",
+      "ultraviolet": "Ultrafialová",
+      "nebula": "Mlhovina",
+      "obsidian": "Obsidián",
+      "galaxy": "Galaxie",
+      "velvet": "Samet",
+      "lavender": "Levandule",
+      "lilac": "Šeřík",
+      "heather": "Vřes"
+    },
+    "colors": {
+      "bg": "Pozadí",
+      "surface": "Plocha",
+      "text": "Text",
+      "accent": "Akcent",
+      "neutral": "Neutrální",
+      "section-glow": "Záře"
+    }
   },
   "login": {
     "title": "Vítej zpátky",
@@ -141,10 +170,33 @@
     "emptyPast": "Zatím nic.",
     "pendingCount": "{count} čeká",
     "openAll": "Všechny rezervace",
-    "statuses": { "pending": "Čeká", "confirmed": "Potvrzeno", "declined": "Odmítnuto", "cancelled": "Zrušeno", "expired": "Propadlo" },
-    "courses": { "it": "IT angličtina", "ja": "Japonština", "cz": "Čeština pro cizince" },
-    "levels": { "A2": "A2", "B1": "B1", "B2": "B2", "C1": "C1", "unsure": "Neví" },
-    "goals": { "interview": "Pohovor", "meetings": "Meetingy", "writing": "Psaní", "presentations": "Prezentace", "smalltalk": "Small talk", "other": "Jiné" },
+    "statuses": {
+      "pending": "Čeká",
+      "confirmed": "Potvrzeno",
+      "declined": "Odmítnuto",
+      "cancelled": "Zrušeno",
+      "expired": "Propadlo"
+    },
+    "courses": {
+      "it": "IT angličtina",
+      "ja": "Japonština",
+      "cz": "Čeština pro cizince"
+    },
+    "levels": {
+      "A2": "A2",
+      "B1": "B1",
+      "B2": "B2",
+      "C1": "C1",
+      "unsure": "Neví"
+    },
+    "goals": {
+      "interview": "Pohovor",
+      "meetings": "Meetingy",
+      "writing": "Psaní",
+      "presentations": "Prezentace",
+      "smalltalk": "Small talk",
+      "other": "Jiné"
+    },
     "level": "Úroveň",
     "lessonTime": "{date}, {time}",
     "requested": "Odesláno {date}",
@@ -160,7 +212,10 @@
     "email": {
       "title": "Potvrdit lekci s {name}?",
       "intro": "Zkontroluj e-mail a uprav, co chceš. Odejde na {email}.",
-      "writtenIn": { "cs": "Žádost přišla z české verze webu, takže e-mail je česky.", "en": "Žádost přišla z anglické verze webu, takže e-mail je anglicky." },
+      "writtenIn": {
+        "cs": "Žádost přišla z české verze webu, takže e-mail je česky.",
+        "en": "Žádost přišla z anglické verze webu, takže e-mail je anglicky."
+      },
       "subject": "Předmět",
       "message": "Text e-mailu",
       "messageHint": "Webové adresy budou klikatelné.",
@@ -216,9 +271,18 @@
     "delete": "Smazat",
     "deleting": "Mažu…",
     "items": {
-      "announcement": { "button": "Smazat oznámení", "title": "Smazat toto oznámení?" },
-      "blogPost": { "button": "Smazat článek", "title": "Smazat tento článek?" },
-      "contactMessage": { "button": "Smazat zprávu", "title": "Smazat tuto zprávu?" },
+      "announcement": {
+        "button": "Smazat oznámení",
+        "title": "Smazat toto oznámení?"
+      },
+      "blogPost": {
+        "button": "Smazat článek",
+        "title": "Smazat tento článek?"
+      },
+      "contactMessage": {
+        "button": "Smazat zprávu",
+        "title": "Smazat tuto zprávu?"
+      },
       "lesson": { "button": "Smazat lekci", "title": "Smazat tuto lekci?" },
       "section": { "button": "Smazat část", "title": "Smazat tuto část?" }
     }
@@ -242,7 +306,13 @@
     "messageRequired": "Vyplň text",
     "messageHint": "Markdown · obrázky nahraješ vložením nebo přetažením",
     "messagePlaceholder": "Piš v Markdownu… Obrázky můžeš vložit (Ctrl+V) nebo přetáhnout sem.",
-    "types": { "Vocabulary": "Slovní zásoba", "Meetings": "Meetingy", "Career": "Kariéra", "Study skills": "Study skills", "Opinion": "Názor" }
+    "types": {
+      "Vocabulary": "Slovní zásoba",
+      "Meetings": "Meetingy",
+      "Career": "Kariéra",
+      "Study skills": "Study skills",
+      "Opinion": "Názor"
+    }
   },
   "markdownEditor": {
     "write": "Psát",
@@ -349,7 +419,10 @@
     "update": "Upravit kvíz",
     "markdownHint": "Otázka i možnosti můžou používat Markdown, např. **tučně** nebo `kód`.",
     "kinds": {
-      "choice": { "label": "Výběr z možností", "description": "Jedna otázka, jedna správná odpověď." }
+      "choice": {
+        "label": "Výběr z možností",
+        "description": "Jedna otázka, jedna správná odpověď."
+      }
     },
     "choice": {
       "question": "Otázka",

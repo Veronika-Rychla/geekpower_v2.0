@@ -60,15 +60,26 @@ export function LessonPreview({ source }: { source: string }) {
       {error && (
         <div className="flex gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          <pre className="min-w-0 overflow-x-auto font-mono text-xs whitespace-pre-wrap">{error}</pre>
+          <pre className="min-w-0 overflow-x-auto font-mono text-xs whitespace-pre-wrap">
+            {error}
+          </pre>
         </div>
       )}
       {compiledSource ? (
         <div className="prose prose-invert max-w-none">
-          <MDXRemote compiledSource={compiledSource} scope={{}} frontmatter={{}} components={components} />
+          <MDXRemote
+            compiledSource={compiledSource}
+            scope={{}}
+            frontmatter={{}}
+            components={components}
+          />
         </div>
       ) : (
-        !error && <p className="text-sm text-muted-foreground">{dictionary.common.previewEmpty}</p>
+        !error && (
+          <p className="text-sm text-muted-foreground">
+            {dictionary.common.previewEmpty}
+          </p>
+        )
       )}
     </div>
   );

@@ -16,7 +16,13 @@ interface EditStudentDialogProps {
   status: "Active" | "Inactive";
 }
 
-export function EditStudentDialog({ guid, firstName, lastName, email, status }: EditStudentDialogProps) {
+export function EditStudentDialog({
+  guid,
+  firstName,
+  lastName,
+  email,
+  status,
+}: EditStudentDialogProps) {
   const [open, setOpen] = useState(false);
   const t = useDictionary().common;
 

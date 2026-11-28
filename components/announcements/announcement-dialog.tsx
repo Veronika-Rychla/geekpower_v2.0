@@ -11,7 +11,12 @@ import { useDictionary } from "@/components/i18n-provider";
 
 interface AnnouncementDialogProps {
   /** Pass an existing announcement to edit it; omit to create a new one. */
-  announcement?: { guid: string; type: AnnouncementType; title: string; body: string };
+  announcement?: {
+    guid: string;
+    type: AnnouncementType;
+    title: string;
+    body: string;
+  };
 }
 
 export function AnnouncementDialog({ announcement }: AnnouncementDialogProps) {
@@ -21,7 +26,15 @@ export function AnnouncementDialog({ announcement }: AnnouncementDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {announcement ? (
-        <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t.announcements.editLabel} />}>
+        <DialogTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t.announcements.editLabel}
+            />
+          }
+        >
           <Pencil className="size-3.5" />
         </DialogTrigger>
       ) : (
@@ -33,7 +46,13 @@ export function AnnouncementDialog({ announcement }: AnnouncementDialogProps) {
       <DialogContent>
         <AnnouncementForm
           guid={announcement?.guid}
-          defaultValues={announcement && { type: announcement.type, title: announcement.title, body: announcement.body }}
+          defaultValues={
+            announcement && {
+              type: announcement.type,
+              title: announcement.title,
+              body: announcement.body,
+            }
+          }
           onSuccess={() => setOpen(false)}
         />
       </DialogContent>

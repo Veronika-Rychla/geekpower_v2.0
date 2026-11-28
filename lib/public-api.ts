@@ -47,7 +47,10 @@ export function publicJson(
 ): Response {
   return Response.json(body, {
     status,
-    headers: baseHeaders(request, cache && status === 200 ? CACHEABLE : "no-store"),
+    headers: baseHeaders(
+      request,
+      cache && status === 200 ? CACHEABLE : "no-store",
+    ),
   });
 }
 

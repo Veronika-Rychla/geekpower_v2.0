@@ -33,7 +33,9 @@ export function OrganizationDialog({
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<{ name: string }>({ defaultValues: { name: organization?.name ?? "" } });
+  } = useForm<{ name: string }>({
+    defaultValues: { name: organization?.name ?? "" },
+  });
 
   async function onSubmit(data: { name: string }) {
     setFormError(null);
@@ -53,7 +55,9 @@ export function OrganizationDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
-        render={<Button size="sm" variant={organization ? "outline" : "default"} />}
+        render={
+          <Button size="sm" variant={organization ? "outline" : "default"} />
+        }
       >
         {organization ? (
           <>
@@ -66,7 +70,9 @@ export function OrganizationDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{organization ? t.renameOrganization : t.createOrganization}</DialogTitle>
+          <DialogTitle>
+            {organization ? t.renameOrganization : t.createOrganization}
+          </DialogTitle>
         </DialogHeader>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-2">
@@ -76,13 +82,17 @@ export function OrganizationDialog({
               aria-invalid={!!errors.name}
               {...register("name", { required: t.organizationNameRequired })}
             />
-            {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+            {errors.name && (
+              <p className="text-sm text-destructive">{errors.name.message}</p>
+            )}
           </div>
 
           {formError && <p className="text-sm text-destructive">{formError}</p>}
 
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>{common.cancel}</DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              {common.cancel}
+            </DialogClose>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? common.saving : common.save}
             </Button>

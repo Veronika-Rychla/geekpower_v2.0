@@ -30,8 +30,12 @@ export interface TeacherSummary {
 
 /** Every org by name (the main one first), for pickers. */
 export async function getOrganizationOptions(): Promise<OrganizationOption[]> {
-  const rows = await sql`SELECT guid, name FROM organizations ORDER BY is_main DESC, name`;
-  return rows.map((row) => ({ guid: row.guid as string, name: row.name as string }));
+  const rows =
+    await sql`SELECT guid, name FROM organizations ORDER BY is_main DESC, name`;
+  return rows.map((row) => ({
+    guid: row.guid as string,
+    name: row.name as string,
+  }));
 }
 
 /** Every org with its teacher and student counts. */
