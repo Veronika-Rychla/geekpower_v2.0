@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { getCurrentUser } from "@/lib/guards";
+import { canManageBookings, getCurrentUser } from "@/lib/guards";
+import { getPendingBookings } from "@/lib/bookings";
 import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { getAnnouncements } from "@/lib/announcements";
 import { getBlogPosts } from "@/lib/blog";
@@ -22,10 +23,12 @@ export default async function DashboardPage() {
 
   // Drafts are visible only to the people who can manage posts
   // Contact messages hold visitors' personal data, so students never load them
-  const [announcements, blogPosts, contactMessages] = await Promise.all([
+  // Bookings exist only in the main org; null hides the section elsewhere
+  const [announcements, blogPosts, contactMessages, pendingBookings] = await Promise.all([
     getAnnouncements(org),
     getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
     isTeacher ? getContactMessages(org) : Promise.resolve([]),
+    canManageBookings(user) ? getPendingBookings(org) : Promise.resolve(null),
   ]);
 
   if (isAdmin) {
@@ -34,6 +37,7 @@ export default async function DashboardPage() {
         announcements={announcements}
         blogPosts={blogPosts}
         contactMessages={contactMessages}
+        pendingBookings={pendingBookings}
       />
     );
   }
@@ -44,6 +48,7 @@ export default async function DashboardPage() {
         announcements={announcements}
         blogPosts={blogPosts}
         contactMessages={contactMessages}
+        pendingBookings={pendingBookings}
       />
     );
   }

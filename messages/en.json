@@ -27,6 +27,7 @@
     "dictionary": "Dictionary",
     "extra": "Extra",
     "blog": "Blog",
+    "bookings": "Bookings",
     "toggleMenu": "Toggle navigation menu",
     "admin": "Administration"
   },
@@ -101,7 +102,8 @@
     "teacherTitle": "Teacher Dashboard",
     "userTitle": "User Dashboard",
     "announcements": "Announcements",
-    "blog": "Blog"
+    "blog": "Blog",
+    "bookings": "Bookings"
   },
   "announcements": {
     "empty": "No announcements yet.",
@@ -126,6 +128,56 @@
     "summary": "{total} total, {unresolved} unresolved",
     "markResolved": "Mark as resolved",
     "markUnresolved": "Mark as unresolved"
+  },
+  "bookings": {
+    "title": "Bookings",
+    "intro": "Lesson requests from the website. Confirming or declining emails the visitor.",
+    "freeSlots": "Free slots",
+    "pendingTitle": "Waiting for you",
+    "upcomingTitle": "Upcoming lessons",
+    "pastTitle": "Past and closed",
+    "emptyPending": "No requests waiting.",
+    "emptyUpcoming": "No upcoming lessons.",
+    "emptyPast": "Nothing here yet.",
+    "pendingCount": "{count} waiting",
+    "openAll": "All bookings",
+    "statuses": { "pending": "Waiting", "confirmed": "Confirmed", "declined": "Declined", "cancelled": "Cancelled", "expired": "Expired" },
+    "courses": { "it": "IT English", "ja": "Japanese", "cz": "Czech for foreigners" },
+    "levels": { "A2": "A2", "B1": "B1", "B2": "B2", "C1": "C1", "unsure": "Not sure" },
+    "goals": { "interview": "Interview", "meetings": "Meetings", "writing": "Writing", "presentations": "Presentations", "smalltalk": "Small talk", "other": "Other" },
+    "level": "Level",
+    "lessonTime": "{date}, {time}",
+    "requested": "Requested {date}",
+    "confirm": "Confirm",
+    "decline": "Decline",
+    "cancel": "Cancel lesson",
+    "declineTitle": "Decline the request from {name}?",
+    "cancelTitle": "Cancel the lesson with {name}?",
+    "statusDialogBody": "{name} gets an email and the time becomes free on the website again.",
+    "keep": "Keep",
+    "working": "Saving…",
+    "actionFailed": "This booking has already changed. Reload the page.",
+    "availability": {
+      "title": "Free slots",
+      "intro": "Click the half hours when visitors can book. A lesson takes an hour, so it can start at any open half hour followed by another open one. Hold the mouse button to mark several cells.",
+      "pragueTime": "Prague time",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "thisWeek": "This week",
+      "copyPrevious": "Copy previous week",
+      "clear": "Clear week",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "saveFailed": "Saving failed. Try again.",
+      "legendOpen": "Open",
+      "legendBooked": "Booked",
+      "legendClosed": "Closed",
+      "back": "Bookings",
+      "bookedBy": "Booked: {name}",
+      "leaveWarning": "You have unsaved changes. Leave anyway?"
+    }
   },
   "deleteDialog": {
     "body": "“{title}” will be removed for everyone. This can't be undone.",
@@ -404,5 +456,18 @@
     "resetPasswordSubject": "Reset your GeekPower password",
     "resetPasswordBody": "Someone (probably you) asked to reset the password for your GeekPower account. Click the link below to choose a new one:",
     "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same."
+  },
+  "bookingEmail": {
+    "confirmedSubject": "Your GeekPower lesson is confirmed: {date}",
+    "confirmedBody": "Your lesson is confirmed for {date}, {time} (Prague time). I'll send you the link to the call before the lesson.",
+    "addToCalendar": "Add to Google Calendar",
+    "calendarHint": "The invitation is also attached, so you can add it to any calendar.",
+    "declinedSubject": "Your GeekPower booking request",
+    "declinedBody": "Unfortunately I can't make {date}, {time} (Prague time). Please pick another time here:",
+    "cancelledSubject": "Your GeekPower lesson was cancelled",
+    "cancelledBody": "Unfortunately the lesson on {date}, {time} (Prague time) has to be cancelled. Please pick another time here:",
+    "eventTitle": "GeekPower lesson",
+    "eventDescription": "1:1 English lesson with GeekPower (60 min).",
+    "signature": "Veronika, GeekPower"
   }
 }

@@ -20,6 +20,8 @@ export interface CurrentUser {
    */
   organizationGuid: string;
   organizationName: string;
+  /** The org is the main one (GeekPower), which owns the website's blog, contact messages and bookings. */
+  isMainOrganization: boolean;
 }
 
 /**
@@ -45,7 +47,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   // The picked org if it still exists, else the user's own one.
   const [row] = await sql`
-    SELECT o.guid, o.name
+    SELECT o.guid, o.name, o.is_main
     FROM users u
     JOIN organizations o ON o.guid = COALESCE(
       (SELECT guid FROM organizations WHERE guid = ${pickedOrg}::uuid),
@@ -62,6 +64,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role,
     organizationGuid: row.guid as string,
     organizationName: row.name as string,
+    isMainOrganization: row.is_main as boolean,
   };
 });
 
@@ -87,6 +90,20 @@ export async function requireTeacher(): Promise<CurrentUser> {
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await requireUser();
   if (!hasAdminAccess(user.role)) {
+    throw new Error("Not authorized");
+  }
+  return user;
+}
+
+/** True if the user manages the website's lesson bookings: a Teacher/Admin looking at the main org. */
+export function canManageBookings(user: CurrentUser | null): user is CurrentUser {
+  return !!user && hasTeacherAccess(user.role) && user.isMainOrganization;
+}
+
+/** For server actions: throws unless the user can manage bookings (see canManageBookings). */
+export async function requireBookingManager(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!canManageBookings(user)) {
     throw new Error("Not authorized");
   }
   return user;
