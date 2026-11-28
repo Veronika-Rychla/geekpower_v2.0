@@ -16,11 +16,14 @@ export default async function EditBlogPostPage({
 }: PageProps<"/blog/[guid]/edit">) {
   // /blog/* is open to everyone in proxy.ts, so the role check lives here
   const user = await getCurrentUser();
-  if (!hasTeacherAccess(user?.role)) {
+  if (!user || !hasTeacherAccess(user.role)) {
     notFound();
   }
 
-  const post = await getBlogPost((await params).guid, { includeDrafts: true });
+  const post = await getBlogPost((await params).guid, {
+    includeDrafts: true,
+    organizationGuid: user.organizationGuid,
+  });
   if (!post) {
     notFound();
   }

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EditSublessonPage({ params }: PageProps<"/lesson-editor/[sublessonGuid]">) {
   const user = await getCurrentUser();
-  if (!hasTeacherAccess(user?.role)) {
+  if (!user || !hasTeacherAccess(user.role)) {
     notFound();
   }
 
@@ -23,8 +23,8 @@ export default async function EditSublessonPage({ params }: PageProps<"/lesson-e
     notFound();
   }
   const [sublesson, versions] = await Promise.all([
-    getEditableSublesson(sublessonGuid),
-    getSublessonVersions(sublessonGuid),
+    getEditableSublesson(user.organizationGuid, sublessonGuid),
+    getSublessonVersions(user.organizationGuid, sublessonGuid),
   ]);
   if (!sublesson) {
     notFound();

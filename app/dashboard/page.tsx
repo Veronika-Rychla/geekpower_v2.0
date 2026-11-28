@@ -1,4 +1,6 @@
-import { auth } from "@/auth";
+import { notFound } from "next/navigation";
+
+import { getCurrentUser } from "@/lib/guards";
 import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { getAnnouncements } from "@/lib/announcements";
 import { getBlogPosts } from "@/lib/blog";
@@ -8,17 +10,22 @@ import { TeacherDashboard } from "@/components/dashboard/teacher-dashboard";
 import { UserDashboard } from "@/components/dashboard/user-dashboard";
 
 export default async function DashboardPage() {
-  const session = await auth();
+  // proxy.ts already keeps signed-out visitors out
+  const user = await getCurrentUser();
+  if (!user) {
+    notFound();
+  }
 
-  const isAdmin = hasAdminAccess(session?.user?.role);
-  const isTeacher = hasTeacherAccess(session?.user?.role);
+  const isAdmin = hasAdminAccess(user.role);
+  const isTeacher = hasTeacherAccess(user.role);
+  const org = user.organizationGuid;
 
   // Drafts are visible only to the people who can manage posts
   // Contact messages hold visitors' personal data, so students never load them
   const [announcements, blogPosts, contactMessages] = await Promise.all([
-    getAnnouncements(),
-    getBlogPosts({ includeDrafts: isTeacher }),
-    isTeacher ? getContactMessages() : Promise.resolve([]),
+    getAnnouncements(org),
+    getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
+    isTeacher ? getContactMessages(org) : Promise.resolve([]),
   ]);
 
   if (isAdmin) {

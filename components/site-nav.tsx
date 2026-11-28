@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { hasTeacherAccess } from "@/lib/utils";
+import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n-provider";
 
 export function useNavLinks() {
@@ -22,6 +22,9 @@ export function useNavLinks() {
     { href: "/dictionary", label: t.dictionary },
     { href: "/extra", label: t.extra },
     { href: "/blog", label: t.blog },
+    ...(hasAdminAccess(session.user.role)
+      ? [{ href: "/admin", label: t.admin }]
+      : []),
   ];
 }
 

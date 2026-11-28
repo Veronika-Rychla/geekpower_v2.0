@@ -27,7 +27,8 @@
     "dictionary": "Slovník",
     "extra": "Extra",
     "blog": "Blog",
-    "toggleMenu": "Otevřít nebo zavřít menu"
+    "toggleMenu": "Otevřít nebo zavřít menu",
+    "admin": "Administrace"
   },
   "userMenu": {
     "label": "Uživatelské menu",
@@ -65,6 +66,7 @@
     "invalid": "Nesprávný e-mail nebo heslo",
     "submit": "Přihlásit se",
     "readBlog": "Přečti si náš blog →",
+    "devAdmin": "Přihlásit jako admin",
     "devTeacher": "Přihlásit jako učitel",
     "devUser": "Přihlásit jako student"
   },
@@ -370,7 +372,29 @@
     "contentInvalid": "Obsah obsahuje chybu, takže ho nejde uložit:\n{error}",
     "reorderConflict": "Lekce se mezitím změnily. Načti stránku znovu a zkus to ještě jednou.",
     "uploadNotConfigured": "Nahrávání obrázků není nastavené.",
-    "quizzesFirst": "Před dokončením části správně odpověz na všechny kvízy"
+    "quizzesFirst": "Před dokončením části správně odpověz na všechny kvízy",
+    "nameRequired": "Název je povinný",
+    "nameTooLong": "Název může mít nejvýše {max} znaků"
+  },
+  "admin": {
+    "title": "Administrace",
+    "organization": "Organizace",
+    "organizations": "Organizace",
+    "mainOrganization": "hlavní",
+    "organizationCounts": "Učitelé: {teachers} · Studenti: {students}",
+    "createOrganization": "Nová organizace",
+    "renameOrganization": "Přejmenovat organizaci",
+    "rename": "Přejmenovat",
+    "organizationName": "Název",
+    "organizationNameRequired": "Název je povinný",
+    "teachers": "Učitelé",
+    "noTeachers": "Zatím tu nejsou žádní učitelé.",
+    "createTeacher": "Nový učitel",
+    "editTeacher": "Upravit učitele",
+    "moveStudent": "Přesunout do organizace",
+    "moveStudentDescription": "Student uvidí jen lekce nové organizace. Veškerý jeho postup tady (odemčené lekce, dokončené části a odpovědi v kvízech) bude smazán.",
+    "move": "Přesunout",
+    "moving": "Přesouvám…"
   },
   "email": {
     "setPasswordSubject": "Nastav si heslo do GeekPower",

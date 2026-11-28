@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreateStudentDialog } from "@/components/students/create-student-dialog";
@@ -10,13 +10,13 @@ import { getDictionary } from "@/lib/dictionary";
 import { fill } from "@/lib/i18n";
 
 export default async function StudentsPage() {
-  const session = await auth();
-  if (!hasTeacherAccess(session?.user?.role)) {
+  const user = await getCurrentUser();
+  if (!user || !hasTeacherAccess(user.role)) {
     notFound();
   }
 
   const [students, dictionary] = await Promise.all([
-    getStudents(),
+    getStudents(user.organizationGuid),
     getDictionary(),
   ]);
   const t = dictionary.students;

@@ -12,6 +12,9 @@ import { hasTeacherAccess } from "@/lib/utils";
  * content.sublessons, ordered by `position`. Drafts are visible to teachers
  * only; students see published sections of published lessons they've been
  * unlocked.
+ *
+ * Every query is scoped to one org (`organizationGuid`): lessons carry it,
+ * sections are scoped through their lesson.
  */
 
 export interface SublessonMeta {
@@ -37,6 +40,7 @@ export interface LessonMeta {
 interface AccessUser {
   guid: string;
   role: Role;
+  organizationGuid: string;
 }
 
 export interface StudentSummary {
@@ -75,17 +79,23 @@ function withDisplayTitles<T extends ContentRow>(rows: T[]): (T & { displayTitle
   }));
 }
 
-async function loadCatalog(includeDrafts: boolean, completion: Map<string, string | null>): Promise<LessonMeta[]> {
+async function loadCatalog(
+  organizationGuid: string,
+  includeDrafts: boolean,
+  completion: Map<string, string | null>,
+): Promise<LessonMeta[]> {
   const [lessonRows, sublessonRows] = (await Promise.all([
     sql`
       SELECT guid, slug, title, is_draft FROM content.lessons
-      WHERE ${includeDrafts} OR NOT is_draft
+      WHERE organization_guid = ${organizationGuid} AND (${includeDrafts} OR NOT is_draft)
       ORDER BY position
     `,
     sql`
-      SELECT guid, lesson_guid, slug, title, is_draft FROM content.sublessons
-      WHERE ${includeDrafts} OR NOT is_draft
-      ORDER BY position
+      SELECT s.guid, s.lesson_guid, s.slug, s.title, s.is_draft
+      FROM content.sublessons s
+      JOIN content.lessons l ON l.guid = s.lesson_guid
+      WHERE l.organization_guid = ${organizationGuid} AND (${includeDrafts} OR NOT s.is_draft)
+      ORDER BY s.position
     `,
   ])) as [ContentRow[], SublessonRow[]];
 
@@ -124,14 +134,14 @@ async function getSublessonCompletion(userGuid: string): Promise<Map<string, str
  */
 export const getLessons = cache(async (user: AccessUser): Promise<LessonMeta[]> => {
   if (hasTeacherAccess(user.role)) {
-    return loadCatalog(true, await getSublessonCompletion(user.guid));
+    return loadCatalog(user.organizationGuid, true, await getSublessonCompletion(user.guid));
   }
 
   const [unlocked, completion] = await Promise.all([
     getUnlockedLessons(user.guid),
     getSublessonCompletion(user.guid),
   ]);
-  const lessons = await loadCatalog(false, completion);
+  const lessons = await loadCatalog(user.organizationGuid, false, completion);
   return lessons.filter((lesson) => unlocked.has(lesson.guid));
 });
 
@@ -141,9 +151,13 @@ export async function getLesson(user: AccessUser, lessonSlug: string): Promise<L
   return lessons.find((lesson) => lesson.slug === lessonSlug) ?? null;
 }
 
-/** A section's MDX source. Check access first (e.g. via `getLesson`). */
-export async function getSublessonBody(sublessonGuid: string): Promise<string | null> {
-  const [row] = await sql`SELECT body FROM content.sublessons WHERE guid = ${sublessonGuid}`;
+/** A section's MDX source, if it's in this org. Check the user's access first (e.g. via `getLesson`). */
+export async function getSublessonBody(organizationGuid: string, sublessonGuid: string): Promise<string | null> {
+  const [row] = await sql`
+    SELECT s.body FROM content.sublessons s
+    JOIN content.lessons l ON l.guid = s.lesson_guid
+    WHERE s.guid = ${sublessonGuid} AND l.organization_guid = ${organizationGuid}
+  `;
   return row ? (row.body as string) : null;
 }
 
@@ -165,6 +179,7 @@ export async function getAccessibleSublesson(
     FROM content.sublessons s
     JOIN content.lessons l ON l.guid = s.lesson_guid
     WHERE s.guid = ${sublessonGuid}
+      AND l.organization_guid = ${user.organizationGuid}
       AND (
         ${isTeacher}
         OR (
@@ -207,8 +222,11 @@ export interface LessonSummary {
   title: string;
 }
 
-export async function getLessonSummary(lessonGuid: string): Promise<LessonSummary | null> {
-  const [row] = await sql`SELECT guid, slug, title FROM content.lessons WHERE guid = ${lessonGuid}`;
+export async function getLessonSummary(organizationGuid: string, lessonGuid: string): Promise<LessonSummary | null> {
+  const [row] = await sql`
+    SELECT guid, slug, title FROM content.lessons
+    WHERE guid = ${lessonGuid} AND organization_guid = ${organizationGuid}
+  `;
   return row ? { guid: row.guid as string, slug: row.slug as string, title: row.title as string } : null;
 }
 
@@ -239,7 +257,10 @@ function savedByName(row: Record<string, unknown>): string | null {
   return row.first_name ? `${row.first_name as string} ${row.last_name as string}` : null;
 }
 
-export async function getEditableSublesson(sublessonGuid: string): Promise<EditableSublesson | null> {
+export async function getEditableSublesson(
+  organizationGuid: string,
+  sublessonGuid: string,
+): Promise<EditableSublesson | null> {
   const [row] = await sql`
     SELECT s.guid, s.slug, s.title, s.body, s.is_draft,
            COALESCE(s.updated_at, s.created_at) AS saved_at, u.first_name, u.last_name,
@@ -247,7 +268,7 @@ export async function getEditableSublesson(sublessonGuid: string): Promise<Edita
     FROM content.sublessons s
     JOIN content.lessons l ON l.guid = s.lesson_guid
     LEFT JOIN users u ON u.guid = s.updated_by
-    WHERE s.guid = ${sublessonGuid}
+    WHERE s.guid = ${sublessonGuid} AND l.organization_guid = ${organizationGuid}
   `;
   if (!row) {
     return null;
@@ -264,12 +285,17 @@ export async function getEditableSublesson(sublessonGuid: string): Promise<Edita
 }
 
 /** A section's earlier versions, newest first. */
-export async function getSublessonVersions(sublessonGuid: string): Promise<SublessonVersionSummary[]> {
+export async function getSublessonVersions(
+  organizationGuid: string,
+  sublessonGuid: string,
+): Promise<SublessonVersionSummary[]> {
   const rows = await sql`
     SELECT v.guid, v.saved_at, u.first_name, u.last_name
     FROM content.sublesson_versions v
+    JOIN content.sublessons s ON s.guid = v.sublesson_guid
+    JOIN content.lessons l ON l.guid = s.lesson_guid
     LEFT JOIN users u ON u.guid = v.saved_by
-    WHERE v.sublesson_guid = ${sublessonGuid}
+    WHERE v.sublesson_guid = ${sublessonGuid} AND l.organization_guid = ${organizationGuid}
     ORDER BY v.saved_at DESC
   `;
   return rows.map((row) => ({
@@ -281,14 +307,19 @@ export async function getSublessonVersions(sublessonGuid: string): Promise<Suble
 
 // --- Students (teacher views) ---
 
-/** All students (role "User"), with unlocked-lesson and completed-section counts over published content. */
-export async function getStudents(): Promise<StudentSummary[]> {
+/** The org's students (role "User"), with unlocked-lesson and completed-section counts over its published content. */
+export async function getStudents(organizationGuid: string): Promise<StudentSummary[]> {
   const [users, unlockedRows, completedRows, [totals]] = await Promise.all([
-    sql`SELECT guid, first_name, last_name, email FROM users WHERE role = 'User' ORDER BY first_name, last_name`,
+    sql`
+      SELECT guid, first_name, last_name, email FROM users
+      WHERE role = 'User' AND organization_guid = ${organizationGuid}
+      ORDER BY first_name, last_name
+    `,
     sql`
       SELECT p.user_guid, COUNT(*)::int AS count
       FROM progress.lessons p
       JOIN content.lessons l ON l.guid = p.lesson_guid AND NOT l.is_draft
+      WHERE l.organization_guid = ${organizationGuid}
       GROUP BY p.user_guid
     `,
     sql`
@@ -296,14 +327,16 @@ export async function getStudents(): Promise<StudentSummary[]> {
       FROM progress.sublessons p
       JOIN content.sublessons s ON s.guid = p.sublesson_guid AND NOT s.is_draft
       JOIN content.lessons l ON l.guid = s.lesson_guid AND NOT l.is_draft
+      WHERE l.organization_guid = ${organizationGuid}
       GROUP BY p.user_guid
     `,
     sql`
       SELECT
-        (SELECT COUNT(*)::int FROM content.lessons WHERE NOT is_draft) AS lessons,
+        (SELECT COUNT(*)::int FROM content.lessons
+           WHERE NOT is_draft AND organization_guid = ${organizationGuid}) AS lessons,
         (SELECT COUNT(*)::int FROM content.sublessons s
            JOIN content.lessons l ON l.guid = s.lesson_guid
-           WHERE NOT s.is_draft AND NOT l.is_draft) AS sublessons
+           WHERE NOT s.is_draft AND NOT l.is_draft AND l.organization_guid = ${organizationGuid}) AS sublessons
     `,
   ]);
 
@@ -322,13 +355,17 @@ export async function getStudents(): Promise<StudentSummary[]> {
   }));
 }
 
-/** One student's breakdown of every published lesson (locked and unlocked), for the student detail page. */
-export async function getStudentDetail(studentGuid: string): Promise<{
+/** One of the org's students, with every published lesson (locked and unlocked), for the student detail page. */
+export async function getStudentDetail(
+  organizationGuid: string,
+  studentGuid: string,
+): Promise<{
   student: { guid: string; firstName: string; lastName: string; email: string; status: "Active" | "Inactive" };
   lessons: StudentLessonDetail[];
 } | null> {
   const [student] = await sql`
-    SELECT guid, first_name, last_name, email, status FROM users WHERE guid = ${studentGuid} AND role = 'User'
+    SELECT guid, first_name, last_name, email, status FROM users
+    WHERE guid = ${studentGuid} AND role = 'User' AND organization_guid = ${organizationGuid}
   `;
   if (!student) {
     return null;
@@ -338,7 +375,7 @@ export async function getStudentDetail(studentGuid: string): Promise<{
     getUnlockedLessons(studentGuid),
     getSublessonCompletion(studentGuid),
   ]);
-  const lessons = (await loadCatalog(false, completion)).map((lesson) => ({
+  const lessons = (await loadCatalog(organizationGuid, false, completion)).map((lesson) => ({
     ...lesson,
     unlocked: unlocked.has(lesson.guid),
     unlockedAt: unlocked.get(lesson.guid) ?? null,

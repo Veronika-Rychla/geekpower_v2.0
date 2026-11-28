@@ -22,18 +22,27 @@ function toBlogMessage(row: Record<string, unknown>): BlogMessage {
   };
 }
 
+/**
+ * An org's posts, or `null` for the main org's (the public website's blog): the
+ * same fallback when a signed-out visitor opens /blog.
+ */
+type BlogOrg = string | null;
+
 /** Newest first, with the author's current name joined from users. Drafts only when `includeDrafts`. */
 export async function getBlogPosts({
   includeDrafts,
+  organizationGuid,
 }: {
   includeDrafts: boolean;
+  organizationGuid: BlogOrg;
 }): Promise<BlogMessage[]> {
   const rows = await sql`
     SELECT b.guid, b.title, b.summary, b.message, b.type, b.is_draft, b.read_time,
            b.created_at, b.updated_at, u.first_name, u.last_name
     FROM blog_posts b
     JOIN users u ON u.guid = b.author_guid
-    WHERE ${includeDrafts} OR NOT b.is_draft
+    WHERE b.organization_guid = COALESCE(${organizationGuid}::uuid, (SELECT guid FROM organizations WHERE is_main))
+      AND (${includeDrafts} OR NOT b.is_draft)
     ORDER BY b.created_at DESC
     LIMIT ${BLOG_POSTS_LIMIT}
   `;
@@ -44,20 +53,23 @@ export async function getBlogPosts({
 export const BLOG_POSTS_CACHE_TAG = "blog-posts";
 
 /**
- * Published posts from Next's data cache, for the public API. Every API request reads this one
+ * The main org's published posts from Next's data cache, for the public API. Every API request reads this one
  * entry, so no query string or made-up guid can force a DB query. Blog actions invalidate the
  * tag, and the timed revalidate is a safety net.
  */
 export const getCachedPublishedBlogPosts = unstable_cache(
-  () => getBlogPosts({ includeDrafts: false }),
+  () => getBlogPosts({ includeDrafts: false, organizationGuid: null }),
   ["published-blog-posts"],
   { tags: [BLOG_POSTS_CACHE_TAG], revalidate: 300 },
 );
 
-/** One post, or null if it doesn't exist (or is a draft and `includeDrafts` is false). */
+/** One of the org's posts, or null if it doesn't exist there (or is a draft and `includeDrafts` is false). */
 export async function getBlogPost(
   guid: string,
-  { includeDrafts }: { includeDrafts: boolean },
+  {
+    includeDrafts,
+    organizationGuid,
+  }: { includeDrafts: boolean; organizationGuid: BlogOrg },
 ): Promise<BlogMessage | null> {
   // The guid comes from the URL; a malformed one would make Postgres throw on the uuid cast
   if (!z.uuid().safeParse(guid).success) {
@@ -69,7 +81,9 @@ export async function getBlogPost(
            b.created_at, b.updated_at, u.first_name, u.last_name
     FROM blog_posts b
     JOIN users u ON u.guid = b.author_guid
-    WHERE b.guid = ${guid} AND (${includeDrafts} OR NOT b.is_draft)
+    WHERE b.guid = ${guid}
+      AND b.organization_guid = COALESCE(${organizationGuid}::uuid, (SELECT guid FROM organizations WHERE is_main))
+      AND (${includeDrafts} OR NOT b.is_draft)
   `;
 
   return row ? toBlogMessage(row) : null;

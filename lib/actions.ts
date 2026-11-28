@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { sql } from "@/app/database";
 import {
+  ACTIVE_ORG_COOKIE,
   getCurrentUser,
   requireAdmin,
   requireTeacher,
@@ -23,7 +24,9 @@ import { fill, hasLocale, type Locale } from "@/lib/i18n";
 import { getUserByEmail } from "@/lib/data";
 import {
   getAccessibleSublesson,
+  getEditableSublesson,
   getInteractions,
+  getLessonSummary,
   getLessons,
 } from "@/lib/lessons";
 import { compileLessonSource, getLessonQuizzes } from "@/lib/mdx/lesson-mdx";
@@ -317,10 +320,15 @@ export async function unlockLesson(
   const studentGuid = parseOrThrow(guidSchema, studentGuidInput);
   const lessonGuid = parseOrThrow(guidSchema, lessonGuidInput);
 
-  const [student] =
-    await sql`SELECT 1 FROM users WHERE guid = ${studentGuid} AND role = 'User'`;
-  const [lesson] =
-    await sql`SELECT 1 FROM content.lessons WHERE guid = ${lessonGuid}`;
+  // Both must be in the teacher's org.
+  const [student] = await sql`
+    SELECT 1 FROM users
+    WHERE guid = ${studentGuid} AND role = 'User' AND organization_guid = ${teacher.organizationGuid}
+  `;
+  const [lesson] = await sql`
+    SELECT 1 FROM content.lessons
+    WHERE guid = ${lessonGuid} AND organization_guid = ${teacher.organizationGuid}
+  `;
   if (!student || !lesson) {
     throw new Error("Not found");
   }
@@ -350,16 +358,18 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export async function createLesson(input: LessonInput): Promise<ContentResult> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const e = await errorMessages();
   const parsed = parseForForm(lessonSchema(e), input);
   if ("error" in parsed) return parsed;
   const { title, slug, isDraft } = parsed.data;
+  const org = teacher.organizationGuid;
 
   try {
     await sql`
-      INSERT INTO content.lessons (slug, title, is_draft, position)
-      VALUES (${slug}, ${title}, ${isDraft}, (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons))
+      INSERT INTO content.lessons (organization_guid, slug, title, is_draft, position)
+      VALUES (${org}, ${slug}, ${title}, ${isDraft},
+              (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons WHERE organization_guid = ${org}))
     `;
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.lessonSlugTaken };
@@ -374,7 +384,7 @@ export async function updateLesson(
   guidInput: string,
   input: LessonInput,
 ): Promise<ContentResult> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
   const e = await errorMessages();
   const parsed = parseForForm(lessonSchema(e), input);
@@ -385,7 +395,7 @@ export async function updateLesson(
     const updated = await sql`
       UPDATE content.lessons
       SET slug = ${slug}, title = ${title}, is_draft = ${isDraft}, updated_at = now()
-      WHERE guid = ${guid}
+      WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
       RETURNING guid
     `;
     if (updated.length === 0) throw new Error("Not found");
@@ -402,10 +412,13 @@ export async function updateLesson(
 export async function deleteLesson(
   guidInput: string,
 ): Promise<{ success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`DELETE FROM content.lessons WHERE guid = ${guid}`;
+  await sql`
+    DELETE FROM content.lessons
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+  `;
 
   revalidateLessonContent();
   return { success: true };
@@ -462,7 +475,7 @@ export async function createSublesson(
              (SELECT COALESCE(MAX(position), 0) + 1 FROM content.sublessons WHERE lesson_guid = l.guid),
              ${teacher.guid}
       FROM content.lessons l
-      WHERE l.guid = ${lessonGuid}
+      WHERE l.guid = ${lessonGuid} AND l.organization_guid = ${teacher.organizationGuid}
       RETURNING (SELECT slug FROM content.lessons WHERE guid = ${lessonGuid}) AS lesson_slug
     `;
     if (!row) throw new Error("Not found");
@@ -493,21 +506,28 @@ export async function updateSublesson(
   if ("error" in parsed) return parsed;
   const { title, slug, isDraft, body } = parsed.data;
 
+  // Check the org up front: the snapshot CTE below would otherwise run even when the UPDATE matches nothing.
+  if (!(await getEditableSublesson(teacher.organizationGuid, guid))) {
+    throw new Error("Not found");
+  }
+
   let lessonSlug: string;
   try {
     const [updated] = await sql.transaction([
       sql`
         WITH snapshot AS (
           INSERT INTO content.sublesson_versions (sublesson_guid, title, body, saved_at, saved_by)
-          SELECT guid, title, body, COALESCE(updated_at, created_at), updated_by
-          FROM content.sublessons
-          WHERE guid = ${guid} AND (title, body) IS DISTINCT FROM (${title}::text, ${body}::text)
+          SELECT s.guid, s.title, s.body, COALESCE(s.updated_at, s.created_at), s.updated_by
+          FROM content.sublessons s
+          JOIN content.lessons l ON l.guid = s.lesson_guid
+          WHERE s.guid = ${guid} AND l.organization_guid = ${teacher.organizationGuid}
+            AND (s.title, s.body) IS DISTINCT FROM (${title}::text, ${body}::text)
         )
         UPDATE content.sublessons s
         SET slug = ${slug}, title = ${title}, body = ${body}, is_draft = ${isDraft},
             updated_at = now(), updated_by = ${teacher.guid}
         FROM content.lessons l
-        WHERE s.guid = ${guid} AND l.guid = s.lesson_guid
+        WHERE s.guid = ${guid} AND l.guid = s.lesson_guid AND l.organization_guid = ${teacher.organizationGuid}
         RETURNING l.slug AS lesson_slug
       `,
       sql`
@@ -538,11 +558,15 @@ export async function updateSublesson(
 export async function getSublessonVersion(
   versionGuidInput: string,
 ): Promise<{ title: string; body: string } | null> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const versionGuid = parseOrThrow(guidSchema, versionGuidInput);
 
   const [row] = await sql`
-    SELECT title, body FROM content.sublesson_versions WHERE guid = ${versionGuid}
+    SELECT v.title, v.body
+    FROM content.sublesson_versions v
+    JOIN content.sublessons s ON s.guid = v.sublesson_guid
+    JOIN content.lessons l ON l.guid = s.lesson_guid
+    WHERE v.guid = ${versionGuid} AND l.organization_guid = ${teacher.organizationGuid}
   `;
   return row ? { title: row.title as string, body: row.body as string } : null;
 }
@@ -551,10 +575,14 @@ export async function getSublessonVersion(
 export async function deleteSublesson(
   guidInput: string,
 ): Promise<{ success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`DELETE FROM content.sublessons WHERE guid = ${guid}`;
+  await sql`
+    DELETE FROM content.sublessons s
+    USING content.lessons l
+    WHERE s.guid = ${guid} AND l.guid = s.lesson_guid AND l.organization_guid = ${teacher.organizationGuid}
+  `;
 
   revalidateLessonContent();
   return { success: true };
@@ -583,14 +611,16 @@ function isSameSet(ordered: string[], current: string[]): boolean {
  * then writes the final 1..n, both in one transaction.
  */
 
-/** Sets the display order of all lessons to `guidsInput` (every lesson's guid, drafts included). */
+/** Sets the display order of the org's lessons to `guidsInput` (every lesson's guid, drafts included). */
 export async function reorderLessons(
   guidsInput: string[],
 ): Promise<ReorderResult> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guids = parseOrThrow(orderSchema, guidsInput);
+  const org = teacher.organizationGuid;
 
-  const current = await sql`SELECT guid::text AS guid FROM content.lessons`;
+  const current =
+    await sql`SELECT guid::text AS guid FROM content.lessons WHERE organization_guid = ${org}`;
   if (
     !isSameSet(
       guids,
@@ -600,12 +630,16 @@ export async function reorderLessons(
     return { error: (await errorMessages()).reorderConflict };
 
   await sql.transaction([
-    sql`UPDATE content.lessons SET position = position + (SELECT MAX(position) FROM content.lessons)`,
+    sql`
+      UPDATE content.lessons
+      SET position = position + (SELECT MAX(position) FROM content.lessons WHERE organization_guid = ${org})
+      WHERE organization_guid = ${org}
+    `,
     sql`
       UPDATE content.lessons l
       SET position = o.position
       FROM unnest(${guids}::text[]) WITH ORDINALITY AS o(guid, position)
-      WHERE l.guid::text = o.guid
+      WHERE l.guid::text = o.guid AND l.organization_guid = ${org}
     `,
   ]);
 
@@ -618,9 +652,13 @@ export async function reorderSublessons(
   lessonGuidInput: string,
   guidsInput: string[],
 ): Promise<ReorderResult> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const lessonGuid = parseOrThrow(guidSchema, lessonGuidInput);
   const guids = parseOrThrow(orderSchema, guidsInput);
+
+  if (!(await getLessonSummary(teacher.organizationGuid, lessonGuid))) {
+    throw new Error("Not found");
+  }
 
   const current =
     await sql`SELECT guid::text AS guid FROM content.sublessons WHERE lesson_guid::text = ${lessonGuid}`;
@@ -650,13 +688,32 @@ export async function reorderSublessons(
   return { success: true };
 }
 
-export async function createStudent(input: {
+type AccountInput = {
   firstName: string;
   lastName: string;
   email: string;
   status: "Active" | "Inactive";
-}): Promise<{ error: string } | { guid: string }> {
-  await requireTeacher();
+};
+
+export async function createStudent(
+  input: AccountInput,
+): Promise<{ error: string } | { guid: string }> {
+  const teacher = await requireTeacher();
+  const result = await createAccount(input, "User", teacher.organizationGuid);
+
+  revalidatePath("/students");
+  return result;
+}
+
+/**
+ * Creates a student or teacher account without a password in `organizationGuid` and
+ * emails them a set-password link. The caller checks access and revalidates.
+ */
+async function createAccount(
+  input: AccountInput,
+  role: "User" | "Teacher",
+  organizationGuid: string,
+): Promise<{ error: string } | { guid: string }> {
   const e = await errorMessages();
   const parsed = parseForForm(userSchema(e), input);
   if ("error" in parsed) return parsed;
@@ -670,13 +727,13 @@ export async function createStudent(input: {
   const guid = randomUUID();
 
   await sql`
-    INSERT INTO users (guid, first_name, last_name, email, role, status, password_hash)
-    VALUES (${guid}, ${data.firstName}, ${data.lastName}, ${data.email}, 'User', ${data.status}, NULL)
+    INSERT INTO users (guid, first_name, last_name, email, role, status, password_hash, organization_guid)
+    VALUES (${guid}, ${data.firstName}, ${data.lastName}, ${data.email}, ${role}, ${data.status}, NULL, ${organizationGuid})
   `;
 
   const token = await createPasswordResetToken(guid);
   try {
-    // The student hasn't picked a language yet, so write in the one the teacher uses.
+    // The new user hasn't picked a language yet, so write in the one the sender uses.
     await sendSetPasswordEmail(
       data.email,
       data.firstName,
@@ -685,14 +742,13 @@ export async function createStudent(input: {
       "invite",
     );
   } catch (error) {
-    // Don't fail student creation over a flaky/unconfigured email provider — the
-    // student record and a valid token both exist; log the link so it can be
+    // Don't fail account creation over a flaky/unconfigured email provider — the
+    // user record and a valid token both exist; log the link so it can be
     // shared manually while the issue is sorted out.
     console.error(`Failed to send set-password email to ${data.email}:`, error);
     console.error(`Set-password link: ${setPasswordLink(token)}`);
   }
 
-  revalidatePath("/students");
   return { guid };
 }
 
@@ -777,17 +833,34 @@ export async function setPassword(
   return { success: true };
 }
 
+/** Edits one of the org's students. */
 export async function updateUser(
   guidInput: string,
-  input: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    status: "Active" | "Inactive";
-  },
+  input: AccountInput,
 ): Promise<{ error: string } | { success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
+
+  // Only students: otherwise a teacher could point an admin's email at
+  // themselves and take the account over via "forgot password".
+  const result = await updateAccount(guid, input, "User", teacher.organizationGuid);
+  if ("error" in result) return result;
+
+  revalidatePath("/students");
+  revalidatePath(`/students/${guid}`);
+  return result;
+}
+
+/**
+ * Updates name, email and status of a user with this `role`, limited to
+ * `organizationGuid` unless it's null. Throws "Not found" when nothing matches.
+ */
+async function updateAccount(
+  guid: string,
+  input: AccountInput,
+  role: "User" | "Teacher",
+  organizationGuid: string | null,
+): Promise<{ error: string } | { success: true }> {
   const e = await errorMessages();
   const parsed = parseForForm(userSchema(e), input);
   if ("error" in parsed) return parsed;
@@ -798,19 +871,15 @@ export async function updateUser(
     return { error: e.emailTaken };
   }
 
-  // Only students: otherwise a teacher could point an admin's email at
-  // themselves and take the account over via "forgot password".
   const updated = await sql`
     UPDATE users SET first_name = ${data.firstName}, last_name = ${data.lastName}, email = ${data.email}, status = ${data.status}
-    WHERE guid = ${guid} AND role = 'User'
+    WHERE guid = ${guid} AND role = ${role}
+      AND (${organizationGuid}::uuid IS NULL OR organization_guid = ${organizationGuid}::uuid)
     RETURNING guid
   `;
   if (updated.length === 0) {
     throw new Error("Not found");
   }
-
-  revalidatePath("/students");
-  revalidatePath(`/students/${guid}`);
   return { success: true };
 }
 
@@ -824,8 +893,8 @@ export async function createAnnouncement(input: {
   if ("error" in parsed) return parsed;
 
   await sql`
-    INSERT INTO announcements (type, title, body, author_guid)
-    VALUES (${parsed.data.type}, ${parsed.data.title}, ${parsed.data.body}, ${teacher.guid})
+    INSERT INTO announcements (type, title, body, author_guid, organization_guid)
+    VALUES (${parsed.data.type}, ${parsed.data.title}, ${parsed.data.body}, ${teacher.guid}, ${teacher.organizationGuid})
   `;
 
   revalidatePath("/dashboard");
@@ -836,7 +905,7 @@ export async function updateAnnouncement(
   guidInput: string,
   input: { type: AnnouncementType; title: string; body: string },
 ): Promise<{ error: string } | { success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
   const parsed = parseForForm(announcementSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
@@ -844,7 +913,7 @@ export async function updateAnnouncement(
   await sql`
     UPDATE announcements
     SET type = ${parsed.data.type}, title = ${parsed.data.title}, body = ${parsed.data.body}, updated_at = now()
-    WHERE guid = ${guid}
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
   `;
 
   revalidatePath("/dashboard");
@@ -854,10 +923,13 @@ export async function updateAnnouncement(
 export async function deleteAnnouncement(
   guidInput: string,
 ): Promise<{ success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`DELETE FROM announcements WHERE guid = ${guid}`;
+  await sql`
+    DELETE FROM announcements
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+  `;
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -872,8 +944,9 @@ export async function createBlogPost(
   const { title, summary, message, type, isDraft } = parsed.data;
 
   const [row] = await sql`
-    INSERT INTO blog_posts (title, summary, message, type, is_draft, read_time, author_guid)
-    VALUES (${title}, ${summary}, ${message}, ${type}, ${isDraft}, ${estimateReadTime(message)}, ${teacher.guid})
+    INSERT INTO blog_posts (title, summary, message, type, is_draft, read_time, author_guid, organization_guid)
+    VALUES (${title}, ${summary}, ${message}, ${type}, ${isDraft}, ${estimateReadTime(message)}, ${teacher.guid},
+            ${teacher.organizationGuid})
     RETURNING guid
   `;
 
@@ -887,18 +960,22 @@ export async function updateBlogPost(
   guidInput: string,
   input: BlogPostInput,
 ): Promise<{ error: string } | { success: true; guid: string }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
   const parsed = parseForForm(blogPostSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
   const { title, summary, message, type, isDraft } = parsed.data;
 
-  await sql`
+  const updated = await sql`
     UPDATE blog_posts
     SET title = ${title}, summary = ${summary}, message = ${message}, type = ${type},
         is_draft = ${isDraft}, read_time = ${estimateReadTime(message)}, updated_at = now()
-    WHERE guid = ${guid}
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+    RETURNING guid
   `;
+  if (updated.length === 0) {
+    throw new Error("Not found");
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/blog", "layout");
@@ -927,10 +1004,13 @@ export async function deleteBlogPost(
   guidInput: string,
   redirectToBlog = false,
 ): Promise<{ success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`DELETE FROM blog_posts WHERE guid = ${guid}`;
+  await sql`
+    DELETE FROM blog_posts
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+  `;
 
   revalidatePath("/dashboard");
   revalidatePath("/blog", "layout");
@@ -945,11 +1025,14 @@ export async function setContactMessageResolved(
   guidInput: string,
   resolvedInput: boolean,
 ): Promise<{ success: true }> {
-  await requireTeacher();
+  const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
   const resolved = parseOrThrow(z.boolean(), resolvedInput);
 
-  await sql`UPDATE contact_messages SET resolved = ${resolved} WHERE guid = ${guid}`;
+  await sql`
+    UPDATE contact_messages SET resolved = ${resolved}
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+  `;
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -974,11 +1057,175 @@ export async function saveLocale(localeInput: Locale): Promise<void> {
 export async function deleteContactMessage(
   guidInput: string,
 ): Promise<{ success: true }> {
+  const admin = await requireAdmin();
+  const guid = parseOrThrow(guidSchema, guidInput);
+
+  await sql`
+    DELETE FROM contact_messages
+    WHERE guid = ${guid} AND organization_guid = ${admin.organizationGuid}
+  `;
+
+  revalidatePath("/dashboard");
+  return { success: true };
+}
+
+// --- Administration (admin only): organizations, teachers, moving users ---
+
+function organizationSchema(e: ErrorMessages) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, e.nameRequired)
+      .max(
+        CONTENT_TITLE_MAX_LENGTH,
+        fill(e.nameTooLong, { max: CONTENT_TITLE_MAX_LENGTH }),
+      ),
+  });
+}
+
+function revalidateAdministration() {
+  revalidatePath("/admin", "layout");
+  revalidatePath("/students", "layout");
+}
+
+export async function createOrganization(input: {
+  name: string;
+}): Promise<{ error: string } | { success: true }> {
+  await requireAdmin();
+  const parsed = parseForForm(organizationSchema(await errorMessages()), input);
+  if ("error" in parsed) return parsed;
+
+  await sql`INSERT INTO organizations (name) VALUES (${parsed.data.name})`;
+
+  revalidateAdministration();
+  return { success: true };
+}
+
+export async function renameOrganization(
+  guidInput: string,
+  input: { name: string },
+): Promise<{ error: string } | { success: true }> {
+  await requireAdmin();
+  const guid = parseOrThrow(guidSchema, guidInput);
+  const parsed = parseForForm(organizationSchema(await errorMessages()), input);
+  if ("error" in parsed) return parsed;
+
+  const updated = await sql`
+    UPDATE organizations SET name = ${parsed.data.name} WHERE guid = ${guid} RETURNING guid
+  `;
+  if (updated.length === 0) {
+    throw new Error("Not found");
+  }
+
+  // The org name is shown in the header.
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
+async function requireOrganization(guid: string): Promise<void> {
+  const [row] = await sql`SELECT 1 FROM organizations WHERE guid = ${guid}`;
+  if (!row) {
+    throw new Error("Not found");
+  }
+}
+
+export async function createTeacher(
+  input: AccountInput & { organizationGuid: string },
+): Promise<{ error: string } | { guid: string }> {
+  await requireAdmin();
+  const organizationGuid = parseOrThrow(guidSchema, input.organizationGuid);
+  await requireOrganization(organizationGuid);
+
+  const result = await createAccount(input, "Teacher", organizationGuid);
+
+  revalidateAdministration();
+  return result;
+}
+
+/** Edits a teacher in any org; moving them to another org is `moveUserToOrganization`. */
+export async function updateTeacher(
+  guidInput: string,
+  input: AccountInput,
+): Promise<{ error: string } | { success: true }> {
   await requireAdmin();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`DELETE FROM contact_messages WHERE guid = ${guid}`;
+  const result = await updateAccount(guid, input, "Teacher", null);
 
-  revalidatePath("/dashboard");
+  revalidateAdministration();
+  return result;
+}
+
+/**
+ * Moves a teacher or student to another org. A teacher's content stays with the old
+ * org (it belongs to the org). A student's progress in the old org's lessons
+ * (unlocks, finished sections, quiz answers) is deleted with the move.
+ */
+export async function moveUserToOrganization(
+  userGuidInput: string,
+  organizationGuidInput: string,
+): Promise<{ success: true }> {
+  await requireAdmin();
+  const userGuid = parseOrThrow(guidSchema, userGuidInput);
+  const organizationGuid = parseOrThrow(guidSchema, organizationGuidInput);
+  await requireOrganization(organizationGuid);
+
+  const [user] = await sql`
+    SELECT role, organization_guid FROM users WHERE guid = ${userGuid} AND role IN ('User', 'Teacher')
+  `;
+  if (!user) {
+    throw new Error("Not found");
+  }
+  const oldOrg = user.organization_guid as string;
+  if (oldOrg === organizationGuid) {
+    return { success: true };
+  }
+
+  if (user.role === "User") {
+    await sql.transaction([
+      sql`
+        DELETE FROM progress.interactions p
+        USING content.sublessons s, content.lessons l
+        WHERE p.user_guid = ${userGuid} AND s.guid = p.sublesson_guid
+          AND l.guid = s.lesson_guid AND l.organization_guid = ${oldOrg}
+      `,
+      sql`
+        DELETE FROM progress.sublessons p
+        USING content.sublessons s, content.lessons l
+        WHERE p.user_guid = ${userGuid} AND s.guid = p.sublesson_guid
+          AND l.guid = s.lesson_guid AND l.organization_guid = ${oldOrg}
+      `,
+      sql`
+        DELETE FROM progress.lessons p
+        USING content.lessons l
+        WHERE p.user_guid = ${userGuid} AND l.guid = p.lesson_guid AND l.organization_guid = ${oldOrg}
+      `,
+      sql`UPDATE users SET organization_guid = ${organizationGuid} WHERE guid = ${userGuid}`,
+    ]);
+  } else {
+    await sql`UPDATE users SET organization_guid = ${organizationGuid} WHERE guid = ${userGuid}`;
+  }
+
+  revalidateAdministration();
+  return { success: true };
+}
+
+/** The Admin's org switcher: every page then shows (and edits) that org's data. */
+export async function setActiveOrganization(
+  organizationGuidInput: string,
+): Promise<{ success: true }> {
+  await requireAdmin();
+  const organizationGuid = parseOrThrow(guidSchema, organizationGuidInput);
+  await requireOrganization(organizationGuid);
+
+  (await cookies()).set(ACTIVE_ORG_COOKIE, organizationGuid, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  });
+
+  revalidatePath("/", "layout");
   return { success: true };
 }

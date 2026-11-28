@@ -8,9 +8,14 @@ function getDevLogins(t: Dictionary["login"]): DevLogin[] {
 
   return [
     {
-      label: t.devTeacher,
+      label: t.devAdmin,
       email: process.env.DEV_LOGIN_ADMIN_EMAIL,
       password: process.env.DEV_LOGIN_ADMIN_PASSWORD,
+    },
+    {
+      label: t.devTeacher,
+      email: process.env.DEV_LOGIN_TEACHER_EMAIL,
+      password: process.env.DEV_LOGIN_TEACHER_PASSWORD,
     },
     {
       label: t.devUser,

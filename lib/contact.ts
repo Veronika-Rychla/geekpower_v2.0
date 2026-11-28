@@ -14,11 +14,17 @@ export const contactFormSchema = z.object({
 
 export type ContactFormInput = z.infer<typeof contactFormSchema>;
 
-/** All contact form submissions (resolved and unresolved), newest first. Callers must restrict this to teachers/admins. */
-export async function getContactMessages(): Promise<ContactMessage[]> {
+/**
+ * The org's contact form submissions (resolved and unresolved), newest first. They all go to
+ * the main org, so other orgs get none. Callers must restrict this to teachers/admins.
+ */
+export async function getContactMessages(
+  organizationGuid: string,
+): Promise<ContactMessage[]> {
   const rows = await sql`
     SELECT guid, name, email, message, created_at, resolved
     FROM contact_messages
+    WHERE organization_guid = ${organizationGuid}
     ORDER BY created_at DESC
   `;
 
@@ -32,15 +38,15 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
   }));
 }
 
-/** Stores a contact form submission; the DB assigns guid and created_at. */
+/** Stores a contact form submission for the main org; the DB assigns guid and created_at. */
 export async function createContactMessage({
   name,
   email,
   message,
 }: ContactFormInput): Promise<ContactMessage> {
   const [row] = await sql`
-    INSERT INTO contact_messages (name, email, message)
-    VALUES (${name}, ${email}, ${message})
+    INSERT INTO contact_messages (name, email, message, organization_guid)
+    VALUES (${name}, ${email}, ${message}, (SELECT guid FROM organizations WHERE is_main))
     RETURNING guid, created_at
   `;
 

@@ -4,6 +4,17 @@ import type { Locale } from "@/lib/i18n";
 
 export type Role = "Admin" | "Teacher" | "User";
 
+// public.organizations: a group of teachers sharing students and content.
+// Every user and every lesson, blog post, announcement and contact message belongs to one.
+// UNIQUE INDEX on is_main WHERE is_main: at most one main org (GeekPower), which owns
+// the public website's blog and the contact-form messages.
+export interface Organization {
+  guid: string; // default gen_random_uuid()
+  name: string; // 1–200 chars
+  is_main: boolean; // default false
+  created_at: Date; // timestamptz
+}
+
 // public.users
 export interface User {
   guid: string;
@@ -14,12 +25,15 @@ export interface User {
   status: "Active" | "Inactive";
   password_hash: string | null;
   locale: Locale | null; // CHECK (locale IN ('cs', 'en')); null until the user picks a language
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
 }
 
 // content.lessons
-// slug UNIQUE, CHECK ^[a-z0-9]+(-[a-z0-9]+)*$; position UNIQUE
+// UNIQUE (organization_guid, slug), CHECK ^[a-z0-9]+(-[a-z0-9]+)*$; UNIQUE (organization_guid, position)
+// Sections, versions and progress belong to the lesson's org through lesson_guid.
 export interface ContentLesson {
   guid: string; // default gen_random_uuid()
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
   slug: string;
   title: string; // 1–200 chars
   position: number; // display order
@@ -94,6 +108,7 @@ export type AnnouncementType = (typeof ANNOUNCEMENT_TYPES)[number];
 // public.announcements
 export interface Announcement {
   guid: string;
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
   type: AnnouncementType;
   title: string;
   body: string;
@@ -115,6 +130,7 @@ export interface AnnouncementView {
 // public.contact_messages
 export interface ContactFormMessage {
   guid: string;
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
   name: string;
   email: string;
   message: string;
@@ -143,6 +159,7 @@ export type BlogPostType = (typeof BLOG_POST_TYPES)[number];
 // public.blog_posts
 export interface BlogPost {
   guid: string;
+  organization_guid: string; // FK organizations ON DELETE RESTRICT
   title: string;
   summary: string;
   message: string;

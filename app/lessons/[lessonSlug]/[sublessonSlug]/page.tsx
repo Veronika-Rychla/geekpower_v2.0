@@ -33,7 +33,7 @@ export default async function SublessonPage({
   }
 
   const [source, interactions, dictionary] = await Promise.all([
-    getSublessonBody(sublesson.guid),
+    getSublessonBody(user.organizationGuid, sublesson.guid),
     getInteractions(user.guid, sublesson.guid),
     getDictionary(),
   ]);

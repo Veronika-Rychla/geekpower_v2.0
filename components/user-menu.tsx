@@ -8,16 +8,29 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDictionary } from "@/components/i18n-provider";
 import { LanguageButton, LanguageSubmenu } from "@/components/language-switch";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
+import { OrganizationSubmenu } from "@/components/organization-switch";
+import type { OrganizationOption } from "@/lib/organizations";
 
-/** The signed-in user's name, opening a menu with their settings and log out. */
-export function UserMenu() {
+/**
+ * The signed-in user's name, opening a menu with their settings and log out.
+ * `organization` is the org being shown; `organizations` (Admin only) adds the switcher.
+ */
+export function UserMenu({
+  organization,
+  organizations,
+}: {
+  organization: OrganizationOption | null;
+  organizations: OrganizationOption[] | null;
+}) {
   const { data: session } = useSession();
   const t = useDictionary().userMenu;
   const trigger = useRef<HTMLButtonElement>(null);
@@ -62,7 +75,18 @@ export function UserMenu() {
           </span>
           <ChevronDown className="hidden sm:block" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={8} className="w-48">
+        <DropdownMenuContent align="end" sideOffset={8} className="w-56">
+          {organization && (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="truncate">{organization.name}</DropdownMenuLabel>
+              </DropdownMenuGroup>
+              {organizations && (
+                <OrganizationSubmenu current={organization} organizations={organizations} />
+              )}
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem onClick={() => (themeRequested.current = true)}>
             <Palette />
             {t.colors}

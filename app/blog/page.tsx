@@ -26,7 +26,11 @@ export default async function BlogPage() {
   const user = await getCurrentUser();
   const canManage = hasTeacherAccess(user?.role);
   // Teachers and admins also see drafts, so they can check them before publishing
-  const posts = await getBlogPosts({ includeDrafts: canManage });
+  // Signed-out visitors read the main org's (the public website's) blog.
+  const posts = await getBlogPosts({
+    includeDrafts: canManage,
+    organizationGuid: user?.organizationGuid ?? null,
+  });
   const [{ blog: t, common }, locale] = await Promise.all([
     getDictionary(),
     getLocale(),

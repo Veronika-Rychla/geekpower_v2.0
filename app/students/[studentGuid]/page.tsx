@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Circle, Lock } from "lucide-react";
 
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/guards";
 import { formatDateTime } from "@/lib/dates";
-import { hasTeacherAccess } from "@/lib/utils";
+import { hasAdminAccess, hasTeacherAccess, isGuid } from "@/lib/utils";
+import { getOrganizationOptions } from "@/lib/organizations";
+import { MoveStudentDialog } from "@/components/admin/move-student-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,18 +25,23 @@ export default async function StudentDetailPage({
 }: PageProps<"/students/[studentGuid]">) {
   const { studentGuid } = await params;
 
-  const session = await auth();
-  if (!hasTeacherAccess(session?.user?.role)) {
+  const user = await getCurrentUser();
+  if (!user || !hasTeacherAccess(user.role) || !isGuid(studentGuid)) {
     notFound();
   }
 
-  const detail = await getStudentDetail(studentGuid);
+  const detail = await getStudentDetail(user.organizationGuid, studentGuid);
   if (!detail) {
     notFound();
   }
 
   const { student, lessons } = detail;
-  const [dictionary, locale] = await Promise.all([getDictionary(), getLocale()]);
+  const [dictionary, locale, organizations] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    // Only the Admin moves students between orgs
+    hasAdminAccess(user.role) ? getOrganizationOptions() : null,
+  ]);
   const t = dictionary.students;
 
   return (
@@ -53,13 +60,22 @@ export default async function StudentDetailPage({
               {student.email} · {t.statuses[student.status]}
             </p>
           </div>
-          <EditStudentDialog
-            guid={student.guid}
-            firstName={student.firstName}
-            lastName={student.lastName}
-            email={student.email}
-            status={student.status}
-          />
+          <div className="flex flex-wrap justify-end gap-2">
+            {organizations && (
+              <MoveStudentDialog
+                studentGuid={student.guid}
+                currentOrganizationGuid={user.organizationGuid}
+                organizations={organizations}
+              />
+            )}
+            <EditStudentDialog
+              guid={student.guid}
+              firstName={student.firstName}
+              lastName={student.lastName}
+              email={student.email}
+              status={student.status}
+            />
+          </div>
         </div>
       </div>
 

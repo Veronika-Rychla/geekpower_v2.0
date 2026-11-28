@@ -27,7 +27,8 @@
     "dictionary": "Dictionary",
     "extra": "Extra",
     "blog": "Blog",
-    "toggleMenu": "Toggle navigation menu"
+    "toggleMenu": "Toggle navigation menu",
+    "admin": "Administration"
   },
   "userMenu": {
     "label": "User menu",
@@ -65,6 +66,7 @@
     "invalid": "Invalid email or password",
     "submit": "Log in",
     "readBlog": "Read our blog →",
+    "devAdmin": "Admin login",
     "devTeacher": "Teacher login",
     "devUser": "User login"
   },
@@ -370,7 +372,29 @@
     "contentInvalid": "The content has an error, so it can't be saved:\n{error}",
     "reorderConflict": "The lessons changed in the meantime. Reload the page and try again.",
     "uploadNotConfigured": "Image upload is not configured.",
-    "quizzesFirst": "Answer all quizzes correctly before finishing this section"
+    "quizzesFirst": "Answer all quizzes correctly before finishing this section",
+    "nameRequired": "Name is required",
+    "nameTooLong": "Name can be at most {max} characters"
+  },
+  "admin": {
+    "title": "Administration",
+    "organization": "Organization",
+    "organizations": "Organizations",
+    "mainOrganization": "main",
+    "organizationCounts": "{teachers} teachers · {students} students",
+    "createOrganization": "New organization",
+    "renameOrganization": "Rename organization",
+    "rename": "Rename",
+    "organizationName": "Name",
+    "organizationNameRequired": "Name is required",
+    "teachers": "Teachers",
+    "noTeachers": "No teachers yet.",
+    "createTeacher": "New teacher",
+    "editTeacher": "Edit teacher",
+    "moveStudent": "Move to organization",
+    "moveStudentDescription": "The student will see only the new organization's lessons. All their progress here (unlocked lessons, finished sections and quiz answers) will be deleted.",
+    "move": "Move",
+    "moving": "Moving…"
   },
   "email": {
     "setPasswordSubject": "Set your GeekPower password",

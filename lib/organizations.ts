@@ -1,0 +1,75 @@
+import "server-only";
+
+import { sql } from "@/app/database";
+
+/*
+ * Organizations group teachers who share students and content. Reads here are for
+ * the Admin (administration page, org switcher); callers check `hasAdminAccess`.
+ */
+
+export interface OrganizationOption {
+  guid: string;
+  name: string;
+}
+
+export interface OrganizationSummary extends OrganizationOption {
+  isMain: boolean;
+  teacherCount: number;
+  studentCount: number;
+}
+
+export interface TeacherSummary {
+  guid: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  status: "Active" | "Inactive";
+  organizationGuid: string;
+  organizationName: string;
+}
+
+/** Every org by name (the main one first), for pickers. */
+export async function getOrganizationOptions(): Promise<OrganizationOption[]> {
+  const rows = await sql`SELECT guid, name FROM organizations ORDER BY is_main DESC, name`;
+  return rows.map((row) => ({ guid: row.guid as string, name: row.name as string }));
+}
+
+/** Every org with its teacher and student counts. */
+export async function getOrganizations(): Promise<OrganizationSummary[]> {
+  const rows = await sql`
+    SELECT o.guid, o.name, o.is_main,
+           COUNT(u.guid) FILTER (WHERE u.role = 'Teacher')::int AS teachers,
+           COUNT(u.guid) FILTER (WHERE u.role = 'User')::int AS students
+    FROM organizations o
+    LEFT JOIN users u ON u.organization_guid = o.guid
+    GROUP BY o.guid
+    ORDER BY o.is_main DESC, o.name
+  `;
+  return rows.map((row) => ({
+    guid: row.guid as string,
+    name: row.name as string,
+    isMain: row.is_main as boolean,
+    teacherCount: row.teachers as number,
+    studentCount: row.students as number,
+  }));
+}
+
+/** Every teacher, in every org. */
+export async function getTeachers(): Promise<TeacherSummary[]> {
+  const rows = await sql`
+    SELECT u.guid, u.first_name, u.last_name, u.email, u.status, o.guid AS org_guid, o.name AS org_name
+    FROM users u
+    JOIN organizations o ON o.guid = u.organization_guid
+    WHERE u.role = 'Teacher'
+    ORDER BY o.is_main DESC, o.name, u.first_name, u.last_name
+  `;
+  return rows.map((row) => ({
+    guid: row.guid as string,
+    firstName: row.first_name as string,
+    lastName: row.last_name as string,
+    email: row.email as string,
+    status: row.status as "Active" | "Inactive",
+    organizationGuid: row.org_guid as string,
+    organizationName: row.org_name as string,
+  }));
+}

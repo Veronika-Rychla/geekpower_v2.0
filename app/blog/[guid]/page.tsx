@@ -16,7 +16,11 @@ import { BlogMarkdown } from "@/components/blog/markdown/blog-markdown";
 /** Cached so metadata and the page share one query. */
 const loadPost = cache(async (guid: string) => {
   const user = await getCurrentUser();
-  return getBlogPost(guid, { includeDrafts: hasTeacherAccess(user?.role) });
+  // Signed-out visitors read the main org's (the public website's) blog.
+  return getBlogPost(guid, {
+    includeDrafts: hasTeacherAccess(user?.role),
+    organizationGuid: user?.organizationGuid ?? null,
+  });
 });
 
 export async function generateMetadata({
