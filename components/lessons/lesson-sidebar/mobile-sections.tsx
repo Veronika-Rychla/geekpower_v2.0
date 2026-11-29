@@ -8,6 +8,8 @@ import type { SublessonMeta } from "@/lib/lessons";
 import { useDictionary } from "@/components/i18n-provider";
 
 interface MobileSectionsProps {
+  /** The link back to the course. */
+  back: { href: string; label: string };
   lessonSlug: string;
   lessonTitle: string;
   sublessons: SublessonMeta[];
@@ -32,10 +34,10 @@ export function MobileSections(props: MobileSectionsProps) {
       <div className="flex items-center justify-between gap-2 border-b border-border p-4">
         <h2 className="truncate text-sm font-semibold">{lessonTitle}</h2>
         <Link
-          href="/lessons"
-          className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          href={props.back.href}
+          className="max-w-1/2 shrink-0 truncate text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          {t.allLessons}
+          {props.back.label}
         </Link>
       </div>
 

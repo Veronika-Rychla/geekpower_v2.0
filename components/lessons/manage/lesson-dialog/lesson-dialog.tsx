@@ -9,8 +9,9 @@ import { useDictionary } from "@/components/i18n-provider";
 import { LessonForm } from "./lesson-form";
 import type { LessonDialogProps } from "./types";
 
-/** Create or edit a lesson's title, name in URL (slug) and draft state. Its sections are edited separately. */
-export function LessonDialog({ lesson }: LessonDialogProps) {
+/** Create or edit a lesson's title, name in URL (slug), course and draft state. Its sections are edited separately. */
+export function LessonDialog(props: LessonDialogProps) {
+  const { lesson } = props;
   const [open, setOpen] = useState(false);
   const t = useDictionary().lessons;
 
@@ -37,9 +38,7 @@ export function LessonDialog({ lesson }: LessonDialogProps) {
       )}
       <DialogContent>
         {/* Remounted on every open so a cancelled edit doesn't linger */}
-        {open && (
-          <LessonForm lesson={lesson} onSuccess={() => setOpen(false)} />
-        )}
+        {open && <LessonForm {...props} onSuccess={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   );

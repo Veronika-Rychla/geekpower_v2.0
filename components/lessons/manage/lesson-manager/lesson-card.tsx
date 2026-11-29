@@ -4,20 +4,22 @@ import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeleteDialog } from "@/components/delete-dialog";
+import { DraftBadge } from "@/components/draft-badge";
 import { useDictionary } from "@/components/i18n-provider";
 import { LessonDialog } from "@/components/lessons/manage/lesson-dialog";
 import { deleteLesson } from "@/lib/actions";
 import { fill } from "@/lib/i18n";
-import type { LessonMeta } from "@/lib/lessons";
+import type { CourseRef, LessonMeta } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
-import { DraftBadge } from "./draft-badge";
 import { SectionList } from "./section-list";
 
 export function LessonCard({
   lesson,
+  courses,
   editing,
 }: {
   lesson: LessonMeta;
+  courses: CourseRef[];
   editing: boolean;
 }) {
   const dictionary = useDictionary();
@@ -47,6 +49,8 @@ export function LessonCard({
                   slug: lesson.slug,
                   isDraft: lesson.isDraft,
                 }}
+                courseGuid={lesson.course.guid}
+                courses={courses}
               />
               <DeleteDialog
                 item="lesson"

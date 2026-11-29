@@ -3,12 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import type { SublessonMeta } from "@/lib/lessons";
+import type { CourseRef, SublessonMeta } from "@/lib/lessons";
 import { useDictionary } from "@/components/i18n-provider";
+import { fill } from "@/lib/i18n";
 import { MobileSections } from "./mobile-sections";
 import { SublessonLinks } from "./sublesson-links";
 
 interface LessonSidebarProps {
+  /** The lesson's course, linked as the way back. */
+  course: CourseRef;
   lessonSlug: string;
   lessonTitle: string;
   sublessons: SublessonMeta[];
@@ -16,21 +19,26 @@ interface LessonSidebarProps {
 }
 
 export function LessonSidebar({
+  course,
   lessonSlug,
   lessonTitle,
   sublessons,
   showProgress,
 }: LessonSidebarProps) {
   const [open, setOpen] = useState(false);
-  const t = useDictionary().lessons;
+  const t = useDictionary().courses;
+  const back = {
+    href: `/courses/${course.slug}`,
+    label: fill(t.backToCourse, { course: course.title }),
+  };
 
   const header = (
     <>
       <Link
-        href="/lessons"
+        href={back.href}
         className="mb-4 text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
-        {t.allLessons}
+        {back.label}
       </Link>
       <h2 className="mb-2 px-2 text-sm font-semibold">{lessonTitle}</h2>
     </>
@@ -48,6 +56,7 @@ export function LessonSidebar({
   return (
     <div className="border-b border-border md:w-64 md:shrink-0 md:border-b-0 md:border-r">
       <MobileSections
+        back={back}
         lessonSlug={lessonSlug}
         lessonTitle={lessonTitle}
         sublessons={sublessons}

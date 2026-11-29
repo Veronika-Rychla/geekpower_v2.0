@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
 
-/** The URL slug input ("Name in URL"), shared by the lesson dialog and the section editor. */
+/** The URL slug input ("Name in URL"), shared by the course and lesson dialogs and the section editor. */
 export function SlugField({
   id,
   error,
@@ -15,9 +15,14 @@ export function SlugField({
   id: string;
   error?: string;
   warnOnChange?: boolean;
-  kind: "lesson" | "section";
+  kind: "course" | "lesson" | "section";
 }) {
   const t = useDictionary().lessons.slug;
+  const [hint, example] = {
+    course: [t.hintCourse, t.exampleCourse],
+    lesson: [t.hintLesson, t.exampleLesson],
+    section: [t.hintSection, t.exampleSection],
+  }[kind];
 
   return (
     <div className="flex flex-col gap-2">
@@ -27,11 +32,8 @@ export function SlugField({
         <p className="text-sm text-destructive">{error}</p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {kind === "lesson" ? t.hintLesson : t.hintSection}{" "}
-          <span className="font-mono">
-            {kind === "lesson" ? t.exampleLesson : t.exampleSection}
-          </span>
-          .{warnOnChange && ` ${t.warnOnChange}`}
+          {hint} <span className="font-mono">{example}</span>.
+          {warnOnChange && ` ${t.warnOnChange}`}
         </p>
       )}
     </div>

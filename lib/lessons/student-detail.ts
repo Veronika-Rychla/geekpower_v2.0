@@ -1,11 +1,11 @@
 import "server-only";
 
-import type { StudentLessonDetail } from "./types";
+import type { StudentCourseDetail } from "./types";
 import { sql } from "@/app/database";
 import { getUnlockedLessons, getSublessonCompletion } from "./progress";
 import { loadCatalog } from "./catalog";
 
-/** One of the org's students, with every published lesson (locked and unlocked), for the student detail page. */
+/** One of the org's students, with every published lesson (locked and unlocked) by course, for the student detail page. */
 export async function getStudentDetail(
   organizationGuid: string,
   studentGuid: string,
@@ -17,7 +17,7 @@ export async function getStudentDetail(
     email: string;
     status: "Active" | "Inactive";
   };
-  lessons: StudentLessonDetail[];
+  courses: StudentCourseDetail[];
 } | null> {
   const [student] = await sql`
     SELECT guid, first_name, last_name, email, status FROM users
@@ -31,13 +31,16 @@ export async function getStudentDetail(
     getUnlockedLessons(studentGuid),
     getSublessonCompletion(studentGuid),
   ]);
-  const lessons = (await loadCatalog(organizationGuid, false, completion)).map(
-    (lesson) => ({
-      ...lesson,
-      unlocked: unlocked.has(lesson.guid),
-      unlockedAt: unlocked.get(lesson.guid) ?? null,
-    }),
-  );
+  const courses = (await loadCatalog(organizationGuid, false, completion))
+    .filter((course) => course.lessons.length > 0)
+    .map((course) => ({
+      ...course,
+      lessons: course.lessons.map((lesson) => ({
+        ...lesson,
+        unlocked: unlocked.has(lesson.guid),
+        unlockedAt: unlocked.get(lesson.guid) ?? null,
+      })),
+    }));
 
   const row = student as {
     guid: string;
@@ -54,6 +57,6 @@ export async function getStudentDetail(
       email: row.email,
       status: row.status,
     },
-    lessons,
+    courses,
   };
 }

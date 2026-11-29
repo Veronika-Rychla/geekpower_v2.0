@@ -8,6 +8,7 @@ export interface LessonSummary {
   guid: string;
   slug: string;
   title: string;
+  courseSlug: string;
 }
 
 export async function getLessonSummary(
@@ -15,14 +16,17 @@ export async function getLessonSummary(
   lessonGuid: string,
 ): Promise<LessonSummary | null> {
   const [row] = await sql`
-    SELECT guid, slug, title FROM content.lessons
-    WHERE guid = ${lessonGuid} AND organization_guid = ${organizationGuid}
+    SELECT l.guid, l.slug, l.title, c.slug AS course_slug
+    FROM content.lessons l
+    JOIN content.courses c ON c.guid = l.course_guid
+    WHERE l.guid = ${lessonGuid} AND l.organization_guid = ${organizationGuid}
   `;
   return row
     ? {
         guid: row.guid as string,
         slug: row.slug as string,
         title: row.title as string,
+        courseSlug: row.course_slug as string,
       }
     : null;
 }
@@ -45,9 +49,11 @@ export async function getEditableSublesson(
   const [row] = await sql`
     SELECT s.guid, s.slug, s.title, s.body, s.is_draft,
            COALESCE(s.updated_at, s.created_at) AS saved_at, u.first_name, u.last_name,
-           l.guid AS lesson_guid, l.slug AS lesson_slug, l.title AS lesson_title
+           l.guid AS lesson_guid, l.slug AS lesson_slug, l.title AS lesson_title,
+           c.slug AS course_slug
     FROM content.sublessons s
     JOIN content.lessons l ON l.guid = s.lesson_guid
+    JOIN content.courses c ON c.guid = l.course_guid
     LEFT JOIN users u ON u.guid = s.updated_by
     WHERE s.guid = ${sublessonGuid} AND l.organization_guid = ${organizationGuid}
   `;
@@ -60,6 +66,7 @@ export async function getEditableSublesson(
       guid: row.lesson_guid as string,
       slug: row.lesson_slug as string,
       title: row.lesson_title as string,
+      courseSlug: row.course_slug as string,
     },
     slug: row.slug as string,
     title: row.title as string,

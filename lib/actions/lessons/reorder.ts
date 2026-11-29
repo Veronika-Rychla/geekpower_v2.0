@@ -1,28 +1,15 @@
 "use server";
 
-import { z } from "zod";
 import { sql } from "@/app/database";
 import { requireTeacher } from "@/lib/guards";
 import { getLessonSummary } from "@/lib/lessons";
 import { guidSchema, errorMessages, parseOrThrow } from "@/lib/actions/input";
+import {
+  type ReorderResult,
+  orderSchema,
+  isSameSet,
+} from "@/lib/actions/ordering";
 import { revalidateLessonContent } from "@/lib/actions/lessons/content";
-
-type ReorderResult = { error: string } | { success: true };
-
-/** Distinct guids in their new display order. */
-const orderSchema = z
-  .array(guidSchema)
-  .max(1000)
-  .refine((guids) => new Set(guids).size === guids.length);
-
-/** True when `ordered` is a permutation of `current`, i.e. nothing was added or removed since the page loaded. */
-function isSameSet(ordered: string[], current: string[]): boolean {
-  const currentSet = new Set(current);
-  return (
-    ordered.length === currentSet.size &&
-    ordered.every((guid) => currentSet.has(guid))
-  );
-}
 
 /*
  * Positions are UNIQUE and checked per row, so renumbering in place can collide
@@ -30,16 +17,21 @@ function isSameSet(ordered: string[], current: string[]): boolean {
  * then writes the final 1..n, both in one transaction.
  */
 
-/** Sets the display order of the org's lessons to `guidsInput` (every lesson's guid, drafts included). */
+/** Sets the display order of a course's lessons to `guidsInput` (every lesson's guid, drafts included). */
 export async function reorderLessons(
+  courseGuidInput: string,
   guidsInput: string[],
 ): Promise<ReorderResult> {
   const teacher = await requireTeacher();
+  const courseGuid = parseOrThrow(guidSchema, courseGuidInput);
   const guids = parseOrThrow(orderSchema, guidsInput);
   const org = teacher.organizationGuid;
 
-  const current =
-    await sql`SELECT guid::text AS guid FROM content.lessons WHERE organization_guid = ${org}`;
+  // Another org's course has no lessons here, so nothing below can touch it.
+  const current = await sql`
+    SELECT guid::text AS guid FROM content.lessons
+    WHERE course_guid::text = ${courseGuid} AND organization_guid = ${org}
+  `;
   if (
     !isSameSet(
       guids,
@@ -51,14 +43,14 @@ export async function reorderLessons(
   await sql.transaction([
     sql`
       UPDATE content.lessons
-      SET position = position + (SELECT MAX(position) FROM content.lessons WHERE organization_guid = ${org})
-      WHERE organization_guid = ${org}
+      SET position = position + (SELECT MAX(position) FROM content.lessons WHERE course_guid::text = ${courseGuid})
+      WHERE course_guid::text = ${courseGuid} AND organization_guid = ${org}
     `,
     sql`
       UPDATE content.lessons l
       SET position = o.position
       FROM unnest(${guids}::text[]) WITH ORDINALITY AS o(guid, position)
-      WHERE l.guid::text = o.guid AND l.organization_guid = ${org}
+      WHERE l.course_guid::text = ${courseGuid} AND l.guid::text = o.guid AND l.organization_guid = ${org}
     `,
   ]);
 

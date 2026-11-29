@@ -1,5 +1,6 @@
 // Student progress and (for teachers) content editing.
-export { createLesson, deleteLesson, updateLesson } from "./lesson";
+export { createLesson, deleteLesson } from "./lesson";
+export { updateLesson } from "./update-lesson";
 export { answerQuiz, completeSublesson } from "./progress";
 export { reorderLessons, reorderSublessons } from "./reorder";
 export {

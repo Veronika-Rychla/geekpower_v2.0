@@ -12,7 +12,21 @@ export interface SublessonMeta {
   completedAt: string | null;
 }
 
+/** What identifies a course in links, headings and pickers. */
+export interface CourseRef {
+  guid: string;
+  slug: string;
+  title: string;
+}
+
+export interface CourseMeta extends CourseRef {
+  description: string;
+  isDraft: boolean;
+  lessons: LessonMeta[];
+}
+
 export interface LessonMeta {
+  course: CourseRef;
   guid: string;
   slug: string;
   title: string;
@@ -44,11 +58,23 @@ export interface StudentLessonDetail extends LessonMeta {
   unlockedAt: string | null;
 }
 
+export interface StudentCourseDetail extends CourseMeta {
+  lessons: StudentLessonDetail[];
+}
+
 export interface ContentRow {
   guid: string;
   slug: string;
   title: string;
   is_draft: boolean;
+}
+
+export interface CourseRow extends ContentRow {
+  description: string;
+}
+
+export interface LessonRow extends ContentRow {
+  course_guid: string;
 }
 
 export interface SublessonRow extends ContentRow {

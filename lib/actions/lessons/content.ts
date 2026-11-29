@@ -2,8 +2,9 @@ import { revalidatePath } from "next/cache";
 
 export type ContentResult = { error: string } | { success: true; href: string };
 
-/** Lesson pages, the lesson list and the student pages all show lesson content. */
+/** The course pages, lesson pages and student pages all show lesson content. */
 export function revalidateLessonContent() {
+  revalidatePath("/courses", "layout");
   revalidatePath("/lessons", "layout");
   revalidatePath("/students", "layout");
 }

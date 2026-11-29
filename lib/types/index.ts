@@ -1,6 +1,7 @@
 // DB types, one file per topic.
 
 export type { Role, Organization, User, PasswordResetToken } from "./users";
+export type { ContentCourse } from "./courses";
 export type {
   ContentLesson,
   ContentSublesson,

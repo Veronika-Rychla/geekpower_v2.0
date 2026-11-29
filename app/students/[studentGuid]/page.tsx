@@ -23,7 +23,7 @@ export default async function StudentDetailPage({
     notFound();
   }
 
-  const { student, lessons } = detail;
+  const { student, courses } = detail;
   const [dictionary, locale, organizations] = await Promise.all([
     getDictionary(),
     getLocale(),
@@ -41,17 +41,20 @@ export default async function StudentDetailPage({
         t={t}
       />
 
-      <div className="flex flex-col gap-4">
-        {lessons.map((lesson) => (
-          <LessonProgressCard
-            key={lesson.guid}
-            lesson={lesson}
-            studentGuid={student.guid}
-            t={t}
-            locale={locale}
-          />
-        ))}
-      </div>
+      {courses.map((course) => (
+        <section key={course.guid} className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">{course.title}</h2>
+          {course.lessons.map((lesson) => (
+            <LessonProgressCard
+              key={lesson.guid}
+              lesson={lesson}
+              studentGuid={student.guid}
+              t={t}
+              locale={locale}
+            />
+          ))}
+        </section>
+      ))}
     </div>
   );
 }

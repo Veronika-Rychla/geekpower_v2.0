@@ -15,7 +15,7 @@ export function useNavLinks(showBookings = false) {
   }
 
   return [
-    { href: "/lessons", label: t.lessons },
+    { href: "/courses", label: t.courses },
     ...(hasTeacherAccess(session.user.role)
       ? [{ href: "/students", label: t.students }]
       : []),
