@@ -41,6 +41,7 @@
     "menuItem": "Nainstalovat aplikaci",
     "title": "Přidej si GeekPower na plochu",
     "description": "Budeš ho pak otevírat z ikony jako běžnou aplikaci.",
+    "probablyInstalled": "GeekPower už nejspíš máš nainstalovaný. Hledej jeho ikonu na ploše nebo v seznamu aplikací. Pokud tam není, postupuj takto.",
     "steps": {
       "ios": [
         "Klepni v prohlížeči na tlačítko Sdílet. Na novějších iPhonech může být schované pod tlačítkem ⋯.",

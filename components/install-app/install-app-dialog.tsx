@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDictionary } from "@/components/i18n-provider";
 import { mobilePlatform } from "./lib";
+import { isProbablyInstalled } from "./store";
 
 /** How to add the app to the home screen by hand, for this phone's system. */
 export function InstallAppDialog({
@@ -39,10 +40,15 @@ function InstallSteps() {
   const steps = t.steps[mobilePlatform() ?? "android"];
 
   return (
-    <ol className="list-decimal space-y-2 pl-5">
-      {steps.map((step) => (
-        <li key={step}>{step}</li>
-      ))}
-    </ol>
+    <>
+      {isProbablyInstalled() && (
+        <p className="rounded-lg bg-muted p-3">{t.probablyInstalled}</p>
+      )}
+      <ol className="list-decimal space-y-2 pl-5">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+    </>
   );
 }

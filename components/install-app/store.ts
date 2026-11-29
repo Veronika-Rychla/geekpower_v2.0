@@ -13,6 +13,7 @@ interface InstallPromptEvent extends Event {
 export type InstallMode = "prompt" | "ios" | "android";
 
 let promptEvent: InstallPromptEvent | null = null;
+let promptShown = false;
 let justInstalled = false;
 const listeners = new Set<() => void>();
 
@@ -51,5 +52,20 @@ export function showInstallPrompt() {
   // Each event can prompt only once.
   void promptEvent?.prompt();
   promptEvent = null;
+  promptShown = true;
   notify();
+}
+
+/**
+ * Chrome and other Chromium browsers on Android offer a prompt only while the
+ * app isn't installed, so getting none there suggests it is. Only a guess: the
+ * browser may not have offered it yet.
+ */
+export function isProbablyInstalled(): boolean {
+  return (
+    mobilePlatform() === "android" &&
+    "onbeforeinstallprompt" in window &&
+    !promptEvent &&
+    !promptShown
+  );
 }

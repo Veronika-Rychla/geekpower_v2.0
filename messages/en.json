@@ -41,6 +41,7 @@
     "menuItem": "Install app",
     "title": "Add GeekPower to your home screen",
     "description": "Then open it from its icon like any other app.",
+    "probablyInstalled": "You likely have GeekPower installed already. Look for its icon on your home screen or in your app list. If it isn't there, follow these steps.",
     "steps": {
       "ios": [
         "Tap the Share button in your browser. On newer iPhones it can be inside the ⋯ menu.",
