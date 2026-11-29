@@ -1,4 +1,7 @@
+import { after } from "next/server";
+
 import { contactFormSchema, createContactMessage } from "@/lib/contact";
+import { notifyContactMessage } from "@/lib/notifications";
 import {
   publicJson,
   publicPreflight,
@@ -49,6 +52,7 @@ export async function POST(request: Request) {
   }
 
   const { guid, createdAt } = await createContactMessage(parsed.data);
+  after(() => notifyContactMessage(parsed.data));
   return publicJson(request, { guid, createdAt }, 201);
 }
 

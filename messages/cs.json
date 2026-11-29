@@ -58,6 +58,68 @@
       ]
     }
   },
+  "notifications": {
+    "title": "Oznámení",
+    "settingsMenuItem": "Nastavení",
+    "settingsTitle": "Nastavení",
+    "studentDescription": "Dozvíš se, když ti učitel odemkne novou lekci.",
+    "device": {
+      "description": "Zapni je zvlášť na každém telefonu nebo počítači.",
+      "label": "Oznámení na tomto zařízení",
+      "states": {
+        "checking": "Zjišťuji…",
+        "on": "Zapnutá, dokud je nevypneš nebo se neodhlásíš.",
+        "off": "Vypnutá.",
+        "blocked": "Zablokovaná. Povol oznámení pro GeekPower v nastavení prohlížeče nebo telefonu a pak se sem vrať.",
+        "unsupported": "Tento prohlížeč oznámení nepodporuje.",
+        "iosInstall": "Na iPhonu a iPadu si nejdřív přidej GeekPower na plochu a oznámení zapni v nainstalované aplikaci.",
+        "unavailable": "Oznámení zatím nejsou na serveru nastavená."
+      },
+      "failed": "Nepovedlo se to. Zkus to znovu."
+    },
+    "eventsTitle": "Na co mě upozorňovat",
+    "eventsDescription": "Platí pro všechna tvoje zařízení.",
+    "saveFailed": "Nepodařilo se to uložit. Zkus to znovu.",
+    "events": {
+      "contact_message": {
+        "label": "Zprávy z webu",
+        "description": "Někdo pošle zprávu přes web."
+      },
+      "booking_request": {
+        "label": "Žádosti o lekci",
+        "description": "Někdo si na webu vyžádá lekci."
+      },
+      "lesson_completed": {
+        "label": "Dokončené lekce",
+        "description": "Student dokončí všechny části lekce."
+      },
+      "sublesson_completed": {
+        "label": "Dokončené části",
+        "description": "Student dokončí část lekce. Když tím dokončí celou lekci a máš zapnuté dokončené lekce, přijde ti jen oznámení o lekci."
+      }
+    },
+    "push": {
+      "contact_message": {
+        "title": "Nová zpráva z webu",
+        "body": "{name}: {message}"
+      },
+      "booking_request": {
+        "title": "Nová žádost o lekci",
+        "body": "{name}, {date}"
+      },
+      "lesson_completed": {
+        "title": "Dokončená lekce",
+        "body": "{student}: {lesson}"
+      },
+      "sublesson_completed": {
+        "title": "Dokončená část",
+        "body": "{student}: {lesson}, {section}"
+      },
+      "lesson_unlocked": {
+        "title": "Máš odemčenou novou lekci"
+      }
+    }
+  },
   "language": {
     "label": "Jazyk",
     "names": { "cs": "Čeština", "en": "English" },

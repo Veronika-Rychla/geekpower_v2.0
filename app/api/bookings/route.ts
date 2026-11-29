@@ -1,4 +1,7 @@
+import { after } from "next/server";
+
 import { bookingFormSchema, createBooking } from "@/lib/bookings";
+import { notifyBookingRequest } from "@/lib/notifications";
 import {
   publicJson,
   publicPreflight,
@@ -53,6 +56,7 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return publicJson(request, { error: result.error }, 409);
   }
+  after(() => notifyBookingRequest(result.booking));
   return publicJson(
     request,
     { guid: result.booking.guid, startsAt: result.booking.startsAt },

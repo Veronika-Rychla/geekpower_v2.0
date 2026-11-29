@@ -10,17 +10,30 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { InstallAppItem } from "@/components/install-app";
 import { LanguageSubmenu } from "@/components/language-switch";
+import {
+  NotificationsMenuItem,
+  removeThisDevice,
+} from "@/components/notifications";
 import { OrganizationSubmenu } from "@/components/organization-switch";
 import type { UserMenuProps } from "./types";
+
+/** Logs out, after stopping this device's notifications: the next user mustn't get them. */
+async function logOut() {
+  // A failure there mustn't keep anyone signed in.
+  await removeThisDevice().catch(console.error);
+  await signOut({ callbackUrl: "/" });
+}
 
 export function UserMenuItems({
   organization,
   organizations,
   onPickColors,
   onShowInstallSteps,
+  onShowNotifications,
 }: UserMenuProps & {
   onPickColors: () => void;
   onShowInstallSteps: () => void;
+  onShowNotifications: () => void;
 }) {
   const t = useDictionary().userMenu;
   return (
@@ -46,12 +59,10 @@ export function UserMenuItems({
         {t.colors}
       </DropdownMenuItem>
       <LanguageSubmenu />
+      <NotificationsMenuItem onOpenDialog={onShowNotifications} />
       <InstallAppItem onShowSteps={onShowInstallSteps} />
       <DropdownMenuSeparator />
-      <DropdownMenuItem
-        variant="destructive"
-        onClick={() => signOut({ callbackUrl: "/" })}
-      >
+      <DropdownMenuItem variant="destructive" onClick={logOut}>
         <LogOut />
         {t.logOut}
       </DropdownMenuItem>

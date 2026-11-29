@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { sql } from "@/app/database";
 import { requireUser } from "@/lib/guards";
 import { getAccessibleSublesson, getInteractions } from "@/lib/lessons";
 import { getLessonQuizzes } from "@/lib/mdx/lesson-mdx";
+import { notifySectionCompleted } from "@/lib/notifications";
 import { gradeQuiz, isResponseCorrect } from "@/lib/quizzes";
 import { guidSchema, errorMessages, parseOrThrow } from "@/lib/actions/input";
 import { getNextSublessonHref } from "@/lib/actions/lessons/next-sublesson";
@@ -32,12 +34,22 @@ export async function completeSublesson(sublessonGuidInput: string) {
     }
   }
 
-  await sql`
+  // `previous` sees the table as it was before this statement.
+  const [saved] = await sql`
+    WITH previous AS (
+      SELECT 1 FROM progress.sublessons
+      WHERE user_guid = ${user.guid} AND sublesson_guid = ${sublesson.guid}
+    )
     INSERT INTO progress.sublessons (user_guid, sublesson_guid, completed_at)
     VALUES (${user.guid}, ${sublesson.guid}, now())
     ON CONFLICT (user_guid, sublesson_guid)
     DO UPDATE SET completed_at = now()
+    RETURNING NOT EXISTS (SELECT 1 FROM previous) AS first_time
   `;
+  // Finishing a section again isn't news. Runs even though redirect() throws below.
+  if (saved.first_time) {
+    after(() => notifySectionCompleted(user.guid, sublesson.guid));
+  }
 
   revalidatePath(`/lessons/${sublesson.lessonSlug}`, "layout");
   revalidatePath("/courses", "layout");

@@ -19,6 +19,10 @@ export {
   type AnnouncementView,
 } from "./announcements";
 export type { ContactFormMessage, ContactMessage } from "./contact";
+export type {
+  PushSubscriptionRow,
+  NotificationPreferenceRow,
+} from "./notifications";
 export {
   BOOKING_COURSES,
   BOOKING_LEVELS,

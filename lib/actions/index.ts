@@ -48,3 +48,9 @@ export {
   updateSublesson,
 } from "./lessons";
 export { saveLocale } from "./locale";
+export {
+  deletePushSubscription,
+  hasPushSubscription,
+  savePushSubscription,
+  setNotificationPreference,
+} from "./notifications";
