@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { cn } from "@/lib/utils";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Providers } from "@/components/providers";
 import { getDictionary, getLocale } from "@/lib/dictionary";
-import { themeScript } from "@/lib/theme";
+import { themeBackground, themeCookie, themeScript } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -24,7 +25,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "GeekPower",
   description: "GeekPower",
+  // The name under the icon when the app is added to an iPhone's home screen.
+  appleWebApp: { title: "GeekPower" },
 };
+
+/** Colors the browser and installed-app status bar like the picked theme. */
+export async function generateViewport(): Promise<Viewport> {
+  const theme = (await cookies()).get(themeCookie)?.value;
+  return { themeColor: themeBackground(theme) };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [session, locale, dictionary] = await Promise.all([

@@ -28,8 +28,9 @@ export default auth((req) => {
 });
 
 export const config = {
-  // The tab icons (app/favicon.ico, icon.svg, apple-icon.png) must load signed out too.
+  // The tab icons (app/favicon.ico, icon.svg, apple-icon.png) and what installing
+  // the app needs (app/manifest.ts, public/icons/) must load signed out too.
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|icons/).*)",
   ],
 };

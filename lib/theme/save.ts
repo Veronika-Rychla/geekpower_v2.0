@@ -3,20 +3,29 @@ import {
   themeCookie,
   cookieMaxAge,
   themeColors,
+  defaultBackground,
 } from "./constants";
 import { paintTheme } from "./paint";
 import { themeVars } from "./theme-vars";
 import { readThemeCookie } from "./read-cookie";
 import { writeSharedCookie } from "@/lib/shared-cookie";
 
+/** Paints the page, and the installed app's status bar to match its background. */
+function paint(colors: ThemeColors | null) {
+  paintTheme(colors, themeVars);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", colors?.bg ?? defaultBackground);
+}
+
 /** Preview colors without saving them. */
 export function applyTheme(colors: ThemeColors) {
-  paintTheme(colors, themeVars);
+  paint(colors);
 }
 
 /** Drop an unsaved preview: back to the saved theme, or the defaults. */
 export function restoreTheme() {
-  paintTheme(readThemeCookie(themeCookie), themeVars);
+  paint(readThemeCookie(themeCookie));
 }
 
 function writeThemeCookie(value: string | null) {
@@ -33,5 +42,5 @@ export function saveTheme(colors: ThemeColors) {
 /** Back to the defaults from globals.css. */
 export function resetTheme() {
   writeThemeCookie(null);
-  paintTheme(null, themeVars);
+  paint(null);
 }

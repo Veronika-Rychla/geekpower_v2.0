@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDictionary } from "@/components/i18n-provider";
+import { InstallAppDialog } from "@/components/install-app";
 import { LanguageButton } from "@/components/language-switch";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
 import type { UserMenuProps } from "./types";
@@ -25,9 +26,11 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
   const t = useDictionary().userMenu;
   const trigger = useRef<HTMLButtonElement>(null);
   const [themeOpen, setThemeOpen] = useState(false);
-  // "Colors" opens the picker once the menu has finished closing, so the
-  // menu handing focus back to its trigger doesn't close the picker again.
-  const themeRequested = useRef(false);
+  const [installOpen, setInstallOpen] = useState(false);
+  // What an item opens (the color picker, the install steps) waits until the
+  // menu has finished closing, so the menu handing focus back to its trigger
+  // doesn't close it again.
+  const afterClose = useRef<(() => void) | null>(null);
 
   if (!session?.user) {
     return (
@@ -42,9 +45,9 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
     <>
       <DropdownMenu
         onOpenChangeComplete={(open) => {
-          if (!open && themeRequested.current) {
-            themeRequested.current = false;
-            setThemeOpen(true);
+          if (!open) {
+            afterClose.current?.();
+            afterClose.current = null;
           }
         }}
       >
@@ -69,7 +72,12 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
           <UserMenuItems
             organization={organization}
             organizations={organizations}
-            onPickColors={() => (themeRequested.current = true)}
+            onPickColors={() => {
+              afterClose.current = () => setThemeOpen(true);
+            }}
+            onShowInstallSteps={() => {
+              afterClose.current = () => setInstallOpen(true);
+            }}
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -79,6 +87,7 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
         onOpenChange={setThemeOpen}
         anchor={trigger}
       />
+      <InstallAppDialog open={installOpen} onOpenChange={setInstallOpen} />
     </>
   );
 }

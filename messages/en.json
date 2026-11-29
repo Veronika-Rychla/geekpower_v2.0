@@ -37,6 +37,23 @@
     "language": "Language",
     "logOut": "Log out"
   },
+  "install": {
+    "menuItem": "Install app",
+    "title": "Add GeekPower to your home screen",
+    "description": "Then open it from its icon like any other app.",
+    "steps": {
+      "ios": [
+        "Tap the Share button in your browser. On newer iPhones it can be inside the ⋯ menu.",
+        "Choose “Add to Home Screen”.",
+        "Tap “Add”, open GeekPower from the new icon and sign in once."
+      ],
+      "android": [
+        "Open your browser's menu (⋮).",
+        "Choose “Install app” or “Add to Home screen”.",
+        "Confirm, then open GeekPower from the new icon."
+      ]
+    }
+  },
   "language": {
     "label": "Language",
     "names": { "cs": "Čeština", "en": "English" },

@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useDictionary } from "@/components/i18n-provider";
+import { InstallAppItem } from "@/components/install-app";
 import { LanguageSubmenu } from "@/components/language-switch";
 import { OrganizationSubmenu } from "@/components/organization-switch";
 import type { UserMenuProps } from "./types";
@@ -16,7 +17,11 @@ export function UserMenuItems({
   organization,
   organizations,
   onPickColors,
-}: UserMenuProps & { onPickColors: () => void }) {
+  onShowInstallSteps,
+}: UserMenuProps & {
+  onPickColors: () => void;
+  onShowInstallSteps: () => void;
+}) {
   const t = useDictionary().userMenu;
   return (
     <>
@@ -41,6 +46,7 @@ export function UserMenuItems({
         {t.colors}
       </DropdownMenuItem>
       <LanguageSubmenu />
+      <InstallAppItem onShowSteps={onShowInstallSteps} />
       <DropdownMenuSeparator />
       <DropdownMenuItem
         variant="destructive"

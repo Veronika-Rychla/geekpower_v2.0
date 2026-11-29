@@ -13,9 +13,11 @@
 export {
   themeCookie,
   themeColors,
+  defaultBackground,
   type ThemeColor,
   type ThemeColors,
 } from "./constants";
+export { themeBackground } from "./background";
 export { themePresets, type ThemePreset } from "./presets";
 export { themeVars } from "./theme-vars";
 export { readThemeCookie } from "./read-cookie";
