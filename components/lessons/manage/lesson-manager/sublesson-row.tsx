@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pencil } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { CardLink } from "@/components/card-link";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DraftBadge } from "@/components/draft-badge";
 import { useDictionary } from "@/components/i18n-provider";
@@ -23,9 +24,9 @@ export function SublessonRow({
   const t = dictionary.lessons;
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/50">
+    <div className="relative flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/50">
       <div className="flex min-w-0 items-center gap-2">
-        <Link
+        <CardLink
           href={`/lessons/${lesson.slug}/${sublesson.slug}`}
           className={cn(
             "truncate hover:underline",
@@ -33,11 +34,11 @@ export function SublessonRow({
           )}
         >
           {sublesson.displayTitle}
-        </Link>
+        </CardLink>
         {sublesson.isDraft && <DraftBadge />}
       </div>
       {editing && (
-        <div className="flex shrink-0 items-center">
+        <div className="relative z-10 flex shrink-0 items-center">
           <Link
             href={`/lesson-editor/${sublesson.guid}`}
             aria-label={t.editSection}

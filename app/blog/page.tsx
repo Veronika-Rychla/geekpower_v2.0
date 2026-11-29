@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { getBlogPosts } from "@/lib/blog";
 import { getCurrentUser } from "@/lib/guards";
@@ -10,6 +9,7 @@ import { hasTeacherAccess } from "@/lib/utils";
 import { BlogPostActions } from "@/components/blog/blog-post-actions";
 import { BlogPostBadges } from "@/components/blog/blog-post-badges";
 import { NewBlogPostLink } from "@/components/blog/blog-post-list";
+import { CardLink, clickableCardClassName } from "@/components/card-link";
 import {
   Card,
   CardContent,
@@ -49,9 +49,7 @@ export default async function BlogPage() {
         <ul className="flex flex-col gap-4">
           {posts.map((post) => (
             <li key={post.guid}>
-              {/* The title link stretches over the whole card (after:inset-0), so the card stays
-                  clickable without nesting the edit/delete buttons inside a link. */}
-              <Card className="relative transition-colors has-[a[data-card-link]:hover]:bg-muted/50">
+              <Card className={clickableCardClassName}>
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">
                     <BlogPostBadges post={post} />
@@ -64,13 +62,12 @@ export default async function BlogPage() {
                     )}
                   </div>
                   <CardTitle className="mt-1">
-                    <Link
+                    <CardLink
                       href={`/blog/${post.guid}`}
-                      data-card-link
-                      className="after:absolute after:inset-0 after:rounded-[inherit] hover:underline"
+                      className="hover:underline"
                     >
                       {post.title}
-                    </Link>
+                    </CardLink>
                   </CardTitle>
                   <CardDescription>
                     {post.authorName} · {formatDateTime(post.createdAt, locale)}{" "}

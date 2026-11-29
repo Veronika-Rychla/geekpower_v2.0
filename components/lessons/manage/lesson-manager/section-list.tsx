@@ -29,6 +29,8 @@ export function SectionList({
               id={sublesson.guid}
               handleLabel={t.dragSection}
               disabled={!editing}
+              // Above the lesson card's stretched link, drag handle included
+              className="relative z-10"
             >
               <SublessonRow
                 lesson={lesson}

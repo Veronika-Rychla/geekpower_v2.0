@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardLink, clickableCardClassName } from "@/components/card-link";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DraftBadge } from "@/components/draft-badge";
 import { useDictionary } from "@/components/i18n-provider";
@@ -26,22 +27,24 @@ export function LessonCard({
   const t = dictionary.lessons;
 
   return (
-    <Card className={cn(lesson.isDraft && "border-dashed")}>
+    <Card
+      className={cn(clickableCardClassName, lesson.isDraft && "border-dashed")}
+    >
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <CardTitle>
-              <Link
+              <CardLink
                 href={`/lessons/${lesson.slug}`}
                 className="hover:underline"
               >
                 {lesson.displayTitle}
-              </Link>
+              </CardLink>
             </CardTitle>
             {lesson.isDraft && <DraftBadge />}
           </div>
           {editing && (
-            <div className="flex shrink-0 items-center">
+            <div className="relative z-10 flex shrink-0 items-center">
               <LessonDialog
                 lesson={{
                   guid: lesson.guid,
@@ -75,7 +78,7 @@ export function LessonCard({
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "gap-1.5",
+              className: "relative z-10 gap-1.5",
             })}
           >
             <Plus className="size-3.5" />

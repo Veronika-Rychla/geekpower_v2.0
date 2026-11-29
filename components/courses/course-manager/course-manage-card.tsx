@@ -1,11 +1,10 @@
-import Link from "next/link";
-
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CardLink, clickableCardClassName } from "@/components/card-link";
 import { CourseDialog } from "@/components/courses/course-dialog";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DraftBadge } from "@/components/draft-badge";
@@ -26,22 +25,24 @@ export function CourseManageCard({
   const isEmpty = course.lessons.length === 0;
 
   return (
-    <Card className={cn(course.isDraft && "border-dashed")}>
+    <Card
+      className={cn(clickableCardClassName, course.isDraft && "border-dashed")}
+    >
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <CardTitle>
-              <Link
+              <CardLink
                 href={`/courses/${course.slug}`}
                 className="hover:underline"
               >
                 {course.title}
-              </Link>
+              </CardLink>
             </CardTitle>
             {course.isDraft && <DraftBadge />}
           </div>
           {editing && (
-            <div className="flex shrink-0 items-center">
+            <div className="relative z-10 flex shrink-0 items-center">
               <CourseDialog
                 course={{
                   guid: course.guid,
