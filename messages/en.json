@@ -11,6 +11,8 @@
     "title": "Title",
     "email": "Email",
     "emailPlaceholder": "you@example.com",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "preview": "Preview",
     "previewEmpty": "The preview shows up here as you write.",
     "discardChanges": "Discard unsaved changes?",

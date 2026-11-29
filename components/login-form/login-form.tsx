@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +15,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
+import { GuardedBox } from "@/components/password-input";
 import { DevLogins } from "./dev-logins";
+import { PasswordField } from "./password-field";
 import type { DevLogin } from "./types";
 
 export function LoginForm({ devLogins = [] }: { devLogins?: DevLogin[] }) {
@@ -26,6 +27,7 @@ export function LoginForm({ devLogins = [] }: { devLogins?: DevLogin[] }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState<boolean>();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,50 +52,40 @@ export function LoginForm({ devLogins = [] }: { devLogins?: DevLogin[] }) {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="text-xl">{t.title}</CardTitle>
-        <CardDescription>{t.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="email">{dictionary.common.email}</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder={dictionary.common.emailPlaceholder}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">{t.password}</Label>
-              <Link
-                href="/forgot-password"
-                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {t.forgotPassword}
-              </Link>
+    <GuardedBox revealed={revealed}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">{t.title}</CardTitle>
+          <CardDescription>{t.description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email">{dictionary.common.email}</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder={dictionary.common.emailPlaceholder}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
+            <PasswordField
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              revealed={revealed}
+              onToggle={() => setRevealed(!revealed)}
             />
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="mt-2 w-full">
-            {t.submit}
-          </Button>
-        </form>
-        {devLogins.length > 0 && (
-          <DevLogins devLogins={devLogins} onPick={logIn} />
-        )}
-      </CardContent>
-    </Card>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" className="mt-2 w-full">
+              {t.submit}
+            </Button>
+          </form>
+          {devLogins.length > 0 && (
+            <DevLogins devLogins={devLogins} onPick={logIn} />
+          )}
+        </CardContent>
+      </Card>
+    </GuardedBox>
   );
 }

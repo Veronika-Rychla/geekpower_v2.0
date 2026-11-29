@@ -11,6 +11,8 @@
     "title": "Název",
     "email": "E-mail",
     "emailPlaceholder": "ty@example.com",
+    "showPassword": "Zobrazit heslo",
+    "hidePassword": "Skrýt heslo",
     "preview": "Náhled",
     "previewEmpty": "Náhled se tu objeví, jak budeš psát.",
     "discardChanges": "Zahodit neuložené změny?",

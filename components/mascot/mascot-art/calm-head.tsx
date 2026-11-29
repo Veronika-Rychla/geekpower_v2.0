@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   accent,
   body,
@@ -8,8 +10,8 @@ import {
   RIGHT_LENS,
 } from "./constants";
 
-/** Antenna, head and glasses of the calm robot. */
-export function CalmHead() {
+/** Antenna, head and glasses of the calm robot. Children are drawn on top. */
+export function CalmHead({ children }: { children?: ReactNode }) {
   return (
     <g className="mascot-head">
       {/* antenna */}
@@ -57,6 +59,7 @@ export function CalmHead() {
           <ellipse cx={63.3} cy={52} rx={3} ry={4} fill="var(--mascot-text)" />
         </g>
       </g>
+      {children}
     </g>
   );
 }

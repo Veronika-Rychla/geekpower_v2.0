@@ -87,6 +87,8 @@ GeekPower is an English-for-IT course app. The UI is in Czech (default) or Engli
 
 shadcn components (style `base-vega`, built on `@base-ui/react`, lucide icons) live in `components/ui/`; add new ones with the shadcn CLI. Use `cn()` from `lib/utils.ts` for class merging and `formatDateTime()` from `lib/dates/` for showing timestamps.
 
+Password fields use `components/password-input/`: a button drawn as the mascot's glasses (eyes shut until hovered or the text shows) reveals the text, and the blindfolded mascot (`components/mascot/guard-robot/`) takes the blindfold off. Wrap the form's card in `GuardedBox`: he hides behind it and steps out while any of its passwords shows (one robot per box, as on the login and set-password pages).
+
 Colors come from the color theme, shared with the public website: `app/globals.css` defines the website's default palette as `--theme-*` variables and derives every shadcn token from them, so use the tokens (`bg-background`, `text-primary`, …) or `var(--theme-*)`, never hard-coded colors. The theme picker (`components/theme-picker/`, opened from the user menu under the user's name in the header, or a palette button when signed out) saves the six picked colors in the `gp-theme` cookie on the parent domain, and the website does the same, so a pick on either site applies on both. An inline `<head>` script applies it before first paint and drops the `dark` class for a light background. `lib/theme/` mirrors `geekpower_website/lib/theme.ts` (cookie format, presets, ramp math), so change both together.
 
 <!-- - No hard-coded colors, px values or inline styles. -->

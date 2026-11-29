@@ -4,11 +4,12 @@ import type {
   UseFormRegister,
 } from "react-hook-form";
 
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
+import { PasswordInput } from "@/components/password-input";
 import { fill } from "@/lib/i18n";
 import type { SetPasswordFields } from "./types";
+import type { Revealed } from "./use-revealed";
 
 const PASSWORD_MIN_LENGTH = 8;
 
@@ -16,10 +17,14 @@ export function PasswordFields({
   register,
   getValues,
   errors,
+  revealed,
+  onToggle,
 }: {
   register: UseFormRegister<SetPasswordFields>;
   getValues: UseFormGetValues<SetPasswordFields>;
   errors: FieldErrors<SetPasswordFields>;
+  revealed: Revealed;
+  onToggle: (field: keyof SetPasswordFields) => void;
 }) {
   const t = useDictionary().setPassword;
 
@@ -27,9 +32,10 @@ export function PasswordFields({
     <>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">{t.newPassword}</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
+          revealed={revealed.password}
+          onToggle={() => onToggle("password")}
           placeholder="••••••••"
           aria-invalid={!!errors.password}
           {...register("password", {
@@ -47,9 +53,10 @@ export function PasswordFields({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="confirmPassword">{t.confirmPassword}</Label>
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
+          revealed={revealed.confirmPassword}
+          onToggle={() => onToggle("confirmPassword")}
           placeholder="••••••••"
           aria-invalid={!!errors.confirmPassword}
           {...register("confirmPassword", {
