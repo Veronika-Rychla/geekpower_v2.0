@@ -13,18 +13,20 @@ interface WeekGridProps {
   painter: Painter;
 }
 
-/** The time labels and one column of half hours per day. */
+/** The time labels and one column of hours per day. */
 export function WeekGrid(props: WeekGridProps) {
   const { days, timeLabels, today, selectedDay, availability } = props;
   return (
     <div className="flex gap-1 select-none">
-      <div className="flex flex-col gap-0.5 pt-0 sm:pt-7">
+      {/* Rows match the cells (header offset, height, gap), so each label sits on a border */}
+      <div className="flex flex-col gap-0.5 sm:pt-6.5">
         {timeLabels.map((label) => (
           <div
             key={label}
-            className="flex h-9 items-center pr-1 text-xs text-muted-foreground tabular-nums sm:h-6"
+            className="h-9 pr-1 text-xs text-muted-foreground tabular-nums last:h-0"
           >
-            {label}
+            {/* Up by half its height, plus 1px to the middle of the gap */}
+            <span className="block -translate-y-[calc(50%+1px)]">{label}</span>
           </div>
         ))}
       </div>
@@ -48,7 +50,6 @@ export function WeekGrid(props: WeekGridProps) {
             <SlotCell
               key={cell}
               cell={cell}
-              row={row}
               label={`${day.label} ${timeLabels[row]}`}
               bookedBy={availability.booked.get(cell)}
               startsBooking={availability.bookingStarts.has(cell)}

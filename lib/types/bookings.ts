@@ -19,7 +19,7 @@ export interface BookingEmailDraft {
 // public.booking_availability: PRIMARY KEY (organization_guid, starts_at)
 export interface BookingAvailabilityCell {
   organization_guid: string; // FK organizations ON DELETE CASCADE
-  starts_at: Date; // timestamptz, on :00 or :30
+  starts_at: Date; // timestamptz, on the hour
   created_by: string | null; // FK users ON DELETE SET NULL
 }
 

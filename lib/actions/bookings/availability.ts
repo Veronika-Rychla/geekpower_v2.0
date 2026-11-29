@@ -11,7 +11,7 @@ import { parseOrThrow } from "@/lib/actions/input";
 const MAX_WEEK_CELLS = (7 * 24 * 60) / AVAILABILITY_CELL_MINUTES;
 
 /**
- * Replaces the open half hours of the week starting on the Monday `weekInput` ("YYYY-MM-DD",
+ * Replaces the open hours of the week starting on the Monday `weekInput` ("YYYY-MM-DD",
  * Prague). Cells under an active booking stay open whatever the grid sent, so saving can't
  * pull the time out from under a booked lesson.
  */

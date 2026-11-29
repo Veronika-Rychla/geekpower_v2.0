@@ -36,11 +36,10 @@ export async function createBooking(
         ${input.level}, ${input.goals}::text[], ${input.message || null}, ${input.locale}
       FROM main
       WHERE ${input.startsAt}::timestamptz >= now() + make_interval(hours => ${BOOKING_MIN_NOTICE_HOURS})
-        AND (
-          SELECT count(*) FROM booking_availability a
-          WHERE a.organization_guid = main.guid
-            AND a.starts_at IN (${input.startsAt}::timestamptz, ${input.startsAt}::timestamptz + interval '30 minutes')
-        ) = 2
+        AND EXISTS (
+          SELECT 1 FROM booking_availability a
+          WHERE a.organization_guid = main.guid AND a.starts_at = ${input.startsAt}::timestamptz
+        )
       RETURNING *
     `;
     return row

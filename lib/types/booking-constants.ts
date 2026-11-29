@@ -27,15 +27,15 @@ export type BookingGoal = (typeof BOOKING_GOALS)[number];
 
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
-/** A lesson always lasts an hour: two consecutive half-hour availability cells. */
+/** A lesson always lasts an hour: one availability cell. */
 export const LESSON_MINUTES = 60;
 
-export const AVAILABILITY_CELL_MINUTES = 30;
+export const AVAILABILITY_CELL_MINUTES = 60;
 
-/** The availability grid's Prague hours: cells from 07:00 up to the one starting 20:30. */
-export const AVAILABILITY_FIRST_HOUR = 7;
+/** The availability grid's Prague hours: cells from 08:00 up to the one starting 19:00. */
+export const AVAILABILITY_FIRST_HOUR = 8;
 
-export const AVAILABILITY_END_HOUR = 21;
+export const AVAILABILITY_END_HOUR = 20;
 
 export const MEETING_URL_MAX_LENGTH = 500;
 

@@ -327,7 +327,7 @@
     },
     "availability": {
       "title": "Free slots",
-      "intro": "Click the half hours when visitors can book. A lesson takes an hour, so it can start at any open half hour followed by another open one. Hold the mouse button to mark several cells.",
+      "intro": "Click the hours when visitors can book. A lesson takes an hour. Hold the mouse button to mark several cells.",
       "pragueTime": "Prague time",
       "previousWeek": "Previous week",
       "nextWeek": "Next week",

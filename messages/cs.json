@@ -327,7 +327,7 @@
     },
     "availability": {
       "title": "Volné termíny",
-      "intro": "Klikni na půlhodiny, kdy si návštěvníci můžou lekci zarezervovat. Lekce trvá hodinu, takže může začít v každé volné půlhodině, po které následuje další volná. Podržením tlačítka myši označíš víc políček najednou.",
+      "intro": "Klikni na hodiny, kdy si návštěvníci můžou lekci zarezervovat. Lekce trvá hodinu. Podržením tlačítka myši označíš víc políček najednou.",
       "pragueTime": "Pražský čas",
       "previousWeek": "Předchozí týden",
       "nextWeek": "Další týden",
