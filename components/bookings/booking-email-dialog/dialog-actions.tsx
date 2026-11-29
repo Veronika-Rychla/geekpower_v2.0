@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { useDictionary } from "@/components/i18n-provider";
+import type { BookingEmailStatus } from "@/lib/types";
+import { DECISIONS } from "./constants";
 
 interface DialogActionsProps {
+  status: BookingEmailStatus;
   /** Null while the text is unchanged: no reset button. */
   onReset: (() => void) | null;
   isSending: boolean;
@@ -11,6 +14,7 @@ interface DialogActionsProps {
 }
 
 export function DialogActions({
+  status,
   onReset,
   isSending,
   sendDisabled,
@@ -33,8 +37,13 @@ export function DialogActions({
       <DialogClose render={<Button type="button" variant="outline" />}>
         {t.keep}
       </DialogClose>
-      <Button type="button" disabled={sendDisabled} onClick={onSend}>
-        {isSending ? t.email.sending : t.email.send}
+      <Button
+        type="button"
+        variant={DECISIONS[status].sendVariant}
+        disabled={sendDisabled}
+        onClick={onSend}
+      >
+        {isSending ? t.email[status].sending : t.email[status].send}
       </Button>
     </DialogFooter>
   );

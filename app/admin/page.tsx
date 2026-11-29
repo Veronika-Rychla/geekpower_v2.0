@@ -34,7 +34,7 @@ export default async function AdminPage() {
   const options = organizations.map(({ guid, name }) => ({ guid, name }));
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-16">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-8">
       <h1 className="text-2xl font-semibold">{t.title}</h1>
 
       <section className="flex flex-col gap-4">

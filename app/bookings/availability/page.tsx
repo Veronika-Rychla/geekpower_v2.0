@@ -56,11 +56,7 @@ export default async function AvailabilityPage({
   const t = dictionary.bookings.availability;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 sm:py-16">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t.title}</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
-      </div>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
       <AvailabilityGrid
         // A new week starts from fresh state
         key={week}
@@ -79,7 +75,12 @@ export default async function AvailabilityPage({
         open={availability.open}
         previousWeekOpen={availability.previousWeekOpen}
         bookings={availability.bookings}
-      />
+      >
+        <div className="mb-2 flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">{t.title}</h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
+        </div>
+      </AvailabilityGrid>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export default async function SublessonPage({
   );
 
   return (
-    <article className="prose prose-invert w-full max-w-3xl px-4 py-10 sm:px-8 sm:py-16">
+    <article className="prose prose-invert w-full max-w-3xl px-4 py-8 sm:px-8">
       {isTeacher && <TeacherBar sublesson={sublesson} t={t} />}
       {content}
       {!isTeacher && (

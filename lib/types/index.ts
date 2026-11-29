@@ -42,6 +42,7 @@ export {
   BOOKING_EMAIL_SIGNATURE_MAX_LENGTH,
 } from "./booking-constants";
 export type {
+  BookingEmailStatus,
   BookingEmailText,
   BookingEmailDraft,
   BookingAvailabilityCell,

@@ -1,7 +1,10 @@
-import type { Dictionary } from "@/lib/dictionary";
+import type { ReactNode } from "react";
+
 import type { Booking } from "@/lib/types";
 
 export interface AvailabilityGridProps {
+  /** The page heading, shown between the back button and the week. */
+  children: ReactNode;
   /** Monday of the shown week, "YYYY-MM-DD". */
   week: string;
   isThisWeek: boolean;
@@ -16,13 +19,17 @@ export interface AvailabilityGridProps {
   now: string;
   open: string[];
   previousWeekOpen: string[];
-  bookings: Pick<Booking, "guid" | "startsAt" | "name" | "status">[];
+  bookings: GridBooking[];
 }
+
+/** A booking holding a time: pending or confirmed. */
+export type GridBooking = Pick<
+  Booking,
+  "guid" | "startsAt" | "name" | "status"
+>;
 
 export interface GridDay {
   date: string;
   label: string;
   cells: string[];
 }
-
-export type AvailabilityText = Dictionary["bookings"]["availability"];

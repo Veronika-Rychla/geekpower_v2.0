@@ -1,40 +1,34 @@
 "use client";
 
-import { Check } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { useDictionary } from "@/components/i18n-provider";
-import { fill } from "@/lib/i18n";
-import type { Booking } from "@/lib/types";
+import type { Booking, BookingEmailStatus } from "@/lib/types";
+import { DECISIONS } from "./constants";
 import { DialogActions } from "./dialog-actions";
 import { EmailFields } from "./email-fields";
+import { EmailHeader } from "./email-header";
 import { isSameText } from "./lib";
-import { useConfirmationEmail } from "./use-confirmation-email";
+import { useBookingEmail } from "./use-booking-email";
 
-interface ConfirmBookingDialogProps {
+interface BookingEmailDialogProps {
   booking: Pick<Booking, "guid" | "name" | "email" | "locale">;
-  disabled: boolean;
+  status: BookingEmailStatus;
 }
 
 /**
- * Confirms a pending request after the teacher has seen (and possibly rewritten) the email
- * the visitor gets. Edits survive closing the dialog, so a stray click doesn't lose them.
+ * Confirms or declines a pending request, or cancels a confirmed lesson, after the teacher
+ * has seen (and possibly rewritten) the email the visitor gets. Edits survive closing the
+ * dialog, so a stray click doesn't lose them.
  */
-export function ConfirmBookingDialog({
+export function BookingEmailDialog({
   booking,
-  disabled,
-}: ConfirmBookingDialogProps) {
+  status,
+}: BookingEmailDialogProps) {
   const t = useDictionary().bookings;
-  const email = useConfirmationEmail(booking.guid);
+  const email = useBookingEmail(booking.guid, status);
   const { draft, text, error, isLoading, isSending } = email;
+  const { label, Icon, triggerVariant } = DECISIONS[status];
 
   const edited =
     draft !== null && text !== null && !isSameText(text, draft.text);
@@ -42,20 +36,12 @@ export function ConfirmBookingDialog({
 
   return (
     <Dialog open={email.open} onOpenChange={email.handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" disabled={disabled} />}>
-        <Check className="size-3.5" />
-        {t.confirm}
+      <DialogTrigger render={<Button size="sm" variant={triggerVariant} />}>
+        <Icon className="size-3.5" />
+        {t[label]}
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
-        <DialogHeader className="pr-8">
-          <DialogTitle>
-            {fill(t.email.title, { name: booking.name })}
-          </DialogTitle>
-          <DialogDescription className="break-words">
-            {fill(t.email.intro, { email: booking.email })}{" "}
-            {t.email.writtenIn[booking.locale]}
-          </DialogDescription>
-        </DialogHeader>
+        <EmailHeader booking={booking} status={status} />
 
         {draft && text ? (
           <EmailFields
@@ -80,9 +66,10 @@ export function ConfirmBookingDialog({
         )}
 
         <DialogActions
+          status={status}
           onReset={edited ? () => email.setText(draft.text) : null}
           isSending={isSending}
-          sendDisabled={disabled || isSending || isLoading || !complete}
+          sendDisabled={isSending || isLoading || !complete}
           onSend={() => text && email.send(text)}
         />
       </DialogContent>

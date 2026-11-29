@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { canManageBookings, getCurrentUser } from "@/lib/guards";
-import { getMeetingUrl, getPendingBookings } from "@/lib/bookings";
+import { getPendingBookings } from "@/lib/bookings";
 import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { getAnnouncements } from "@/lib/announcements";
 import { getBlogPosts } from "@/lib/blog";
@@ -30,12 +30,7 @@ export default async function DashboardPage() {
       getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
       isTeacher ? getContactMessages(org) : Promise.resolve([]),
       canManageBookings(user)
-        ? Promise.all([getPendingBookings(org), getMeetingUrl(org)]).then(
-            ([pending, meetingUrl]) => ({
-              pending,
-              meetingUrl,
-            }),
-          )
+        ? getPendingBookings(org).then((pending) => ({ pending }))
         : Promise.resolve(null),
     ]);
 

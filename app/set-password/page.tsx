@@ -15,7 +15,7 @@ export default async function SetPasswordPage({
 
   if (!token || Array.isArray(token)) {
     return (
-      <div className="flex flex-1 items-center justify-center px-6 py-16">
+      <div className="flex flex-1 items-center justify-center px-6 py-8">
         <Card className="w-full max-w-sm">
           <CardHeader>
             <CardTitle className="text-xl">{t.invalidLinkTitle}</CardTitle>
@@ -27,7 +27,7 @@ export default async function SetPasswordPage({
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center px-6 py-16">
+    <div className="flex flex-1 items-center justify-center px-6 py-8">
       <SetPasswordForm token={token} />
     </div>
   );

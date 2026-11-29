@@ -11,18 +11,16 @@ import {
   BOOKING_EMAIL_MESSAGE_MAX_LENGTH,
   BOOKING_EMAIL_SIGNATURE_MAX_LENGTH,
   BOOKING_EMAIL_SUBJECT_MAX_LENGTH,
+  type BookingEmailStatus,
   type BookingEmailText,
 } from "@/lib/types";
 import { getMeetingUrl } from "@/lib/bookings";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { toEmailedBooking } from "@/lib/actions/bookings/emailed-booking";
-
-/** Which status each teacher action moves a booking from. */
-const BOOKING_TRANSITIONS = {
-  confirmed: ["pending"],
-  declined: ["pending"],
-  cancelled: ["confirmed"],
-} as const;
+import {
+  BOOKING_TRANSITIONS,
+  bookingEmailStatusSchema,
+} from "@/lib/actions/bookings/transitions";
 
 const bookingEmailSchema = z.object({
   subject: z
@@ -33,29 +31,27 @@ const bookingEmailSchema = z.object({
     .regex(/^[^\r\n]*$/),
   message: z.string().trim().min(1).max(BOOKING_EMAIL_MESSAGE_MAX_LENGTH),
   signature: z.string().trim().max(BOOKING_EMAIL_SIGNATURE_MAX_LENGTH),
+  includeAutomaticPart: z.boolean().optional(),
 });
 
 /**
  * Confirms or declines a pending booking, or cancels a confirmed one; declining and
- * cancelling free the slot. The visitor is emailed after the response is sent; a
- * confirmation uses the teacher's `emailInput` instead of the standard wording if given.
+ * cancelling free the slot. The visitor is emailed after the response is sent, with the
+ * teacher's `emailInput` instead of the standard wording if given.
  */
 export async function setBookingStatus(
   guidInput: string,
-  statusInput: keyof typeof BOOKING_TRANSITIONS,
+  statusInput: BookingEmailStatus,
   emailInput?: BookingEmailText,
 ): Promise<{ success: true } | { success: false; error: string }> {
   const teacher = await requireBookingManager();
   const guid = parseOrThrow(guidSchema, guidInput);
-  const status = parseOrThrow(
-    z.enum(["confirmed", "declined", "cancelled"]),
-    statusInput,
-  );
-  const from = [...BOOKING_TRANSITIONS[status]];
+  const status = parseOrThrow(bookingEmailStatusSchema, statusInput);
+  const from = BOOKING_TRANSITIONS[status];
 
-  // Checked before the status changes, so a rejected text leaves the request pending
+  // Checked before the status changes, so a rejected text leaves the booking as it was
   let text: BookingEmailText | undefined;
-  if (status === "confirmed" && emailInput !== undefined) {
+  if (emailInput !== undefined) {
     const parsed = bookingEmailSchema.safeParse(emailInput);
     if (!parsed.success) {
       return {
@@ -65,7 +61,7 @@ export async function setBookingStatus(
     }
     text = parsed.data;
   }
-  // Read before the status changes too, so a failure leaves the request pending
+  // Read before the status changes too, so a failure leaves the booking as it was
   const meetingUrl =
     status === "confirmed"
       ? await getMeetingUrl(teacher.organizationGuid)

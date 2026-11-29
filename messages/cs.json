@@ -286,14 +286,9 @@
     "confirm": "Potvrdit",
     "decline": "Odmítnout",
     "cancel": "Zrušit lekci",
-    "declineTitle": "Odmítnout žádost od {name}?",
-    "cancelTitle": "Zrušit lekci s {name}?",
-    "statusDialogBody": "{name} dostane e-mail a termín se na webu znovu uvolní.",
     "keep": "Ponechat",
-    "working": "Ukládám…",
     "actionFailed": "Tahle rezervace se mezitím změnila. Obnov stránku.",
     "email": {
-      "title": "Potvrdit lekci s {name}?",
       "intro": "Zkontroluj e-mail a uprav, co chceš. Odejde na {email}.",
       "writtenIn": {
         "cs": "Žádost přišla z české verze webu, takže e-mail je česky.",
@@ -302,16 +297,35 @@
       "subject": "Předmět",
       "message": "Text e-mailu",
       "messageHint": "Webové adresy budou klikatelné.",
-      "noMeetingUrl": "Není uložený žádný odkaz na hovor. Přidej ho na nástěnce, nebo ho vlož do textu.",
-      "automatic": "Doplní se automaticky, spolu se souborem do kalendáře",
+      "noMeetingUrl": "Není uložený žádný odkaz na hovor. Přidej ho na stránce Rezervace, nebo ho vlož do textu.",
       "signature": "Podpis",
       "reset": "Vrátit původní text",
-      "send": "Potvrdit a odeslat",
-      "sending": "Potvrzuji…",
       "loading": "Načítám e-mail…",
       "loadFailed": "E-mail se nepodařilo načíst. Zavři okno a zkus to znovu.",
-      "sendFailed": "Potvrzení se nepovedlo. Zkus to znovu.",
-      "invalid": "Vyplň předmět i text a nepřekroč povolenou délku."
+      "invalid": "Vyplň předmět i text a nepřekroč povolenou délku.",
+      "confirmed": {
+        "title": "Potvrdit lekci s {name}?",
+        "automatic": "Doplní se automaticky, spolu se souborem do kalendáře",
+        "send": "Potvrdit a odeslat",
+        "sending": "Potvrzuji…",
+        "sendFailed": "Potvrzení se nepovedlo. Zkus to znovu."
+      },
+      "declined": {
+        "title": "Odmítnout žádost od {name}?",
+        "note": "Termín se na webu znovu uvolní.",
+        "automatic": "Doplní se automaticky: odkaz pro výběr jiného termínu",
+        "send": "Odmítnout a odeslat",
+        "sending": "Odmítám…",
+        "sendFailed": "Odmítnutí se nepovedlo. Zkus to znovu."
+      },
+      "cancelled": {
+        "title": "Zrušit lekci s {name}?",
+        "note": "Termín se na webu znovu uvolní.",
+        "automatic": "Doplní se automaticky: odkaz pro výběr jiného termínu",
+        "send": "Zrušit lekci a odeslat",
+        "sending": "Ruším…",
+        "sendFailed": "Zrušení se nepovedlo. Zkus to znovu."
+      }
     },
     "meetingLink": {
       "title": "Odkaz na hovor",
@@ -340,7 +354,6 @@
       "unsaved": "Neuložené změny",
       "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
       "legendOpen": "Volno",
-      "legendBooked": "Rezervováno",
       "legendClosed": "Zavřeno",
       "back": "Rezervace",
       "bookedBy": "Rezervace: {name}",

@@ -47,7 +47,7 @@ export default async function BlogPostPage({
   ]);
 
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-16">
+    <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-8">
       <Link
         href="/blog"
         className="text-xs text-muted-foreground hover:text-foreground"

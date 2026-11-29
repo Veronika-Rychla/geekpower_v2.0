@@ -1,20 +1,14 @@
 import "server-only";
 
 import {
-  type BookingStatus,
   type Booking,
+  type BookingEmailStatus,
   type BookingEmailText,
   LESSON_MINUTES,
-  type BookingEmailDraft,
 } from "@/lib/types";
 import { dictionaryFor } from "@/lib/dictionary";
 import { formatLongDate, formatTimeRange } from "@/lib/dates";
 import { fill } from "@/lib/i18n";
-
-export type BookingEmailStatus = Extract<
-  BookingStatus,
-  "confirmed" | "declined" | "cancelled"
->;
 
 export type EmailedBooking = Pick<
   Booking,
@@ -44,18 +38,5 @@ export function bookingEmailText(
     subject: fill(e[`${status}Subject`], vars),
     message: `${fill(t.email.greeting, { name: booking.name })}\n\n${fill(body, vars)}`,
     signature: e.signature,
-  };
-}
-
-/** The confirmation as it would go out unedited, for the teacher to adjust. */
-export function bookingConfirmationDraft(
-  booking: EmailedBooking,
-  meetingUrl: string | null,
-): BookingEmailDraft {
-  const e = dictionaryFor(booking.locale).bookingEmail;
-  return {
-    text: bookingEmailText(booking, "confirmed", meetingUrl),
-    meeting: meetingUrl ? { label: e.joinCall, url: meetingUrl } : null,
-    calendar: { linkLabel: e.addToCalendar, hint: e.calendarHint },
   };
 }

@@ -1,26 +1,19 @@
 import "server-only";
 
-import {
-  type EmailedBooking,
-  type BookingEmailStatus,
-  bookingEmailText,
-} from "./booking-text";
-import type { BookingEmailText } from "@/lib/types";
+import { type EmailedBooking, bookingEmailText } from "./booking-text";
+import type { BookingEmailStatus, BookingEmailText } from "@/lib/types";
 import { dictionaryFor } from "@/lib/dictionary";
 import { googleCalendarLink, lessonIcs } from "./calendar";
 import { textToHtml, escapeHtml } from "./html";
 import { resend, FROM_EMAIL } from "./client";
-
-const WEBSITE_URL = (process.env.WEBSITE_URL ?? "https://geekpower.cz").replace(
-  /\/+$/,
-  "",
-);
+import { bookingPageLink } from "./book-link";
 
 /**
  * Tells the visitor the teacher confirmed, declined or cancelled their lesson, in the
- * language they booked in, or with the teacher's own `text`. A confirmation always carries
- * the call link (if one is saved), a Google Calendar link and an .ics file. Throws if Resend
- * rejects it.
+ * language they booked in, or with the teacher's own `text`. Unless the teacher left it
+ * out, a confirmation carries the call link (if one is saved), a Google Calendar link and
+ * an .ics file, and the other emails the link to the booking page. Throws if Resend rejects
+ * it.
  */
 export async function sendBookingStatusEmail(
   booking: EmailedBooking,
@@ -31,17 +24,19 @@ export async function sendBookingStatusEmail(
   }: { meetingUrl?: string | null; text?: BookingEmailText } = {},
 ): Promise<void> {
   const e = dictionaryFor(booking.locale).bookingEmail;
-  const bookLink = `${WEBSITE_URL}/${booking.locale}/book`;
+  const bookLink = bookingPageLink(booking.locale);
   // Browsers may send textarea newlines as CRLF
   const message = text.message.replace(/\r\n?/g, "\n");
   const signature = text.signature.replace(/\r\n?/g, "\n");
 
-  let htmlLink: string;
-  let textLink: string;
+  const withAutomaticPart = text.includeAutomaticPart !== false;
+  // Stay empty when the teacher sends the email without the app's own part
+  let htmlLink = "";
+  let textLink = "";
   let attachments:
     { filename: string; content: Buffer; contentType: string }[] | undefined;
 
-  if (status === "confirmed") {
+  if (withAutomaticPart && status === "confirmed") {
     const call = meetingUrl ? `${e.joinCall}: ${meetingUrl}` : null;
     const description = [e.eventDescription, ...(call ? [call] : [])].join(
       "\n",
@@ -71,7 +66,7 @@ export async function sendBookingStatusEmail(
         contentType: "text/calendar; charset=utf-8; method=PUBLISH",
       },
     ];
-  } else {
+  } else if (withAutomaticPart) {
     htmlLink = `<p><a href="${escapeHtml(bookLink)}">${escapeHtml(bookLink)}</a></p>`;
     textLink = bookLink;
   }
@@ -85,7 +80,7 @@ export async function sendBookingStatusEmail(
       htmlLink,
       ...(signature ? [textToHtml(signature)] : []),
     ].join("\n"),
-    text: [message, textLink, ...(signature ? [signature] : [])].join("\n\n"),
+    text: [message, textLink, signature].filter(Boolean).join("\n\n"),
     attachments,
   });
 

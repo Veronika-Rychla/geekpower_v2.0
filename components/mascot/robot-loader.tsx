@@ -56,7 +56,7 @@ export function RobotLoader({ size = "page", className }: RobotLoaderProps) {
         role="status"
         className={cn(
           "flex flex-1 items-center justify-center",
-          size === "page" ? "min-h-[60vh] py-16" : "min-h-80 py-10",
+          size === "page" ? "min-h-[60vh] py-8" : "min-h-80 py-10",
           className,
         )}
       >
@@ -75,7 +75,7 @@ export function RobotLoader({ size = "page", className }: RobotLoaderProps) {
       aria-live="polite"
       className={cn(
         "robot-loader-enter flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center",
-        size === "page" ? "min-h-[60vh] py-16" : "min-h-80 py-10",
+        size === "page" ? "min-h-[60vh] py-8" : "min-h-80 py-10",
         className,
       )}
     >

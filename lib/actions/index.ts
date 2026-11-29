@@ -19,7 +19,7 @@ export {
 } from "./announcements";
 export { createBlogPost, deleteBlogPost, updateBlogPost } from "./blog";
 export {
-  getBookingConfirmationDraft,
+  getBookingEmailDraft,
   setBookingStatus,
   setMeetingUrl,
   setWeekAvailability,

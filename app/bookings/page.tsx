@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 
 import { BookingList } from "@/components/bookings/booking-list";
+import { MeetingLink } from "@/components/bookings/meeting-link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getBookings } from "@/lib/bookings";
+import { getBookings, getMeetingUrl } from "@/lib/bookings";
 import { isPast } from "@/lib/dates";
 import { getDictionary } from "@/lib/dictionary";
 import { canManageBookings, getCurrentUser } from "@/lib/guards";
@@ -16,8 +17,9 @@ export default async function BookingsPage() {
     notFound();
   }
 
-  const [bookings, dictionary] = await Promise.all([
+  const [bookings, meetingUrl, dictionary] = await Promise.all([
     getBookings(user.organizationGuid),
+    getMeetingUrl(user.organizationGuid),
     getDictionary(),
   ]);
   const t = dictionary.bookings;
@@ -37,7 +39,7 @@ export default async function BookingsPage() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-16">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t.title}</h1>
@@ -48,6 +50,11 @@ export default async function BookingsPage() {
           {t.freeSlots}
         </Link>
       </div>
+      <Card className="bg-background">
+        <CardContent>
+          <MeetingLink url={meetingUrl} />
+        </CardContent>
+      </Card>
       {sections.map((section) => (
         <Card key={section.title}>
           <CardHeader>
