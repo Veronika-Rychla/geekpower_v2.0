@@ -8,10 +8,7 @@ import type {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
-import {
-  SlugField,
-  slugRules,
-} from "@/components/lessons/manage/lesson-dialog";
+import { SlugField, slugRules } from "@/components/content-form";
 import { fill } from "@/lib/i18n";
 import { slugify } from "@/lib/slug";
 import type { SublessonFields } from "./types";

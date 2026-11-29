@@ -3,12 +3,12 @@ import { Pencil } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/delete-dialog";
+import { DraftBadge } from "@/components/draft-badge";
 import { useDictionary } from "@/components/i18n-provider";
 import { deleteSublesson } from "@/lib/actions";
 import { fill } from "@/lib/i18n";
 import type { LessonMeta, SublessonMeta } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
-import { DraftBadge } from "./draft-badge";
 
 export function SublessonRow({
   lesson,

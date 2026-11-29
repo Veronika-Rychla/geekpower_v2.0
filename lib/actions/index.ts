@@ -25,6 +25,12 @@ export {
   setWeekAvailability,
 } from "./bookings";
 export { deleteContactMessage, setContactMessageResolved } from "./contact";
+export {
+  createCourse,
+  deleteCourse,
+  reorderCourses,
+  updateCourse,
+} from "./courses";
 export { createImageUpload } from "./images";
 export {
   answerQuiz,

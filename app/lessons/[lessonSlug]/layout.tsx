@@ -24,6 +24,7 @@ export default async function LessonLayout({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row">
       <LessonSidebar
+        course={lesson.course}
         lessonSlug={lesson.slug}
         lessonTitle={lesson.displayTitle}
         sublessons={lesson.sublessons}

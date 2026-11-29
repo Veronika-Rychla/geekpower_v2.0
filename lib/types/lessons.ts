@@ -1,12 +1,14 @@
 // content.lessons
-// UNIQUE (organization_guid, slug), CHECK ^[a-z0-9]+(-[a-z0-9]+)*$; UNIQUE (organization_guid, position)
+// UNIQUE (organization_guid, slug), CHECK ^[a-z0-9]+(-[a-z0-9]+)*$; UNIQUE (course_guid, position)
 // Sections, versions and progress belong to the lesson's org through lesson_guid.
 export interface ContentLesson {
   guid: string; // default gen_random_uuid()
   organization_guid: string; // FK organizations ON DELETE RESTRICT
+  // FK (course_guid, organization_guid) content.courses ON DELETE RESTRICT: always a course of the same org
+  course_guid: string;
   slug: string;
   title: string; // 1–200 chars
-  position: number; // display order
+  position: number; // display order within the course
   is_draft: boolean; // default true; drafts are hidden from students
   created_at: Date; // timestamptz
   updated_at: Date | null; // timestamptz

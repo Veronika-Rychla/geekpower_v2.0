@@ -1,35 +1,14 @@
 import "server-only";
 
-import { cache } from "react";
 import type { AccessUser, LessonMeta } from "./types";
 import { hasTeacherAccess } from "@/lib/utils";
-import { loadCatalog } from "./catalog";
-import { getSublessonCompletion, getUnlockedLessons } from "./progress";
+import { getCourses } from "./courses";
 import { sql } from "@/app/database";
 
-/**
- * Lessons visible to this user: all of them (drafts included) for teachers,
- * only published, unlocked ones otherwise. Cached per request; pass the
- * object from `getCurrentUser()` so callers share the cache entry.
- */
-export const getLessons = cache(
-  async (user: AccessUser): Promise<LessonMeta[]> => {
-    if (hasTeacherAccess(user.role)) {
-      return loadCatalog(
-        user.organizationGuid,
-        true,
-        await getSublessonCompletion(user.guid),
-      );
-    }
-
-    const [unlocked, completion] = await Promise.all([
-      getUnlockedLessons(user.guid),
-      getSublessonCompletion(user.guid),
-    ]);
-    const lessons = await loadCatalog(user.organizationGuid, false, completion);
-    return lessons.filter((lesson) => unlocked.has(lesson.guid));
-  },
-);
+/** Every lesson this user can see (see `getCourses`), in course order. */
+export async function getLessons(user: AccessUser): Promise<LessonMeta[]> {
+  return (await getCourses(user)).flatMap((course) => course.lessons);
+}
 
 /** A single lesson, or null if it doesn't exist or this user can't access it. */
 export async function getLesson(
@@ -70,12 +49,13 @@ export async function getAccessibleSublesson(
     SELECT s.guid, s.slug, s.body, l.slug AS lesson_slug
     FROM content.sublessons s
     JOIN content.lessons l ON l.guid = s.lesson_guid
+    JOIN content.courses c ON c.guid = l.course_guid
     WHERE s.guid = ${sublessonGuid}
       AND l.organization_guid = ${user.organizationGuid}
       AND (
         ${isTeacher}
         OR (
-          NOT s.is_draft AND NOT l.is_draft
+          NOT s.is_draft AND NOT l.is_draft AND NOT c.is_draft
           AND EXISTS (SELECT 1 FROM progress.lessons p WHERE p.user_guid = ${user.guid} AND p.lesson_guid = l.guid)
         )
       )

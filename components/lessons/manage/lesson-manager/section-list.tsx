@@ -1,8 +1,7 @@
 import { useDictionary } from "@/components/i18n-provider";
+import { SortableItem, SortableList } from "@/components/sortable";
 import { reorderSublessons } from "@/lib/actions";
 import type { LessonMeta } from "@/lib/lessons";
-import { SortableItem } from "./sortable-item";
-import { SortableList } from "./sortable-list";
 import { SublessonRow } from "./sublesson-row";
 
 /** A lesson's sections, reorderable in edit mode. */

@@ -17,6 +17,7 @@ export async function getStudents(
       SELECT p.user_guid, COUNT(*)::int AS count
       FROM progress.lessons p
       JOIN content.lessons l ON l.guid = p.lesson_guid AND NOT l.is_draft
+      JOIN content.courses c ON c.guid = l.course_guid AND NOT c.is_draft
       WHERE l.organization_guid = ${organizationGuid}
       GROUP BY p.user_guid
     `,
@@ -25,15 +26,18 @@ export async function getStudents(
       FROM progress.sublessons p
       JOIN content.sublessons s ON s.guid = p.sublesson_guid AND NOT s.is_draft
       JOIN content.lessons l ON l.guid = s.lesson_guid AND NOT l.is_draft
+      JOIN content.courses c ON c.guid = l.course_guid AND NOT c.is_draft
       WHERE l.organization_guid = ${organizationGuid}
       GROUP BY p.user_guid
     `,
     sql`
       SELECT
-        (SELECT COUNT(*)::int FROM content.lessons
-           WHERE NOT is_draft AND organization_guid = ${organizationGuid}) AS lessons,
+        (SELECT COUNT(*)::int FROM content.lessons l
+           JOIN content.courses c ON c.guid = l.course_guid AND NOT c.is_draft
+           WHERE NOT l.is_draft AND l.organization_guid = ${organizationGuid}) AS lessons,
         (SELECT COUNT(*)::int FROM content.sublessons s
            JOIN content.lessons l ON l.guid = s.lesson_guid
+           JOIN content.courses c ON c.guid = l.course_guid AND NOT c.is_draft
            WHERE NOT s.is_draft AND NOT l.is_draft AND l.organization_guid = ${organizationGuid}) AS sublessons
     `,
   ]);

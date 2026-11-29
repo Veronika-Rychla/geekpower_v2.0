@@ -8,62 +8,43 @@ import {
   parseOrThrow,
   parseForForm,
 } from "@/lib/actions/input";
-import { lessonSchema, type LessonInput } from "@/lib/actions/lessons/schemas";
+import {
+  lessonDetailsSchema,
+  type LessonDetailsInput,
+} from "@/lib/actions/lessons/schemas";
 import {
   type ContentResult,
   revalidateLessonContent,
   isUniqueViolation,
 } from "@/lib/actions/lessons/content";
 
-export async function createLesson(input: LessonInput): Promise<ContentResult> {
-  const teacher = await requireTeacher();
-  const e = await errorMessages();
-  const parsed = parseForForm(lessonSchema(e), input);
-  if ("error" in parsed) return parsed;
-  const { title, slug, isDraft } = parsed.data;
-  const org = teacher.organizationGuid;
-
-  try {
-    await sql`
-      INSERT INTO content.lessons (organization_guid, slug, title, is_draft, position)
-      VALUES (${org}, ${slug}, ${title}, ${isDraft},
-              (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons WHERE organization_guid = ${org}))
-    `;
-  } catch (error) {
-    if (isUniqueViolation(error)) return { error: e.lessonSlugTaken };
-    throw error;
-  }
-
-  revalidateLessonContent();
-  return { success: true, href: "/lessons" };
-}
-
-export async function updateLesson(
-  guidInput: string,
-  input: LessonInput,
+/** Adds a lesson at the end of one of the org's courses. */
+export async function createLesson(
+  input: LessonDetailsInput,
 ): Promise<ContentResult> {
   const teacher = await requireTeacher();
-  const guid = parseOrThrow(guidSchema, guidInput);
   const e = await errorMessages();
-  const parsed = parseForForm(lessonSchema(e), input);
+  const parsed = parseForForm(lessonDetailsSchema(e), input);
   if ("error" in parsed) return parsed;
-  const { title, slug, isDraft } = parsed.data;
+  const { title, slug, isDraft, courseGuid } = parsed.data;
 
   try {
-    const updated = await sql`
-      UPDATE content.lessons
-      SET slug = ${slug}, title = ${title}, is_draft = ${isDraft}, updated_at = now()
-      WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
+    const created = await sql`
+      INSERT INTO content.lessons (organization_guid, course_guid, slug, title, is_draft, position)
+      SELECT c.organization_guid, c.guid, ${slug}, ${title}, ${isDraft},
+             (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons WHERE course_guid = c.guid)
+      FROM content.courses c
+      WHERE c.guid = ${courseGuid} AND c.organization_guid = ${teacher.organizationGuid}
       RETURNING guid
     `;
-    if (updated.length === 0) throw new Error("Not found");
+    if (created.length === 0) throw new Error("Not found");
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.lessonSlugTaken };
     throw error;
   }
 
   revalidateLessonContent();
-  return { success: true, href: "/lessons" };
+  return { success: true, href: "/courses" };
 }
 
 /** Deletes the lesson with its sections and every student's progress in it (FK cascades). */

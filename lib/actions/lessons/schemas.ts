@@ -4,7 +4,11 @@ import { fill } from "@/lib/i18n";
 import { compileLessonSource } from "@/lib/mdx/lesson-mdx";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/slug";
 import { CONTENT_TITLE_MAX_LENGTH } from "@/lib/actions/constants";
-import { type ErrorMessages, parseForForm } from "@/lib/actions/input";
+import {
+  type ErrorMessages,
+  guidSchema,
+  parseForForm,
+} from "@/lib/actions/input";
 
 export const SUBLESSON_BODY_MAX_LENGTH = 200_000;
 
@@ -28,6 +32,11 @@ export function lessonSchema(e: ErrorMessages) {
   });
 }
 
+/** A lesson's own fields: also which course it's in. */
+export function lessonDetailsSchema(e: ErrorMessages) {
+  return lessonSchema(e).extend({ courseGuid: guidSchema });
+}
+
 function sublessonSchema(e: ErrorMessages) {
   return lessonSchema(e).extend({
     body: z
@@ -42,6 +51,7 @@ function sublessonSchema(e: ErrorMessages) {
 }
 
 export type LessonInput = { title: string; slug: string; isDraft: boolean };
+export type LessonDetailsInput = LessonInput & { courseGuid: string };
 export type SublessonInput = LessonInput & { body: string };
 
 /** Like `parseForForm`, then also requires the body to compile. */

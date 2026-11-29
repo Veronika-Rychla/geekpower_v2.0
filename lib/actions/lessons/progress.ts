@@ -40,8 +40,9 @@ export async function completeSublesson(sublessonGuidInput: string) {
   `;
 
   revalidatePath(`/lessons/${sublesson.lessonSlug}`, "layout");
+  revalidatePath("/courses", "layout");
 
-  // Move on to the next section, or to the next lesson after the last one.
+  // Move on to the next section or lesson, or back to the course after its last one.
   const nextHref = await getNextSublessonHref(user, sublesson.guid);
   if (nextHref) {
     redirect(nextHref);

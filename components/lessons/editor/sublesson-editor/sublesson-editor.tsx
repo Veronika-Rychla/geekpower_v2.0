@@ -29,7 +29,7 @@ export function SublessonEditor(props: SublessonEditorProps) {
   const idPrefix = sublesson ? `sublesson-${sublesson.guid}` : "sublesson-new";
   const cancelHref = sublesson
     ? `/lessons/${lesson.slug}/${sublesson.slug}`
-    : "/lessons";
+    : `/courses/${lesson.courseSlug}`;
 
   return (
     <form

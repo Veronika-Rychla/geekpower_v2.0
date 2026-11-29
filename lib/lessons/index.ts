@@ -1,20 +1,24 @@
 /*
- * Lessons and their sections (sublessons) live in content.lessons and
- * content.sublessons, ordered by `position`. Drafts are visible to teachers
- * only; students see published sections of published lessons they've been
- * unlocked.
+ * Courses, their lessons and the lessons' sections (sublessons) live in
+ * content.courses, content.lessons and content.sublessons, ordered by
+ * `position`. Drafts are visible to teachers only; students see published
+ * sections of published lessons, in published courses, they've been unlocked.
  *
- * Every query is scoped to one org (`organizationGuid`): lessons carry it,
- * sections are scoped through their lesson.
+ * Every query is scoped to one org (`organizationGuid`): courses and lessons
+ * carry it, sections are scoped through their lesson.
  */
 
 export type {
+  CourseRef,
+  CourseMeta,
   SublessonMeta,
   LessonMeta,
   StudentSummary,
   StudentLessonDetail,
+  StudentCourseDetail,
 } from "./types";
 export { getInteractions } from "./progress";
+export { getCourses, getCourse } from "./courses";
 export {
   getLessons,
   getLesson,
