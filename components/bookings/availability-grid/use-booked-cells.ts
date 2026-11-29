@@ -5,7 +5,7 @@ import { AVAILABILITY_CELL_MINUTES, LESSON_MINUTES } from "@/lib/types";
 import type { AvailabilityGridProps } from "./types";
 
 export function useBookedCells(bookings: AvailabilityGridProps["bookings"]) {
-  // Booked cells: every half hour a lesson covers
+  // Booked cells: every cell a lesson covers
   const booked = useMemo(() => {
     const map = new Map<string, string>();
     for (const b of bookings) {

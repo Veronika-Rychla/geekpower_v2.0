@@ -13,11 +13,7 @@ import {
 } from "@/lib/dates";
 import { getDictionary, getLocale } from "@/lib/dictionary";
 import { canManageBookings, getCurrentUser } from "@/lib/guards";
-import {
-  AVAILABILITY_CELL_MINUTES,
-  AVAILABILITY_END_HOUR,
-  AVAILABILITY_FIRST_HOUR,
-} from "@/lib/types";
+import { AVAILABILITY_END_HOUR, AVAILABILITY_FIRST_HOUR } from "@/lib/types";
 
 /** /bookings/availability?week=YYYY-MM-DD (any day of the week; default this week). */
 export default async function AvailabilityPage({
@@ -34,16 +30,10 @@ export default async function AvailabilityPage({
   const thisWeek = weekStart(todayInPrague());
   const week = isDateString(weekParam) ? weekStart(weekParam) : thisWeek;
 
-  const times: { hour: number; minute: number }[] = [];
-  for (
-    let hour = AVAILABILITY_FIRST_HOUR;
-    hour < AVAILABILITY_END_HOUR;
-    hour++
-  ) {
-    for (let minute = 0; minute < 60; minute += AVAILABILITY_CELL_MINUTES) {
-      times.push({ hour, minute });
-    }
-  }
+  const hours = Array.from(
+    { length: AVAILABILITY_END_HOUR - AVAILABILITY_FIRST_HOUR },
+    (_, i) => AVAILABILITY_FIRST_HOUR + i,
+  );
 
   const [locale, dictionary, availability] = await Promise.all([
     getLocale(),
@@ -60,9 +50,7 @@ export default async function AvailabilityPage({
     return {
       date,
       label: formatDay(date, locale),
-      cells: times.map(({ hour, minute }) =>
-        pragueTimeToIso(date, hour, minute),
-      ),
+      cells: hours.map((hour) => pragueTimeToIso(date, hour, 0)),
     };
   });
   const t = dictionary.bookings.availability;
@@ -82,9 +70,9 @@ export default async function AvailabilityPage({
         nextWeek={addDays(week, 7)}
         weekLabel={`${days[0].label} – ${days[6].label}`}
         days={days}
-        timeLabels={times.map(
-          ({ hour, minute }) =>
-            `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+        // One more than the rows: the last label closes the last cell
+        timeLabels={[...hours, AVAILABILITY_END_HOUR].map(
+          (hour) => `${String(hour).padStart(2, "0")}:00`,
         )}
         today={todayInPrague()}
         now={nowIso()}

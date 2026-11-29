@@ -12,10 +12,6 @@ export async function getBookableSlots(): Promise<string[]> {
     JOIN organizations o ON o.guid = a.organization_guid AND o.is_main
     WHERE a.starts_at >= now() + make_interval(hours => ${BOOKING_MIN_NOTICE_HOURS})
       AND a.starts_at < now() + make_interval(days => ${BOOKING_WINDOW_DAYS})
-      AND EXISTS (
-        SELECT 1 FROM booking_availability n
-        WHERE n.organization_guid = a.organization_guid AND n.starts_at = a.starts_at + interval '30 minutes'
-      )
       AND NOT EXISTS (
         SELECT 1 FROM bookings b
         WHERE b.organization_guid = a.organization_guid

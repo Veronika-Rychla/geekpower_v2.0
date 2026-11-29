@@ -4,11 +4,10 @@ import { cn } from "@/lib/utils";
 import type { Painter } from "./use-paint";
 
 interface SlotCellProps {
-  /** The ISO instant the half hour starts. */
+  /** The ISO instant the hour starts. */
   cell: string;
-  row: number;
   label: string;
-  /** The visitor's name when a booking covers this half hour. */
+  /** The visitor's name when a booking covers this hour. */
   bookedBy: string | undefined;
   startsBooking: boolean;
   isOpen: boolean;
@@ -17,7 +16,7 @@ interface SlotCellProps {
 }
 
 export function SlotCell(props: SlotCellProps) {
-  const { cell, row, label, bookedBy, isOpen, locked, painter } = props;
+  const { cell, label, bookedBy, isOpen, locked, painter } = props;
   const t = useDictionary().bookings.availability;
   return (
     <button
@@ -32,9 +31,7 @@ export function SlotCell(props: SlotCellProps) {
       onPointerEnter={() => painter.enter(cell)}
       onClick={() => painter.click(cell, isOpen)}
       className={cn(
-        "h-9 truncate rounded-sm border px-1 text-left text-[11px] transition-colors sm:h-6",
-        // Hour boundaries a bit stronger, so the half hours read as pairs
-        row % 2 === 0 ? "border-border" : "border-border/50",
+        "h-9 truncate rounded-sm border border-border px-1 text-left text-[11px] transition-colors",
         bookedBy
           ? "cursor-default border-transparent bg-sky-500/25 text-sky-900 dark:text-sky-100"
           : isOpen

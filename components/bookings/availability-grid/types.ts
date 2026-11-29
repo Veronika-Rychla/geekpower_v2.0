@@ -8,8 +8,9 @@ export interface AvailabilityGridProps {
   previousWeek: string;
   nextWeek: string;
   weekLabel: string;
-  /** The 7 days, each with one ISO instant per grid row (same rows as `timeLabels`). */
+  /** The 7 days, each with one ISO instant per grid row. */
   days: GridDay[];
+  /** The time at each row border: each row's start, then the last row's end. */
   timeLabels: string[];
   today: string;
   now: string;

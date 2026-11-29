@@ -13,7 +13,7 @@ import { WeekNav } from "./week-nav";
 import { WeekTools } from "./week-tools";
 
 /**
- * The teacher's week of bookable half hours. Tap or click a cell to open/close it; with a
+ * The teacher's week of bookable hours. Tap or click a cell to open/close it; with a
  * mouse, hold the button and move to set several. Cells under a booking stay open and locked,
  * past cells are locked. Changes are kept locally until Save.
  */
