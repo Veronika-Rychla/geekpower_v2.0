@@ -25,7 +25,7 @@ export default async function CoursePage({
   const courses = await getCourses(user);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-16">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-8">
       {hasTeacherAccess(user.role) ? (
         <LessonManager
           course={course}

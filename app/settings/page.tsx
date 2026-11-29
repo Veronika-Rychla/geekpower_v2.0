@@ -29,7 +29,7 @@ export default async function SettingsPage() {
   const t = dictionary.notifications;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-16">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-8">
       <h1 className="text-2xl font-semibold">{t.settingsTitle}</h1>
       <Card>
         <CardHeader>

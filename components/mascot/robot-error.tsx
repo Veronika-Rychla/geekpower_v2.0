@@ -40,7 +40,7 @@ export function RobotError({ error, retry }: RobotErrorProps) {
   return (
     <div
       role="alert"
-      className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center"
+      className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center"
     >
       <div className="mascot-mood-shake size-36">
         <MascotArt variant="wild" staring sweating eyes={eyes} />

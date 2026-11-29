@@ -29,7 +29,7 @@ export default async function Home() {
   const t = (await getDictionary()).login;
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-8">
       <LoginForm devLogins={getDevLogins(t)} />
       <Link
         href="/blog"
