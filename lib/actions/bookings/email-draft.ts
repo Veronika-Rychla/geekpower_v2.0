@@ -2,26 +2,33 @@
 
 import { sql } from "@/app/database";
 import { requireBookingManager } from "@/lib/guards";
-import { bookingConfirmationDraft } from "@/lib/email";
+import { bookingEmailDraft } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
-import type { BookingEmailDraft } from "@/lib/types";
+import type { BookingEmailDraft, BookingEmailStatus } from "@/lib/types";
 import { getMeetingUrl } from "@/lib/bookings";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { toEmailedBooking } from "@/lib/actions/bookings/emailed-booking";
+import {
+  BOOKING_TRANSITIONS,
+  bookingEmailStatusSchema,
+} from "@/lib/actions/bookings/transitions";
 
-/** The standard confirmation email for a pending booking, to edit before confirming it. */
-export async function getBookingConfirmationDraft(
+/** The standard email for moving a booking to a status, to edit before sending it. */
+export async function getBookingEmailDraft(
   guidInput: string,
+  statusInput: BookingEmailStatus,
 ): Promise<
   | { success: true; draft: BookingEmailDraft }
   | { success: false; error: string }
 > {
   const teacher = await requireBookingManager();
   const guid = parseOrThrow(guidSchema, guidInput);
+  const status = parseOrThrow(bookingEmailStatusSchema, statusInput);
+  const from = BOOKING_TRANSITIONS[status];
 
   const [row] = await sql`
     SELECT guid, starts_at, name, email, locale FROM bookings
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid} AND status = 'pending'
+    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid} AND status = ANY(${from}::text[])
   `;
   if (!row) {
     return {
@@ -29,9 +36,12 @@ export async function getBookingConfirmationDraft(
       error: (await getDictionary()).bookings.actionFailed,
     };
   }
-  const meetingUrl = await getMeetingUrl(teacher.organizationGuid);
+  const meetingUrl =
+    status === "confirmed"
+      ? await getMeetingUrl(teacher.organizationGuid)
+      : null;
   return {
     success: true,
-    draft: bookingConfirmationDraft(toEmailedBooking(row), meetingUrl),
+    draft: bookingEmailDraft(toEmailedBooking(row), status, meetingUrl),
   };
 }

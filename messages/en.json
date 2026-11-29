@@ -286,14 +286,9 @@
     "confirm": "Confirm",
     "decline": "Decline",
     "cancel": "Cancel lesson",
-    "declineTitle": "Decline the request from {name}?",
-    "cancelTitle": "Cancel the lesson with {name}?",
-    "statusDialogBody": "{name} gets an email and the time becomes free on the website again.",
     "keep": "Keep",
-    "working": "Saving…",
     "actionFailed": "This booking has already changed. Reload the page.",
     "email": {
-      "title": "Confirm the lesson with {name}?",
       "intro": "Check the email and change anything you like. It goes to {email}.",
       "writtenIn": {
         "cs": "The request came from the Czech website, so the email is in Czech.",
@@ -302,16 +297,35 @@
       "subject": "Subject",
       "message": "Message",
       "messageHint": "Web addresses become clickable.",
-      "noMeetingUrl": "No call link is saved. Add one on the dashboard, or paste it into the message.",
-      "automatic": "Added automatically, together with the calendar file",
+      "noMeetingUrl": "No call link is saved. Add one on the Bookings page, or paste it into the message.",
       "signature": "Signature",
       "reset": "Restore original text",
-      "send": "Confirm and send",
-      "sending": "Confirming…",
       "loading": "Loading the email…",
       "loadFailed": "The email couldn't be loaded. Close this window and try again.",
-      "sendFailed": "Confirming failed. Try again.",
-      "invalid": "Fill in the subject and the message, and keep them within the length limit."
+      "invalid": "Fill in the subject and the message, and keep them within the length limit.",
+      "confirmed": {
+        "title": "Confirm the lesson with {name}?",
+        "automatic": "Added automatically, together with the calendar file",
+        "send": "Confirm and send",
+        "sending": "Confirming…",
+        "sendFailed": "Confirming failed. Try again."
+      },
+      "declined": {
+        "title": "Decline the request from {name}?",
+        "note": "The time becomes free on the website again.",
+        "automatic": "Added automatically: the link to pick another time",
+        "send": "Decline and send",
+        "sending": "Declining…",
+        "sendFailed": "Declining failed. Try again."
+      },
+      "cancelled": {
+        "title": "Cancel the lesson with {name}?",
+        "note": "The time becomes free on the website again.",
+        "automatic": "Added automatically: the link to pick another time",
+        "send": "Cancel lesson and send",
+        "sending": "Cancelling…",
+        "sendFailed": "Cancelling failed. Try again."
+      }
     },
     "meetingLink": {
       "title": "Call link",
@@ -340,7 +354,6 @@
       "unsaved": "Unsaved changes",
       "saveFailed": "Saving failed. Try again.",
       "legendOpen": "Open",
-      "legendBooked": "Booked",
       "legendClosed": "Closed",
       "back": "Bookings",
       "bookedBy": "Booked: {name}",

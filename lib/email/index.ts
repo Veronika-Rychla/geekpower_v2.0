@@ -5,8 +5,5 @@ export {
   setPasswordLink,
   sendSetPasswordEmail,
 } from "./set-password";
-export {
-  type BookingEmailStatus,
-  bookingConfirmationDraft,
-} from "./booking-text";
+export { bookingEmailDraft } from "./booking-draft";
 export { sendBookingStatusEmail } from "./booking-status";

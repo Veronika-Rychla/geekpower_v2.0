@@ -40,6 +40,6 @@ export async function setMeetingUrl(
     WHERE guid = ${teacher.organizationGuid}
   `;
 
-  revalidatePath("/dashboard");
+  revalidatePath("/bookings");
   return { success: true };
 }

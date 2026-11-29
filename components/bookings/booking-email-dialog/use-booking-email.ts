@@ -1,12 +1,16 @@
 import { useState, useTransition } from "react";
 
-import { getBookingConfirmationDraft, setBookingStatus } from "@/lib/actions";
+import { getBookingEmailDraft, setBookingStatus } from "@/lib/actions";
 import { useDictionary } from "@/components/i18n-provider";
-import type { BookingEmailDraft, BookingEmailText } from "@/lib/types";
+import type {
+  BookingEmailDraft,
+  BookingEmailStatus,
+  BookingEmailText,
+} from "@/lib/types";
 import { isSameText } from "./lib";
 
 /** The dialog's state: loads the draft on opening, keeps the teacher's edits and sends them. */
-export function useConfirmationEmail(guid: string) {
+export function useBookingEmail(guid: string, status: BookingEmailStatus) {
   const t = useDictionary().bookings;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<BookingEmailDraft | null>(null);
@@ -22,7 +26,7 @@ export function useConfirmationEmail(guid: string) {
     setError(null);
     startLoading(async () => {
       try {
-        const result = await getBookingConfirmationDraft(guid);
+        const result = await getBookingEmailDraft(guid, status);
         if (!result.success) {
           setError(result.error);
           return;
@@ -44,14 +48,14 @@ export function useConfirmationEmail(guid: string) {
     setError(null);
     startSending(async () => {
       try {
-        const result = await setBookingStatus(guid, "confirmed", email);
+        const result = await setBookingStatus(guid, status, email);
         if (result.success) {
           setOpen(false);
         } else {
           setError(result.error);
         }
       } catch {
-        setError(t.email.sendFailed);
+        setError(t.email[status].sendFailed);
       }
     });
   }

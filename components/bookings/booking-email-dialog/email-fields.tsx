@@ -23,7 +23,7 @@ interface EmailFieldsProps {
   locale: Locale;
 }
 
-/** The editable parts of the confirmation email, around what the app adds itself. */
+/** The editable parts of the email, around what the app adds itself. */
 export function EmailFields({
   draft,
   text,
@@ -34,7 +34,7 @@ export function EmailFields({
   const t = useDictionary().bookings;
   const id = useId();
 
-  function field(name: keyof BookingEmailText) {
+  function field(name: "subject" | "message" | "signature") {
     return {
       id: `${id}-${name}`,
       value: text[name],
@@ -65,10 +65,20 @@ export function EmailFields({
         />
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {t.email.messageHint}
-          {!draft.meeting && ` ${t.email.noMeetingUrl}`}
+          {draft.status === "confirmed" &&
+            !draft.meeting &&
+            ` ${t.email.noMeetingUrl}`}
         </p>
       </div>
-      <AutomaticPart draft={draft} locale={locale} />
+      <AutomaticPart
+        draft={draft}
+        locale={locale}
+        included={text.includeAutomaticPart ?? true}
+        disabled={disabled}
+        onIncludedChange={(includeAutomaticPart) =>
+          setText((current) => current && { ...current, includeAutomaticPart })
+        }
+      />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-signature`}>{t.email.signature}</Label>
         <Textarea

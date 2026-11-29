@@ -2,19 +2,37 @@ import type { Locale } from "@/lib/i18n";
 import type { BookingStatus } from "./booking-constants";
 // Lesson bookings from the public website (main org only, db/2026-12-bookings.sql).
 
-/** The plain-text parts of a booking email; the teacher can edit them before confirming. */
+/** The statuses a teacher sets; each one emails the visitor. */
+export type BookingEmailStatus = Extract<
+  BookingStatus,
+  "confirmed" | "declined" | "cancelled"
+>;
+
+/** The plain-text parts of a booking email. */
 export interface BookingEmailText {
   subject: string;
   message: string;
   signature: string;
+  /**
+   * False leaves out what the app adds itself: a confirmation's call link, calendar link
+   * and .ics file, or the other emails' link to the booking page.
+   */
+  includeAutomaticPart?: boolean;
 }
 
-export interface BookingEmailDraft {
-  text: BookingEmailText;
-  /** What the app adds between the message and the signature, in the email's language. */
-  meeting: { label: string; url: string } | null;
-  calendar: { linkLabel: string; hint: string };
-}
+/**
+ * A standard email, with what the app adds between the message and the signature (in the
+ * email's language).
+ */
+export type BookingEmailDraft = { text: BookingEmailText } & (
+  | {
+      status: "confirmed";
+      meeting: { label: string; url: string } | null;
+      calendar: { linkLabel: string; hint: string };
+    }
+  /** `bookLink` is the website's booking page. */
+  | { status: "declined" | "cancelled"; bookLink: string }
+);
 
 // public.booking_availability: PRIMARY KEY (organization_guid, starts_at)
 export interface BookingAvailabilityCell {
