@@ -3,7 +3,7 @@ import { Copy, Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
-import type { AvailabilityText } from "./types";
+import { BOOKING_BACKGROUNDS } from "./constants";
 
 interface WeekToolsProps {
   canCopy: boolean;
@@ -23,15 +23,17 @@ export function WeekTools({ canCopy, onCopy, onClear }: WeekToolsProps) {
         <Eraser className="size-3.5" />
         {t.clear}
       </Button>
-      <Legend t={t} />
+      <Legend />
     </div>
   );
 }
 
-function Legend({ t }: { t: AvailabilityText }) {
+function Legend() {
+  const { availability: t, statuses } = useDictionary().bookings;
   const items = [
     { label: t.legendOpen, className: "bg-primary/80" },
-    { label: t.legendBooked, className: "bg-sky-500/25" },
+    { label: statuses.pending, className: BOOKING_BACKGROUNDS.pending },
+    { label: statuses.confirmed, className: BOOKING_BACKGROUNDS.confirmed },
     { label: t.legendClosed, className: "border border-border bg-background" },
   ];
   return (

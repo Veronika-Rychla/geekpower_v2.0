@@ -1,14 +1,16 @@
 import { useDictionary } from "@/components/i18n-provider";
 import { fill } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { BOOKING_BACKGROUNDS } from "./constants";
+import type { GridBooking } from "./types";
 import type { Painter } from "./use-paint";
 
 interface SlotCellProps {
   /** The ISO instant the hour starts. */
   cell: string;
   label: string;
-  /** The visitor's name when a booking covers this hour. */
-  bookedBy: string | undefined;
+  /** The booking that covers this hour, if any. */
+  booking: GridBooking | undefined;
   startsBooking: boolean;
   isOpen: boolean;
   locked: boolean;
@@ -16,8 +18,9 @@ interface SlotCellProps {
 }
 
 export function SlotCell(props: SlotCellProps) {
-  const { cell, label, bookedBy, isOpen, locked, painter } = props;
+  const { cell, label, booking, isOpen, locked, painter } = props;
   const t = useDictionary().bookings.availability;
+  const bookedBy = booking?.name;
   return (
     <button
       type="button"
@@ -32,8 +35,19 @@ export function SlotCell(props: SlotCellProps) {
       onClick={() => painter.click(cell, isOpen)}
       className={cn(
         "h-9 truncate rounded-sm border border-border px-1 text-left text-[11px] transition-colors",
-        bookedBy
-          ? "cursor-default border-transparent bg-sky-500/25 text-sky-900 dark:text-sky-100"
+        booking
+          ? cn(
+              "cursor-default border-transparent",
+              booking.status === "confirmed"
+                ? [
+                    BOOKING_BACKGROUNDS.confirmed,
+                    "text-emerald-900 dark:text-emerald-100",
+                  ]
+                : [
+                    BOOKING_BACKGROUNDS.pending,
+                    "text-sky-900 dark:text-sky-100",
+                  ],
+            )
           : isOpen
             ? "border-transparent bg-primary/80 text-primary-foreground hover:bg-primary"
             : "bg-background hover:bg-muted",

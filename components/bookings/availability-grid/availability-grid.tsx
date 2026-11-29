@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import { useDictionary } from "@/components/i18n-provider";
+import { buttonVariants } from "@/components/ui/button";
 import { DayTabs } from "./day-tabs";
 import { SaveBar } from "./save-bar";
 import type { AvailabilityGridProps } from "./types";
@@ -34,6 +37,20 @@ export function AvailabilityGrid(props: AvailabilityGridProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* In here, not on the page, so it warns about unsaved changes too */}
+      <Link
+        href="/bookings"
+        onClick={confirmLeave}
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "self-start",
+        })}
+      >
+        <ArrowLeft className="size-4" />
+        {t.back}
+      </Link>
+      {props.children}
       <WeekNav {...props} onNavigate={confirmLeave} />
       <WeekTools
         canCopy={props.previousWeekOpen.length > 0}

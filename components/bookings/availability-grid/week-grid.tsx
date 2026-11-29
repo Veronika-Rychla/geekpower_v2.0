@@ -51,7 +51,7 @@ export function WeekGrid(props: WeekGridProps) {
               key={cell}
               cell={cell}
               label={`${day.label} ${timeLabels[row]}`}
-              bookedBy={availability.booked.get(cell)}
+              booking={availability.booked.get(cell)}
               startsBooking={availability.bookingStarts.has(cell)}
               isOpen={availability.open.has(cell)}
               locked={availability.isLocked(cell)}
