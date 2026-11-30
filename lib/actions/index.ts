@@ -1,7 +1,9 @@
 export {
   changePassword,
   createStudent,
+  getInviteEmailDraft,
   requestPasswordReset,
+  sendInvite,
   setPassword,
   updateUser,
 } from "./accounts";

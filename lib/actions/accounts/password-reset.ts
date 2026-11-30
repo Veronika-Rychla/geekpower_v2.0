@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
-import { sendSetPasswordEmail } from "@/lib/email";
+import { sendPasswordResetEmail } from "@/lib/email";
 import { clientIpFromHeaders, createRateLimiter } from "@/lib/rate-limit";
 import { getLocale } from "@/lib/dictionary";
 import { hasLocale } from "@/lib/i18n";
@@ -48,12 +48,11 @@ export async function requestPasswordReset(
 
     const token = await createPasswordResetToken(user.guid);
     try {
-      await sendSetPasswordEmail(
+      await sendPasswordResetEmail(
         user.email,
         user.first_name,
         token,
         hasLocale(user.locale) ? user.locale : fallbackLocale,
-        "reset",
       );
     } catch (error) {
       console.error(

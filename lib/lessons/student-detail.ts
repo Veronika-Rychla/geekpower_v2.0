@@ -16,11 +16,15 @@ export async function getStudentDetail(
     lastName: string;
     email: string;
     status: "Active" | "Inactive";
+    /** False until they set one through their invite (or "Forgot password?"). */
+    hasPassword: boolean;
   };
   courses: StudentCourseDetail[];
 } | null> {
   const [student] = await sql`
-    SELECT guid, first_name, last_name, email, status FROM users
+    SELECT guid, first_name, last_name, email, status,
+           password_hash IS NOT NULL AS has_password
+    FROM users
     WHERE guid = ${studentGuid} AND role = 'User' AND organization_guid = ${organizationGuid}
   `;
   if (!student) {
@@ -48,6 +52,7 @@ export async function getStudentDetail(
     last_name: string;
     email: string;
     status: "Active" | "Inactive";
+    has_password: boolean;
   };
   return {
     student: {
@@ -56,6 +61,7 @@ export async function getStudentDetail(
       lastName: row.last_name,
       email: row.email,
       status: row.status,
+      hasPassword: row.has_password,
     },
     courses,
   };

@@ -1,11 +1,12 @@
+import type { ComponentProps } from "react";
+
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { useDictionary } from "@/components/i18n-provider";
-import type { BookingEmailStatus } from "@/lib/types";
-import { DECISIONS } from "./constants";
 
 interface DialogActionsProps {
-  status: BookingEmailStatus;
+  labels: { cancel: string; send: string; sending: string };
+  sendVariant?: ComponentProps<typeof Button>["variant"];
   /** Null while the text is unchanged: no reset button. */
   onReset: (() => void) | null;
   isSending: boolean;
@@ -14,13 +15,14 @@ interface DialogActionsProps {
 }
 
 export function DialogActions({
-  status,
+  labels,
+  sendVariant,
   onReset,
   isSending,
   sendDisabled,
   onSend,
 }: DialogActionsProps) {
-  const t = useDictionary().bookings;
+  const t = useDictionary().emailDialog;
   return (
     <DialogFooter>
       {onReset && (
@@ -31,19 +33,22 @@ export function DialogActions({
           disabled={isSending}
           onClick={onReset}
         >
-          {t.email.reset}
+          {t.reset}
         </Button>
       )}
-      <DialogClose render={<Button type="button" variant="outline" />}>
-        {t.keep}
+      <DialogClose
+        disabled={isSending}
+        render={<Button type="button" variant="outline" />}
+      >
+        {labels.cancel}
       </DialogClose>
       <Button
         type="button"
-        variant={DECISIONS[status].sendVariant}
+        variant={sendVariant}
         disabled={sendDisabled}
         onClick={onSend}
       >
-        {isSending ? t.email[status].sending : t.email[status].send}
+        {isSending ? labels.sending : labels.send}
       </Button>
     </DialogFooter>
   );

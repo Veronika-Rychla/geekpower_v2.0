@@ -1,15 +1,18 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { DialogTrigger } from "@/components/ui/dialog";
+import { EmailDialog, useEmailDialog } from "@/components/email-dialog";
 import { useDictionary } from "@/components/i18n-provider";
-import type { Booking, BookingEmailStatus } from "@/lib/types";
+import { getBookingEmailDraft, setBookingStatus } from "@/lib/actions";
+import { fill } from "@/lib/i18n";
+import type {
+  Booking,
+  BookingEmailDraft,
+  BookingEmailStatus,
+} from "@/lib/types";
+import { AutomaticContent } from "./automatic-content";
 import { DECISIONS } from "./constants";
-import { DialogActions } from "./dialog-actions";
-import { EmailFields } from "./email-fields";
-import { EmailHeader } from "./email-header";
-import { isSameText } from "./lib";
-import { useBookingEmail } from "./use-booking-email";
 
 interface BookingEmailDialogProps {
   booking: Pick<Booking, "guid" | "name" | "email" | "locale">;
@@ -26,53 +29,44 @@ export function BookingEmailDialog({
   status,
 }: BookingEmailDialogProps) {
   const t = useDictionary().bookings;
-  const email = useBookingEmail(booking.guid, status);
-  const { draft, text, error, isLoading, isSending } = email;
-  const { label, Icon, triggerVariant } = DECISIONS[status];
-
-  const edited =
-    draft !== null && text !== null && !isSameText(text, draft.text);
-  const complete = !!text?.subject.trim() && !!text.message.trim();
+  const email = useEmailDialog<BookingEmailDraft>({
+    load: () => getBookingEmailDraft(booking.guid, status),
+    send: (text) => setBookingStatus(booking.guid, status, text),
+    sendFailed: t.email[status].sendFailed,
+  });
+  const { draft } = email;
+  const { label, Icon, triggerVariant, sendVariant } = DECISIONS[status];
+  const note = status === "confirmed" ? "" : ` ${t.email[status].note}`;
 
   return (
-    <Dialog open={email.open} onOpenChange={email.handleOpenChange}>
-      <DialogTrigger render={<Button size="sm" variant={triggerVariant} />}>
-        <Icon className="size-3.5" />
-        {t[label]}
-      </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
-        <EmailHeader booking={booking} status={status} />
-
-        {draft && text ? (
-          <EmailFields
-            draft={draft}
-            text={text}
-            setText={email.setText}
-            disabled={isSending}
-            locale={booking.locale}
-          />
-        ) : (
-          isLoading && (
-            <p role="status" className="text-muted-foreground">
-              {t.email.loading}
-            </p>
-          )
-        )}
-
-        {error && (
-          <p role="alert" className="text-destructive">
-            {error}
-          </p>
-        )}
-
-        <DialogActions
-          status={status}
-          onReset={edited ? () => email.setText(draft.text) : null}
-          isSending={isSending}
-          sendDisabled={isSending || isLoading || !complete}
-          onSend={() => text && email.send(text)}
-        />
-      </DialogContent>
-    </Dialog>
+    <EmailDialog
+      email={email}
+      trigger={
+        <DialogTrigger render={<Button size="sm" variant={triggerVariant} />}>
+          <Icon className="size-3.5" />
+          {t[label]}
+        </DialogTrigger>
+      }
+      title={fill(t.email[status].title, { name: booking.name })}
+      description={`${fill(t.email.intro, { email: booking.email })} ${t.email.writtenIn[booking.locale]}${note}`}
+      locale={booking.locale}
+      messageNote={
+        draft?.status === "confirmed" && !draft.meeting
+          ? t.email.noMeetingUrl
+          : undefined
+      }
+      automaticPart={
+        draft && {
+          label: t.email[status].automatic,
+          content: <AutomaticContent draft={draft} />,
+        }
+      }
+      labels={{
+        cancel: t.keep,
+        send: t.email[status].send,
+        sending: t.email[status].sending,
+      }}
+      sendVariant={sendVariant}
+    />
   );
 }

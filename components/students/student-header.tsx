@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { MoveStudentDialog } from "@/components/admin/move-student-dialog";
 import { EditStudentDialog } from "@/components/students/edit-student-dialog";
+import { InviteDialog } from "@/components/invite-dialog";
 import type { Dictionary } from "@/lib/dictionary";
 import type { getStudentDetail } from "@/lib/lessons";
 import type { getOrganizationOptions } from "@/lib/organizations";
@@ -36,9 +37,19 @@ export function StudentHeader({
           </h1>
           <p className="text-sm text-muted-foreground">
             {student.email} · {t.statuses[student.status]}
+            {!student.hasPassword && ` · ${t.noPassword}`}
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
+          {!student.hasPassword && (
+            <InviteDialog
+              invitee={{
+                guid: student.guid,
+                name: `${student.firstName} ${student.lastName}`,
+                email: student.email,
+              }}
+            />
+          )}
           {organizations && (
             <MoveStudentDialog
               studentGuid={student.guid}

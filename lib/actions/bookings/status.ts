@@ -2,37 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { z } from "zod";
 import { sql } from "@/app/database";
 import { requireBookingManager } from "@/lib/guards";
 import { sendBookingStatusEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
-import {
-  BOOKING_EMAIL_MESSAGE_MAX_LENGTH,
-  BOOKING_EMAIL_SIGNATURE_MAX_LENGTH,
-  BOOKING_EMAIL_SUBJECT_MAX_LENGTH,
-  type BookingEmailStatus,
-  type BookingEmailText,
-} from "@/lib/types";
+import type { BookingEmailStatus, EmailText } from "@/lib/types";
 import { getMeetingUrl } from "@/lib/bookings";
+import { emailTextSchema } from "@/lib/actions/email-text-schema";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { toEmailedBooking } from "@/lib/actions/bookings/emailed-booking";
 import {
   BOOKING_TRANSITIONS,
   bookingEmailStatusSchema,
 } from "@/lib/actions/bookings/transitions";
-
-const bookingEmailSchema = z.object({
-  subject: z
-    .string()
-    .trim()
-    .min(1)
-    .max(BOOKING_EMAIL_SUBJECT_MAX_LENGTH)
-    .regex(/^[^\r\n]*$/),
-  message: z.string().trim().min(1).max(BOOKING_EMAIL_MESSAGE_MAX_LENGTH),
-  signature: z.string().trim().max(BOOKING_EMAIL_SIGNATURE_MAX_LENGTH),
-  includeAutomaticPart: z.boolean().optional(),
-});
 
 /**
  * Confirms or declines a pending booking, or cancels a confirmed one; declining and
@@ -42,7 +24,7 @@ const bookingEmailSchema = z.object({
 export async function setBookingStatus(
   guidInput: string,
   statusInput: BookingEmailStatus,
-  emailInput?: BookingEmailText,
+  emailInput?: EmailText,
 ): Promise<{ success: true } | { success: false; error: string }> {
   const teacher = await requireBookingManager();
   const guid = parseOrThrow(guidSchema, guidInput);
@@ -50,13 +32,13 @@ export async function setBookingStatus(
   const from = BOOKING_TRANSITIONS[status];
 
   // Checked before the status changes, so a rejected text leaves the booking as it was
-  let text: BookingEmailText | undefined;
+  let text: EmailText | undefined;
   if (emailInput !== undefined) {
-    const parsed = bookingEmailSchema.safeParse(emailInput);
+    const parsed = emailTextSchema.safeParse(emailInput);
     if (!parsed.success) {
       return {
         success: false,
-        error: (await getDictionary()).bookings.email.invalid,
+        error: (await getDictionary()).emailDialog.invalid,
       };
     }
     text = parsed.data;

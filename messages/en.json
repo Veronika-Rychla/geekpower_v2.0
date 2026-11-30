@@ -254,6 +254,28 @@
     "markResolved": "Mark as resolved",
     "markUnresolved": "Mark as unresolved"
   },
+  "emailDialog": {
+    "subject": "Subject",
+    "message": "Message",
+    "messageHint": "Web addresses become clickable.",
+    "signature": "Signature",
+    "reset": "Restore original text",
+    "loading": "Loading the email…",
+    "loadFailed": "The email couldn't be loaded. Close this window and try again.",
+    "invalid": "Fill in the subject and the message, and keep them within the length limit."
+  },
+  "invite": {
+    "trigger": "Send invite",
+    "sent": "Invite sent",
+    "title": "Invite {name}",
+    "intro": "Check the email and change anything you like. It goes to {email}, in the language you use now.",
+    "automatic": "Added automatically: the link to set a password",
+    "later": "Not now",
+    "send": "Send invite",
+    "sending": "Sending…",
+    "sendFailed": "The invite couldn't be sent. Try again.",
+    "unavailable": "This account already has a password or no longer exists. Reload the page."
+  },
   "bookings": {
     "title": "Bookings",
     "intro": "Lesson requests from the website. Confirming or declining emails the visitor.",
@@ -307,15 +329,7 @@
         "cs": "The request came from the Czech website, so the email is in Czech.",
         "en": "The request came from the English website, so the email is in English."
       },
-      "subject": "Subject",
-      "message": "Message",
-      "messageHint": "Web addresses become clickable.",
       "noMeetingUrl": "No call link is saved. Add one on the Bookings page, or paste it into the message.",
-      "signature": "Signature",
-      "reset": "Restore original text",
-      "loading": "Loading the email…",
-      "loadFailed": "The email couldn't be loaded. Close this window and try again.",
-      "invalid": "Fill in the subject and the message, and keep them within the length limit.",
       "confirmed": {
         "title": "Confirm the lesson with {name}?",
         "automatic": "Added automatically, together with the calendar file",
@@ -601,7 +615,8 @@
     "emailRequired": "Email is required",
     "emailInvalid": "Enter a valid email address",
     "status": "Status",
-    "statuses": { "Active": "Active", "Inactive": "Inactive" }
+    "statuses": { "Active": "Active", "Inactive": "Inactive" },
+    "noPassword": "No password yet"
   },
   "placeholder": {
     "practice": "Practice",
@@ -678,13 +693,18 @@
     "moving": "Moving…"
   },
   "email": {
-    "setPasswordSubject": "Set your GeekPower password",
     "greeting": "Hi {name},",
-    "setPasswordBody": "Click the link below to set your password and access your GeekPower account:",
     "expires": "This link expires in 24 hours.",
     "resetPasswordSubject": "Reset your GeekPower password",
     "resetPasswordBody": "Someone (probably you) asked to reset the password for your GeekPower account. Click the link below to choose a new one:",
     "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same."
+  },
+  "inviteEmail": {
+    "teacherSubject": "Your GeekPower teacher account",
+    "teacherBody": "I've created a GeekPower teacher account for you, where you can manage courses, lessons and students. Click the link below to set your password and get started:",
+    "studentSubject": "Your invitation to GeekPower",
+    "studentBody": "I've created a GeekPower account for you, where you'll find your English lessons. Click the link below to set your password and get started:",
+    "signature": "{name}, GeekPower"
   },
   "bookingEmail": {
     "joinCall": "Link to the call",

@@ -37,13 +37,16 @@ export {
   AVAILABILITY_FIRST_HOUR,
   AVAILABILITY_END_HOUR,
   MEETING_URL_MAX_LENGTH,
-  BOOKING_EMAIL_SUBJECT_MAX_LENGTH,
-  BOOKING_EMAIL_MESSAGE_MAX_LENGTH,
-  BOOKING_EMAIL_SIGNATURE_MAX_LENGTH,
 } from "./booking-constants";
+export {
+  EMAIL_SUBJECT_MAX_LENGTH,
+  EMAIL_MESSAGE_MAX_LENGTH,
+  EMAIL_SIGNATURE_MAX_LENGTH,
+  type EmailText,
+  type InviteEmailDraft,
+} from "./email";
 export type {
   BookingEmailStatus,
-  BookingEmailText,
   BookingEmailDraft,
   BookingAvailabilityCell,
   BookingRow,

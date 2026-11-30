@@ -1,9 +1,6 @@
 // Emails sent through Resend.
 
-export {
-  type SetPasswordEmailKind,
-  setPasswordLink,
-  sendSetPasswordEmail,
-} from "./set-password";
+export { setPasswordLink, sendPasswordResetEmail } from "./set-password";
+export { inviteEmailDraft, sendInviteEmail } from "./invite";
 export { bookingEmailDraft } from "./booking-draft";
 export { sendBookingStatusEmail } from "./booking-status";

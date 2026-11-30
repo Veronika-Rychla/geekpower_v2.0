@@ -1,33 +1,29 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
-import { useDictionary } from "@/components/i18n-provider";
 import type { Locale } from "@/lib/i18n";
-import type { BookingEmailDraft } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const LINK_STYLE = "text-primary underline underline-offset-4";
-
 interface AutomaticPartProps {
-  draft: BookingEmailDraft;
+  /** Says what the box is. */
+  label: string;
+  /** The language of the contents. */
   locale: Locale;
   /** The checkbox: unticked leaves this part out of the email. */
   included: boolean;
   disabled: boolean;
   onIncludedChange: (included: boolean) => void;
+  children: ReactNode;
 }
 
-/**
- * What the app adds between the message and the signature: the call link and calendar
- * lines of a confirmation, or the other emails' link to the booking page.
- */
+/** The dashed box showing what the app adds between the message and the signature. */
 export function AutomaticPart({
-  draft,
+  label,
   locale,
   included,
   disabled,
   onIncludedChange,
+  children,
 }: AutomaticPartProps) {
-  const t = useDictionary().bookings;
   const id = useId();
   return (
     <div className="flex items-start gap-2">
@@ -46,23 +42,10 @@ export function AutomaticPart({
         )}
       >
         <label htmlFor={id} className="text-xs text-muted-foreground">
-          {t.email[draft.status].automatic}
+          {label}
         </label>
         <div lang={locale} className="flex flex-col gap-2">
-          {draft.status === "confirmed" ? (
-            <>
-              {draft.meeting && (
-                <p className="break-all">
-                  {draft.meeting.label}:{" "}
-                  <span className={LINK_STYLE}>{draft.meeting.url}</span>
-                </p>
-              )}
-              <p className={LINK_STYLE}>{draft.calendar.linkLabel}</p>
-              <p>{draft.calendar.hint}</p>
-            </>
-          ) : (
-            <p className={cn("break-all", LINK_STYLE)}>{draft.bookLink}</p>
-          )}
+          {children}
         </div>
       </div>
     </div>

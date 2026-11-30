@@ -1,11 +1,11 @@
 import "server-only";
 
 import { type EmailedBooking, bookingEmailText } from "./booking-text";
-import type { BookingEmailStatus, BookingEmailText } from "@/lib/types";
+import type { BookingEmailStatus, EmailText } from "@/lib/types";
 import { dictionaryFor } from "@/lib/dictionary";
 import { googleCalendarLink, lessonIcs } from "./calendar";
 import { textToHtml, escapeHtml } from "./html";
-import { resend, FROM_EMAIL } from "./client";
+import { sendComposedEmail } from "./send-composed";
 import { bookingPageLink } from "./book-link";
 
 /**
@@ -21,14 +21,10 @@ export async function sendBookingStatusEmail(
   {
     meetingUrl = null,
     text = bookingEmailText(booking, status, meetingUrl),
-  }: { meetingUrl?: string | null; text?: BookingEmailText } = {},
+  }: { meetingUrl?: string | null; text?: EmailText } = {},
 ): Promise<void> {
   const e = dictionaryFor(booking.locale).bookingEmail;
   const bookLink = bookingPageLink(booking.locale);
-  // Browsers may send textarea newlines as CRLF
-  const message = text.message.replace(/\r\n?/g, "\n");
-  const signature = text.signature.replace(/\r\n?/g, "\n");
-
   const withAutomaticPart = text.includeAutomaticPart !== false;
   // Stay empty when the teacher sends the email without the app's own part
   let htmlLink = "";
@@ -71,20 +67,9 @@ export async function sendBookingStatusEmail(
     textLink = bookLink;
   }
 
-  const { error } = await resend.emails.send({
-    from: FROM_EMAIL,
-    to: booking.email,
-    subject: text.subject,
-    html: [
-      textToHtml(message),
-      htmlLink,
-      ...(signature ? [textToHtml(signature)] : []),
-    ].join("\n"),
-    text: [message, textLink, signature].filter(Boolean).join("\n\n"),
+  await sendComposedEmail(booking.email, text, {
+    html: htmlLink,
+    text: textLink,
     attachments,
   });
-
-  if (error) {
-    throw new Error(`${error.name}: ${error.message}`);
-  }
 }

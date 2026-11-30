@@ -254,6 +254,28 @@
     "markResolved": "Označit jako vyřízené",
     "markUnresolved": "Označit jako nevyřízené"
   },
+  "emailDialog": {
+    "subject": "Předmět",
+    "message": "Text e-mailu",
+    "messageHint": "Webové adresy budou klikatelné.",
+    "signature": "Podpis",
+    "reset": "Vrátit původní text",
+    "loading": "Načítám e-mail…",
+    "loadFailed": "E-mail se nepodařilo načíst. Zavři okno a zkus to znovu.",
+    "invalid": "Vyplň předmět i text a nepřekroč povolenou délku."
+  },
+  "invite": {
+    "trigger": "Poslat pozvánku",
+    "sent": "Pozvánka odeslána",
+    "title": "Pozvánka pro: {name}",
+    "intro": "Zkontroluj e-mail a uprav, co chceš. Odejde na {email} v jazyce, který teď používáš.",
+    "automatic": "Doplní se automaticky: odkaz pro nastavení hesla",
+    "later": "Teď ne",
+    "send": "Odeslat pozvánku",
+    "sending": "Odesílám…",
+    "sendFailed": "Pozvánku se nepodařilo odeslat. Zkus to znovu.",
+    "unavailable": "Tenhle účet už má heslo, nebo neexistuje. Obnov stránku."
+  },
   "bookings": {
     "title": "Rezervace",
     "intro": "Žádosti o lekci z webu. Potvrzení nebo odmítnutí odejde návštěvníkovi e-mailem.",
@@ -307,15 +329,7 @@
         "cs": "Žádost přišla z české verze webu, takže e-mail je česky.",
         "en": "Žádost přišla z anglické verze webu, takže e-mail je anglicky."
       },
-      "subject": "Předmět",
-      "message": "Text e-mailu",
-      "messageHint": "Webové adresy budou klikatelné.",
       "noMeetingUrl": "Není uložený žádný odkaz na hovor. Přidej ho na stránce Rezervace, nebo ho vlož do textu.",
-      "signature": "Podpis",
-      "reset": "Vrátit původní text",
-      "loading": "Načítám e-mail…",
-      "loadFailed": "E-mail se nepodařilo načíst. Zavři okno a zkus to znovu.",
-      "invalid": "Vyplň předmět i text a nepřekroč povolenou délku.",
       "confirmed": {
         "title": "Potvrdit lekci s {name}?",
         "automatic": "Doplní se automaticky, spolu se souborem do kalendáře",
@@ -601,7 +615,8 @@
     "emailRequired": "Vyplň e-mail",
     "emailInvalid": "Zadej platnou e-mailovou adresu",
     "status": "Stav",
-    "statuses": { "Active": "Aktivní", "Inactive": "Neaktivní" }
+    "statuses": { "Active": "Aktivní", "Inactive": "Neaktivní" },
+    "noPassword": "Zatím bez hesla"
   },
   "placeholder": {
     "practice": "Procvičování",
@@ -678,13 +693,18 @@
     "moving": "Přesouvám…"
   },
   "email": {
-    "setPasswordSubject": "Nastav si heslo do GeekPower",
     "greeting": "Ahoj {name},",
-    "setPasswordBody": "Kliknutím na odkaz níže si nastavíš heslo a dostaneš se do svého účtu GeekPower:",
     "expires": "Odkaz platí 24 hodin.",
     "resetPasswordSubject": "Obnovení hesla do GeekPower",
     "resetPasswordBody": "Někdo (nejspíš ty) požádal o nové heslo k tvému účtu GeekPower. Nové heslo si nastavíš kliknutím na odkaz níže:",
     "notRequested": "Pokud jsi o nové heslo nežádal(a), tento e-mail ignoruj. Tvoje heslo zůstane beze změny."
+  },
+  "inviteEmail": {
+    "teacherSubject": "Tvůj učitelský účet v GeekPower",
+    "teacherBody": "V GeekPower pro tebe mám nový učitelský účet, ve kterém můžeš spravovat kurzy, lekce a studenty. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:",
+    "studentSubject": "Pozvánka do GeekPower",
+    "studentBody": "V GeekPower pro tebe mám nový účet, kde najdeš své lekce angličtiny. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:",
+    "signature": "{name}, GeekPower"
   },
   "bookingEmail": {
     "joinCall": "Odkaz na hovor",

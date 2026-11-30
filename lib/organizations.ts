@@ -24,6 +24,8 @@ export interface TeacherSummary {
   lastName: string;
   email: string;
   status: "Active" | "Inactive";
+  /** False until they set one through their invite (or "Forgot password?"). */
+  hasPassword: boolean;
   organizationGuid: string;
   organizationName: string;
 }
@@ -61,7 +63,8 @@ export async function getOrganizations(): Promise<OrganizationSummary[]> {
 /** Every teacher, in every org. */
 export async function getTeachers(): Promise<TeacherSummary[]> {
   const rows = await sql`
-    SELECT u.guid, u.first_name, u.last_name, u.email, u.status, o.guid AS org_guid, o.name AS org_name
+    SELECT u.guid, u.first_name, u.last_name, u.email, u.status, o.guid AS org_guid, o.name AS org_name,
+           u.password_hash IS NOT NULL AS has_password
     FROM users u
     JOIN organizations o ON o.guid = u.organization_guid
     WHERE u.role = 'Teacher'
@@ -73,6 +76,7 @@ export async function getTeachers(): Promise<TeacherSummary[]> {
     lastName: row.last_name as string,
     email: row.email as string,
     status: row.status as "Active" | "Inactive",
+    hasPassword: row.has_password as boolean,
     organizationGuid: row.org_guid as string,
     organizationName: row.org_name as string,
   }));

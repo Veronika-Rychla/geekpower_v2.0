@@ -3,7 +3,7 @@ import "server-only";
 import {
   type Booking,
   type BookingEmailStatus,
-  type BookingEmailText,
+  type EmailText,
   LESSON_MINUTES,
 } from "@/lib/types";
 import { dictionaryFor } from "@/lib/dictionary";
@@ -23,7 +23,7 @@ export function bookingEmailText(
   booking: EmailedBooking,
   status: BookingEmailStatus,
   meetingUrl: string | null,
-): BookingEmailText {
+): EmailText {
   const t = dictionaryFor(booking.locale);
   const e = t.bookingEmail;
   const vars = {

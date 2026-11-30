@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { OrganizationDialog } from "@/components/admin/organization-dialog";
+import { TeacherCard } from "@/components/admin/teacher-card";
 import { TeacherDialog } from "@/components/admin/teacher-dialog";
 import { getCurrentUser } from "@/lib/guards";
 import { getOrganizations, getTeachers } from "@/lib/organizations";
@@ -77,23 +78,12 @@ export default async function AdminPage() {
           <TeacherDialog organizations={options} />
         </div>
         {teachers.map((teacher) => (
-          <Card key={teacher.guid}>
-            <CardHeader>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <CardTitle>
-                    {teacher.firstName} {teacher.lastName}
-                  </CardTitle>
-                  <CardDescription>
-                    {teacher.email} ·{" "}
-                    {dictionary.students.statuses[teacher.status]}
-                  </CardDescription>
-                  <CardDescription>{teacher.organizationName}</CardDescription>
-                </div>
-                <TeacherDialog teacher={teacher} organizations={options} />
-              </div>
-            </CardHeader>
-          </Card>
+          <TeacherCard
+            key={teacher.guid}
+            teacher={teacher}
+            organizations={options}
+            t={dictionary.students}
+          />
         ))}
         {teachers.length === 0 && (
           <p className="text-sm text-muted-foreground">{t.noTeachers}</p>
