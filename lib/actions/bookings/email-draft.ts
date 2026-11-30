@@ -2,7 +2,7 @@
 
 import { sql } from "@/app/database";
 import { requireBookingManager } from "@/lib/guards";
-import { bookingEmailDraft } from "@/lib/email";
+import { bookingStatusDraft } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
 import type { BookingEmailDraft, BookingEmailStatus } from "@/lib/types";
 import { getMeetingUrl } from "@/lib/bookings";
@@ -42,6 +42,10 @@ export async function getBookingEmailDraft(
       : null;
   return {
     success: true,
-    draft: bookingEmailDraft(toEmailedBooking(row), status, meetingUrl),
+    draft: bookingStatusDraft({
+      booking: toEmailedBooking(row),
+      status,
+      meetingUrl,
+    }),
   };
 }

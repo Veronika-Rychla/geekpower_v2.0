@@ -1,6 +1,6 @@
 "use server";
 
-import { sendInviteEmail, setPasswordLink } from "@/lib/email";
+import { sendEmail, setPasswordLink } from "@/lib/email";
 import { getDictionary, getLocale } from "@/lib/dictionary";
 import type { EmailText } from "@/lib/types";
 import { emailTextSchema } from "@/lib/actions/email-text-schema";
@@ -33,16 +33,19 @@ export async function sendInvite(
       ? null
       : await createPasswordResetToken(invitee.guid);
   try {
-    await sendInviteEmail(
-      invitee.email,
-      invitee,
-      token,
-      await getLocale(),
-      email.data,
+    await sendEmail(
+      invitee.role === "Teacher" ? "teacherInvite" : "studentInvite",
+      {
+        to: invitee.email,
+        firstName: invitee.firstName,
+        author: invitee.author,
+        token,
+        locale: await getLocale(),
+      },
+      { text: email.data },
     );
-  } catch (error) {
-    console.error(`Failed to send the invite to ${invitee.email}:`, error);
-    // The token is valid either way; log the link so it can be shared manually
+  } catch {
+    // sendEmail logged the error. The token is valid either way; log the link so it can be shared manually
     // while a flaky or unconfigured email provider is sorted out.
     if (token) console.error(`Set-password link: ${setPasswordLink(token)}`);
     return { success: false, error: t.invite.sendFailed };

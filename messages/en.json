@@ -743,55 +743,70 @@
     "move": "Move",
     "moving": "Moving…"
   },
-  "email": {
-    "greeting": "Hi {name},",
-    "expires": "This link expires in 24 hours.",
-    "resetPasswordSubject": "Reset your GeekPower password",
-    "resetPasswordBody": "Someone (probably you) asked to reset the password for your GeekPower account. Click the link below to choose a new one:",
-    "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same.",
-    "senderName": "GeekPower",
-    "websiteSenderName": "Veronika | GeekPower"
-  },
-  "inviteEmail": {
-    "teacherSubject": "Your GeekPower teacher account",
-    "teacherBody": "I've created a GeekPower teacher account for you, where you can manage courses, lessons and students. Click the link below to set your password and get started:",
-    "studentSubject": "Your invitation to GeekPower",
-    "studentBody": "I've created a GeekPower account for you, where you'll find your English lessons. Click the link below to set your password and get started:",
-    "signature": "{name}, GeekPower"
-  },
-  "bookingEmail": {
-    "joinCall": "Link to the call",
-    "confirmedBodyWithLink": "Your lesson is confirmed for {date}, {time} (Prague time). Join it through the link below.",
-    "confirmedSubject": "Your GeekPower lesson is confirmed: {date}",
-    "confirmedBody": "Your lesson is confirmed for {date}, {time} (Prague time). I'll send you the link to the call before the lesson.",
-    "addToCalendar": "Add to Google Calendar",
-    "calendarHint": "The invitation is also attached, so you can add it to any calendar.",
-    "declinedSubject": "Your GeekPower booking request",
-    "declinedBody": "Unfortunately I can't make {date}, {time} (Prague time). Please pick another time here:",
-    "cancelledSubject": "Your GeekPower lesson was cancelled",
-    "cancelledBody": "Unfortunately the lesson on {date}, {time} (Prague time) has to be cancelled. Please pick another time here:",
-    "eventTitle": "GeekPower lesson",
-    "eventDescription": "1:1 English lesson with GeekPower (60 min).",
-    "signature": "Veronika, GeekPower"
-  },
-  "websiteEmail": {
-    "contactSubject": "Contact form: {name}",
-    "contactReceivedSubject": "Your message to GeekPower",
-    "contactReceivedBody": "Thanks for your message. I’ll read it and get back to you as soon as I can, usually within 24 hours.",
-    "contactReceivedCopy": "Your message:",
-    "bookingSubject": "New booking: {name}, {when}",
-    "bookingReceivedSubject": "GeekPower lesson request: {date}",
-    "bookingReceivedBody": "Thanks for your request for a lesson on {date}, {time} (Prague time). The time is held for you.",
-    "bookingReceivedNext": "I’ll confirm it by email within 24 hours. If you have a question in the meantime, just reply to this email.",
-    "openBookings": "Confirm or decline in the app",
-    "openMessages": "Open in the app",
-    "when": "When",
-    "name": "Name",
-    "email": "Email",
-    "course": "Course",
-    "level": "Level",
-    "goals": "Needs",
-    "language": "Language",
-    "message": "Message"
+  "emails": {
+    "common": {
+      "greeting": "Hi {name},",
+      "veronikaSignature": "Veronika, GeekPower",
+      "personalSignature": "{name}, GeekPower",
+      "linkExpires": "This link expires in 24 hours.",
+      "senderNames": {
+        "accounts": "GeekPower",
+        "website": "Veronika | GeekPower"
+      },
+      "fields": {
+        "when": "When",
+        "name": "Name",
+        "email": "Email",
+        "course": "Course",
+        "level": "Level",
+        "goals": "Needs",
+        "language": "Language"
+      }
+    },
+    "passwordReset": {
+      "subject": "Reset your GeekPower password",
+      "body": "Someone (probably you) asked to reset the password for your GeekPower account. Click the link below to choose a new one:",
+      "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same."
+    },
+    "teacherInvite": {
+      "subject": "Your GeekPower teacher account",
+      "body": "I've created a GeekPower teacher account for you, where you can manage courses, lessons and students. Click the link below to set your password and get started:"
+    },
+    "studentInvite": {
+      "subject": "Your invitation to GeekPower",
+      "body": "I've created a GeekPower account for you, where you'll find your English lessons. Click the link below to set your password and get started:"
+    },
+    "bookingStatus": {
+      "confirmedSubject": "Your GeekPower lesson is confirmed: {date}",
+      "confirmedBody": "Your lesson is confirmed for {date}, {time} (Prague time). I'll send you the link to the call before the lesson.",
+      "confirmedBodyWithLink": "Your lesson is confirmed for {date}, {time} (Prague time). Join it through the link below.",
+      "declinedSubject": "Your GeekPower booking request",
+      "declinedBody": "Unfortunately I can't make {date}, {time} (Prague time). Please pick another time here:",
+      "cancelledSubject": "Your GeekPower lesson was cancelled",
+      "cancelledBody": "Unfortunately the lesson on {date}, {time} (Prague time) has to be cancelled. Please pick another time here:",
+      "joinCall": "Link to the call",
+      "addToCalendar": "Add to Google Calendar",
+      "calendarHint": "The invitation is also attached, so you can add it to any calendar.",
+      "eventTitle": "GeekPower lesson",
+      "eventDescription": "1:1 English lesson with GeekPower (60 min)."
+    },
+    "bookingReceived": {
+      "subject": "GeekPower lesson request: {date}",
+      "body": "Thanks for your request for a lesson on {date}, {time} (Prague time). The time is held for you.",
+      "next": "I’ll confirm it by email within 24 hours. If you have a question in the meantime, just reply to this email."
+    },
+    "bookingToInbox": {
+      "subject": "New booking: {name}, {when}",
+      "openInApp": "Confirm or decline in the app"
+    },
+    "contactReceived": {
+      "subject": "Your message to GeekPower",
+      "body": "Thanks for your message. I’ll read it and get back to you as soon as I can, usually within 24 hours.",
+      "yourMessage": "Your message:"
+    },
+    "contactToInbox": {
+      "subject": "Contact form: {name}",
+      "openInApp": "Open in the app"
+    }
   }
 }

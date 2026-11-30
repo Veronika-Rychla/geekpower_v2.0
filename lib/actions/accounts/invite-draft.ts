@@ -1,6 +1,6 @@
 "use server";
 
-import { inviteEmailDraft } from "@/lib/email";
+import { inviteDraft } from "@/lib/email";
 import { getDictionary, getLocale } from "@/lib/dictionary";
 import type { InviteEmailDraft } from "@/lib/types";
 import { findInvitee } from "@/lib/actions/accounts/invitee";
@@ -21,6 +21,14 @@ export async function getInviteEmailDraft(
   return {
     success: true,
     // The new user hasn't picked a language yet, so write in the one the sender uses.
-    draft: inviteEmailDraft(invitee, await getLocale()),
+    draft: inviteDraft(
+      invitee.role === "Teacher" ? "teacherInvite" : "studentInvite",
+      {
+        to: invitee.email,
+        firstName: invitee.firstName,
+        author: invitee.author,
+        locale: await getLocale(),
+      },
+    ),
   };
 }

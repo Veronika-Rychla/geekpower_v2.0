@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { sql } from "@/app/database";
 import { requireBookingManager } from "@/lib/guards";
-import { sendBookingStatusEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
 import type { BookingEmailStatus, EmailText } from "@/lib/types";
 import { getMeetingUrl } from "@/lib/bookings";
@@ -62,13 +62,9 @@ export async function setBookingStatus(
   }
 
   const booking = toEmailedBooking(row);
-  after(async () => {
-    try {
-      await sendBookingStatusEmail(booking, status, { meetingUrl, text });
-    } catch (error) {
-      console.error("[bookings] status email failed", error);
-    }
-  });
+  after(() =>
+    sendEmail("bookingStatus", { booking, status, meetingUrl }, { text }),
+  );
 
   revalidatePath("/bookings", "layout");
   revalidatePath("/dashboard");

@@ -30,7 +30,7 @@ export async function findInvitee(guidInput: string) {
     firstName: row.first_name as string,
     email: row.email as string,
     role: row.role as "Teacher" | "User",
-    sender: {
+    author: {
       firstName: row.sender_first_name as string,
       name: `${row.sender_first_name} ${row.sender_last_name}`,
       email: row.sender_email as string,

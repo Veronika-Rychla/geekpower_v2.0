@@ -743,55 +743,70 @@
     "move": "Přesunout",
     "moving": "Přesouvám…"
   },
-  "email": {
-    "greeting": "Ahoj {name},",
-    "expires": "Odkaz platí 24 hodin.",
-    "resetPasswordSubject": "Obnovení hesla do GeekPower",
-    "resetPasswordBody": "Někdo (nejspíš ty) požádal o nové heslo k tvému účtu GeekPower. Nové heslo si nastavíš kliknutím na odkaz níže:",
-    "notRequested": "Pokud jsi o nové heslo nežádal(a), tento e-mail ignoruj. Tvoje heslo zůstane beze změny.",
-    "senderName": "GeekPower",
-    "websiteSenderName": "Veronika | GeekPower"
-  },
-  "inviteEmail": {
-    "teacherSubject": "Tvůj učitelský účet v GeekPower",
-    "teacherBody": "V GeekPower pro tebe mám nový učitelský účet, ve kterém můžeš spravovat kurzy, lekce a studenty. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:",
-    "studentSubject": "Pozvánka do GeekPower",
-    "studentBody": "V GeekPower pro tebe mám nový účet, kde najdeš své lekce angličtiny. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:",
-    "signature": "{name}, GeekPower"
-  },
-  "bookingEmail": {
-    "joinCall": "Odkaz na hovor",
-    "confirmedBodyWithLink": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Připojíš se přes odkaz níže.",
-    "confirmedSubject": "Tvoje lekce GeekPower je potvrzená: {date}",
-    "confirmedBody": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Odkaz na hovor ti pošlu před lekcí.",
-    "addToCalendar": "Přidat do Google Kalendáře",
-    "calendarHint": "Pozvánku máš i v příloze, takže si ji přidáš do jakéhokoli kalendáře.",
-    "declinedSubject": "Tvoje žádost o lekci GeekPower",
-    "declinedBody": "Bohužel mi termín {date}, {time} (pražský čas) nevyjde. Vyber si prosím jiný tady:",
-    "cancelledSubject": "Tvoje lekce GeekPower je zrušená",
-    "cancelledBody": "Bohužel musím lekci {date}, {time} (pražský čas) zrušit. Vyber si prosím jiný termín tady:",
-    "eventTitle": "Lekce GeekPower",
-    "eventDescription": "Individuální lekce angličtiny s GeekPower (60 min).",
-    "signature": "Veronika, GeekPower"
-  },
-  "websiteEmail": {
-    "contactSubject": "Kontaktní formulář: {name}",
-    "contactReceivedSubject": "Tvoje zpráva pro GeekPower",
-    "contactReceivedBody": "Díky za zprávu. Přečtu si ji a ozvu se ti co nejdřív, obvykle do 24 hodin.",
-    "contactReceivedCopy": "Tvoje zpráva:",
-    "bookingSubject": "Nová rezervace: {name}, {when}",
-    "bookingReceivedSubject": "Žádost o lekci GeekPower: {date}",
-    "bookingReceivedBody": "Díky za žádost o lekci na {date}, {time} (pražský čas). Termín ti držím.",
-    "bookingReceivedNext": "Do 24 hodin ti ho potvrdím e-mailem. Pokud máš mezitím otázku, stačí odpovědět na tento e-mail.",
-    "openBookings": "Potvrdit nebo odmítnout v aplikaci",
-    "openMessages": "Otevřít v aplikaci",
-    "when": "Kdy",
-    "name": "Jméno",
-    "email": "E-mail",
-    "course": "Kurz",
-    "level": "Úroveň",
-    "goals": "Potřebuje",
-    "language": "Jazyk",
-    "message": "Zpráva"
+  "emails": {
+    "common": {
+      "greeting": "Ahoj {name},",
+      "veronikaSignature": "Veronika, GeekPower",
+      "personalSignature": "{name}, GeekPower",
+      "linkExpires": "Odkaz platí 24 hodin.",
+      "senderNames": {
+        "accounts": "GeekPower",
+        "website": "Veronika | GeekPower"
+      },
+      "fields": {
+        "when": "Kdy",
+        "name": "Jméno",
+        "email": "E-mail",
+        "course": "Kurz",
+        "level": "Úroveň",
+        "goals": "Potřebuje",
+        "language": "Jazyk"
+      }
+    },
+    "passwordReset": {
+      "subject": "Obnovení hesla do GeekPower",
+      "body": "Někdo (nejspíš ty) požádal o nové heslo k tvému účtu GeekPower. Nové heslo si nastavíš kliknutím na odkaz níže:",
+      "notRequested": "Pokud jsi o nové heslo nežádal(a), tento e-mail ignoruj. Tvoje heslo zůstane beze změny."
+    },
+    "teacherInvite": {
+      "subject": "Tvůj učitelský účet v GeekPower",
+      "body": "V GeekPower pro tebe mám nový učitelský účet, ve kterém můžeš spravovat kurzy, lekce a studenty. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:"
+    },
+    "studentInvite": {
+      "subject": "Pozvánka do GeekPower",
+      "body": "V GeekPower pro tebe mám nový účet, kde najdeš své lekce angličtiny. Kliknutím na odkaz níže si nastavíš heslo a můžeš začít:"
+    },
+    "bookingStatus": {
+      "confirmedSubject": "Tvoje lekce GeekPower je potvrzená: {date}",
+      "confirmedBody": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Odkaz na hovor ti pošlu před lekcí.",
+      "confirmedBodyWithLink": "Lekci máš potvrzenou na {date}, {time} (pražský čas). Připojíš se přes odkaz níže.",
+      "declinedSubject": "Tvoje žádost o lekci GeekPower",
+      "declinedBody": "Bohužel mi termín {date}, {time} (pražský čas) nevyjde. Vyber si prosím jiný tady:",
+      "cancelledSubject": "Tvoje lekce GeekPower je zrušená",
+      "cancelledBody": "Bohužel musím lekci {date}, {time} (pražský čas) zrušit. Vyber si prosím jiný termín tady:",
+      "joinCall": "Odkaz na hovor",
+      "addToCalendar": "Přidat do Google Kalendáře",
+      "calendarHint": "Pozvánku máš i v příloze, takže si ji přidáš do jakéhokoli kalendáře.",
+      "eventTitle": "Lekce GeekPower",
+      "eventDescription": "Individuální lekce angličtiny s GeekPower (60 min)."
+    },
+    "bookingReceived": {
+      "subject": "Žádost o lekci GeekPower: {date}",
+      "body": "Díky za žádost o lekci na {date}, {time} (pražský čas). Termín ti držím.",
+      "next": "Do 24 hodin ti ho potvrdím e-mailem. Pokud máš mezitím otázku, stačí odpovědět na tento e-mail."
+    },
+    "bookingToInbox": {
+      "subject": "Nová rezervace: {name}, {when}",
+      "openInApp": "Potvrdit nebo odmítnout v aplikaci"
+    },
+    "contactReceived": {
+      "subject": "Tvoje zpráva pro GeekPower",
+      "body": "Díky za zprávu. Přečtu si ji a ozvu se ti co nejdřív, obvykle do 24 hodin.",
+      "yourMessage": "Tvoje zpráva:"
+    },
+    "contactToInbox": {
+      "subject": "Kontaktní formulář: {name}",
+      "openInApp": "Otevřít v aplikaci"
+    }
   }
 }

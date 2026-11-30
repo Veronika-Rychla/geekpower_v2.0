@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
-import { sendPasswordResetEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
 import { clientIpFromHeaders, createRateLimiter } from "@/lib/rate-limit";
 import { getLocale } from "@/lib/dictionary";
 import { hasLocale } from "@/lib/i18n";
@@ -47,19 +47,12 @@ export async function requestPasswordReset(
     if (!user || user.status !== "Active") return;
 
     const token = await createPasswordResetToken(user.guid);
-    try {
-      await sendPasswordResetEmail(
-        user.email,
-        user.first_name,
-        token,
-        hasLocale(user.locale) ? user.locale : fallbackLocale,
-      );
-    } catch (error) {
-      console.error(
-        `Failed to send password reset email to ${user.email}:`,
-        error,
-      );
-    }
+    await sendEmail("passwordReset", {
+      to: user.email,
+      firstName: user.first_name,
+      token,
+      locale: hasLocale(user.locale) ? user.locale : fallbackLocale,
+    });
   });
 
   return { success: true };

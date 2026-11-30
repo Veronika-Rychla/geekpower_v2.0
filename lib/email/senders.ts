@@ -1,47 +1,43 @@
 import "server-only";
 
 import { dictionaryFor } from "@/lib/dictionary";
-import {
-  FROM_EMAIL,
-  WEBSITE_EMAIL,
-  canSendAs,
-  mailbox,
-  type Sender,
-} from "./client";
+import { ACCOUNTS_EMAIL, WEBSITE_EMAIL, canSendAs, mailbox } from "./addresses";
+import type { EmailContent, EmailKind } from "./types";
 
 // Display names don't change with the language
-const names = () => dictionaryFor("cs").email;
-
-/** info@: invites of teachers, password resets, a visitor's "we got your booking request". */
-export function accountSender(replyTo?: string): Sender {
-  return { from: mailbox(names().senderName, FROM_EMAIL), replyTo };
-}
-
-/** veronika@: the emails a website visitor gets from a person. */
-export function websiteSender(): Sender {
-  return WEBSITE_EMAIL
-    ? { from: mailbox(names().websiteSenderName, WEBSITE_EMAIL) }
-    : accountSender();
-}
+const names = () => dictionaryFor("cs").emails.common.senderNames;
 
 /**
- * A teacher's invite of a student: from the teacher's own address when it's on the domain
- * the app sends from, else from info@ with replies going to the teacher.
+ * The address an email goes out from. For `teacher`, the author's own address when it's on
+ * the domain the app sends from; else info@ (`fallback`).
  */
-export function teacherSender(teacher: {
-  name: string;
-  email: string;
-}): Sender & { address: string; fallback: boolean } {
-  if (canSendAs(teacher.email)) {
-    return {
-      from: mailbox(teacher.name, teacher.email),
-      address: teacher.email,
-      fallback: false,
-    };
+export function senderAddress(
+  role: EmailKind<never>["from"],
+  author?: EmailContent["author"],
+): { address: string; name: string; fallback: boolean } {
+  if (role === "website" && WEBSITE_EMAIL) {
+    return { address: WEBSITE_EMAIL, name: names().website, fallback: false };
+  }
+  if (role === "teacher" && author && canSendAs(author.email)) {
+    return { address: author.email, name: author.name, fallback: false };
   }
   return {
-    ...accountSender(teacher.email),
-    address: FROM_EMAIL,
-    fallback: true,
+    address: ACCOUNTS_EMAIL,
+    name: names().accounts,
+    fallback: role === "teacher",
   };
+}
+
+/** The From and Reply-To headers of an email of `kind`. */
+export function senderOf(
+  kind: Pick<EmailKind<never>, "from" | "replyToWebsite">,
+  content: EmailContent,
+): { from: string; replyTo?: string } {
+  const { address, name, fallback } = senderAddress(kind.from, content.author);
+  const replyTo =
+    content.replyTo ??
+    (kind.replyToWebsite ? (WEBSITE_EMAIL ?? undefined) : undefined) ??
+    // A teacher's email sent from info@: replies still reach the teacher
+    (fallback ? content.author?.email : undefined);
+  return { from: mailbox(name, address), replyTo };
 }
