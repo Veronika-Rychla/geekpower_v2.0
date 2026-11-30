@@ -217,7 +217,9 @@
     "title": "Heslo",
     "cardDescription": "Heslo, kterým se přihlašuješ.",
     "open": "Změnit heslo",
-    "description": "Zadej nové heslo dvakrát.",
+    "description": "Zadej své současné heslo a pak dvakrát nové.",
+    "currentPassword": "Současné heslo",
+    "currentRequired": "Zadej své současné heslo",
     "submit": "Změnit heslo",
     "doneTitle": "Heslo je změněné",
     "doneDescription": "Příště se přihlas novým heslem."
@@ -689,7 +691,8 @@
     "uploadNotConfigured": "Nahrávání obrázků není nastavené.",
     "quizzesFirst": "Před dokončením části správně odpověz na všechny kvízy",
     "nameRequired": "Název je povinný",
-    "nameTooLong": "Název může mít nejvýše {max} znaků"
+    "nameTooLong": "Název může mít nejvýše {max} znaků",
+    "currentPasswordWrong": "Současné heslo není správné."
   },
   "admin": {
     "title": "Administrace",

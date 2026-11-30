@@ -217,7 +217,9 @@
     "title": "Password",
     "cardDescription": "The password you log in with.",
     "open": "Change password",
-    "description": "Enter your new password twice.",
+    "description": "Enter your current password, then the new one twice.",
+    "currentPassword": "Current password",
+    "currentRequired": "Enter your current password",
     "submit": "Change password",
     "doneTitle": "Password changed",
     "doneDescription": "Use your new password the next time you log in."
@@ -689,7 +691,8 @@
     "uploadNotConfigured": "Image upload is not configured.",
     "quizzesFirst": "Answer all quizzes correctly before finishing this section",
     "nameRequired": "Name is required",
-    "nameTooLong": "Name can be at most {max} characters"
+    "nameTooLong": "Name can be at most {max} characters",
+    "currentPasswordWrong": "Your current password is incorrect."
   },
   "admin": {
     "title": "Administration",
