@@ -2,6 +2,16 @@ import "server-only";
 
 import type { Locale } from "@/lib/i18n";
 
+const APP_URL = (process.env.APP_URL ?? "http://localhost:3000").replace(
+  /\/+$/,
+  "",
+);
+
+/** A page of this app, e.g. for an email to a teacher. */
+export function appLink(path: string): string {
+  return `${APP_URL}${path}`;
+}
+
 const WEBSITE_URL = (process.env.WEBSITE_URL ?? "https://geekpower.cz").replace(
   /\/+$/,
   "",

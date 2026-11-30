@@ -33,7 +33,13 @@ export async function sendInvite(
       ? null
       : await createPasswordResetToken(invitee.guid);
   try {
-    await sendInviteEmail(invitee.email, token, await getLocale(), email.data);
+    await sendInviteEmail(
+      invitee.email,
+      invitee,
+      token,
+      await getLocale(),
+      email.data,
+    );
   } catch (error) {
     console.error(`Failed to send the invite to ${invitee.email}:`, error);
     // The token is valid either way; log the link so it can be shared manually

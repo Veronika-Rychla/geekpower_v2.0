@@ -13,8 +13,10 @@ export async function findInvitee(guidInput: string) {
 
   const [row] = await sql`
     SELECT u.guid, u.first_name, u.email, u.role,
-           (SELECT first_name FROM users WHERE guid = ${sender.guid}) AS sender_name
+           s.first_name AS sender_first_name, s.last_name AS sender_last_name,
+           s.email AS sender_email
     FROM users u
+    JOIN users s ON s.guid = ${sender.guid}
     WHERE u.guid = ${guid} AND u.password_hash IS NULL
       AND (
         (u.role = 'User' AND u.organization_guid = ${sender.organizationGuid})
@@ -28,6 +30,10 @@ export async function findInvitee(guidInput: string) {
     firstName: row.first_name as string,
     email: row.email as string,
     role: row.role as "Teacher" | "User",
-    senderName: row.sender_name as string,
+    sender: {
+      firstName: row.sender_first_name as string,
+      name: `${row.sender_first_name} ${row.sender_last_name}`,
+      email: row.sender_email as string,
+    },
   };
 }

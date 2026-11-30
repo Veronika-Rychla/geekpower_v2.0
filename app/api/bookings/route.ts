@@ -1,6 +1,7 @@
 import { after } from "next/server";
 
 import { bookingFormSchema, createBooking } from "@/lib/bookings";
+import { sendBookingRequestEmails } from "@/lib/email";
 import { notifyBookingRequest } from "@/lib/notifications";
 import {
   publicJson,
@@ -22,7 +23,8 @@ const MAX_BODY_BYTES = 16 * 1024;
  * POST /api/bookings
  * Body (JSON): { name, email, course, level?, goals?, message?, startsAt, locale? }. Public, no authentication.
  * Responds 201 with { guid, startsAt }, 400 on invalid input, and 409 with
- * { error: "slot_taken" | "already_pending" } when the time can't be booked.
+ * { error: "slot_taken" | "already_pending" } when the time can't be booked. A saved request
+ * notifies the main org's teachers and emails the inbox and the visitor (lib/email/website).
  */
 export async function POST(request: Request) {
   const limited = rejectIfRateLimited(request, checkBookingRateLimit);
@@ -56,7 +58,12 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return publicJson(request, { error: result.error }, 409);
   }
-  after(() => notifyBookingRequest(result.booking));
+  after(() =>
+    Promise.all([
+      notifyBookingRequest(result.booking),
+      sendBookingRequestEmails(result.booking),
+    ]),
+  );
   return publicJson(
     request,
     { guid: result.booking.guid, startsAt: result.booking.startsAt },

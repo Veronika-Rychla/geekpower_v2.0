@@ -28,4 +28,8 @@ export interface InviteEmailDraft {
   text: EmailText;
   linkPreview: string;
   expires: string;
+  /** The address it goes out from. */
+  from: string;
+  /** True when a teacher's own address can't send it, so it goes from info@ instead. */
+  fromFallback: boolean;
 }

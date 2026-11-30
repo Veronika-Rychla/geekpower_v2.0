@@ -2,13 +2,13 @@ import "server-only";
 
 import { type Locale, fill } from "@/lib/i18n";
 import { dictionaryFor } from "@/lib/dictionary";
-import { resend, FROM_EMAIL } from "./client";
+import { resend } from "./client";
+import { accountSender } from "./senders";
+import { appLink } from "./book-link";
 import { escapeHtml } from "./html";
 
-const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
-
 export function setPasswordLink(token: string): string {
-  return `${APP_URL}/set-password?token=${encodeURIComponent(token)}`;
+  return appLink(`/set-password?token=${encodeURIComponent(token)}`);
 }
 
 /**
@@ -30,7 +30,7 @@ export async function sendPasswordResetEmail(
   const footer = [t.expires, t.notRequested];
 
   const { error } = await resend.emails.send({
-    from: FROM_EMAIL,
+    from: accountSender().from,
     to,
     subject: t.resetPasswordSubject,
     html: [

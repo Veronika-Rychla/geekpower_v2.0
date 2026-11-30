@@ -123,8 +123,14 @@
   },
   "language": {
     "label": "Language",
-    "names": { "cs": "Čeština", "en": "English" },
-    "codes": { "cs": "CZ", "en": "EN" }
+    "names": {
+      "cs": "Čeština",
+      "en": "English"
+    },
+    "codes": {
+      "cs": "CZ",
+      "en": "EN"
+    }
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -241,7 +247,10 @@
     "text": "Text",
     "textRequired": "Text is required",
     "publish": "Publish",
-    "types": { "Announcement": "Announcement", "Update": "Update" }
+    "types": {
+      "Announcement": "Announcement",
+      "Update": "Update"
+    }
   },
   "contact": {
     "title": "Contact messages",
@@ -276,7 +285,9 @@
     "send": "Send invite",
     "sending": "Sending…",
     "sendFailed": "The invite couldn't be sent. Try again.",
-    "unavailable": "This account already has a password or no longer exists. Reload the page."
+    "unavailable": "This account already has a password or no longer exists. Reload the page.",
+    "from": "From: {from}",
+    "fromFallback": "Your address isn't on {domain}, so the invite goes from {from}. If the student replies, the reply comes to your address."
   },
   "bookings": {
     "title": "Bookings",
@@ -408,10 +419,22 @@
         "button": "Delete contact message",
         "title": "Delete this contact message?"
       },
-      "course": { "button": "Delete course", "title": "Delete this course?" },
-      "extra": { "button": "Delete topic", "title": "Delete this topic?" },
-      "lesson": { "button": "Delete lesson", "title": "Delete this lesson?" },
-      "section": { "button": "Delete section", "title": "Delete this section?" }
+      "course": {
+        "button": "Delete course",
+        "title": "Delete this course?"
+      },
+      "extra": {
+        "button": "Delete topic",
+        "title": "Delete this topic?"
+      },
+      "lesson": {
+        "button": "Delete lesson",
+        "title": "Delete this lesson?"
+      },
+      "section": {
+        "button": "Delete section",
+        "title": "Delete this section?"
+      }
     }
   },
   "blog": {
@@ -638,7 +661,10 @@
     "emailRequired": "Email is required",
     "emailInvalid": "Enter a valid email address",
     "status": "Status",
-    "statuses": { "Active": "Active", "Inactive": "Inactive" },
+    "statuses": {
+      "Active": "Active",
+      "Inactive": "Inactive"
+    },
     "noPassword": "No password yet"
   },
   "placeholder": {
@@ -722,7 +748,9 @@
     "expires": "This link expires in 24 hours.",
     "resetPasswordSubject": "Reset your GeekPower password",
     "resetPasswordBody": "Someone (probably you) asked to reset the password for your GeekPower account. Click the link below to choose a new one:",
-    "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same."
+    "notRequested": "If you didn't ask for this, ignore this email. Your password stays the same.",
+    "senderName": "GeekPower",
+    "websiteSenderName": "Veronika | GeekPower"
   },
   "inviteEmail": {
     "teacherSubject": "Your GeekPower teacher account",
@@ -745,5 +773,25 @@
     "eventTitle": "GeekPower lesson",
     "eventDescription": "1:1 English lesson with GeekPower (60 min).",
     "signature": "Veronika, GeekPower"
+  },
+  "websiteEmail": {
+    "contactSubject": "Contact form: {name}",
+    "contactReceivedSubject": "Your message to GeekPower",
+    "contactReceivedBody": "Thanks for your message. I’ll read it and get back to you as soon as I can, usually within 24 hours.",
+    "contactReceivedCopy": "Your message:",
+    "bookingSubject": "New booking: {name}, {when}",
+    "bookingReceivedSubject": "GeekPower lesson request: {date}",
+    "bookingReceivedBody": "Thanks for your request for a lesson on {date}, {time} (Prague time). The time is held for you.",
+    "bookingReceivedNext": "I’ll confirm it by email within 24 hours. If you have a question in the meantime, just reply to this email.",
+    "openBookings": "Confirm or decline in the app",
+    "openMessages": "Open in the app",
+    "when": "When",
+    "name": "Name",
+    "email": "Email",
+    "course": "Course",
+    "level": "Level",
+    "goals": "Needs",
+    "language": "Language",
+    "message": "Message"
   }
 }

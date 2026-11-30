@@ -7,9 +7,10 @@ import { googleCalendarLink, lessonIcs } from "./calendar";
 import { textToHtml, escapeHtml } from "./html";
 import { sendComposedEmail } from "./send-composed";
 import { bookingPageLink } from "./book-link";
+import { websiteSender } from "./senders";
 
 /**
- * Tells the visitor the teacher confirmed, declined or cancelled their lesson, in the
+ * Tells the visitor, from veronika@, the teacher confirmed, declined or cancelled their lesson, in the
  * language they booked in, or with the teacher's own `text`. Unless the teacher left it
  * out, a confirmation carries the call link (if one is saved), a Google Calendar link and
  * an .ics file, and the other emails the link to the booking page. Throws if Resend rejects
@@ -67,7 +68,7 @@ export async function sendBookingStatusEmail(
     textLink = bookLink;
   }
 
-  await sendComposedEmail(booking.email, text, {
+  await sendComposedEmail(websiteSender(), booking.email, text, {
     html: htmlLink,
     text: textLink,
     attachments,

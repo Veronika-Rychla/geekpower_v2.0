@@ -1,6 +1,7 @@
 import { after } from "next/server";
 
 import { contactFormSchema, createContactMessage } from "@/lib/contact";
+import { sendContactEmails } from "@/lib/email";
 import { notifyContactMessage } from "@/lib/notifications";
 import {
   publicJson,
@@ -20,8 +21,9 @@ const MAX_BODY_BYTES = 16 * 1024;
 
 /**
  * POST /api/contact_form
- * Body (JSON): { name, email, message }, all required. Public, no authentication.
- * Responds 201 with { guid, createdAt }.
+ * Body (JSON): { name, email, message, locale? }. Public, no authentication.
+ * Responds 201 with { guid, createdAt }. Then notifies the main org's teachers and emails
+ * the inbox and the visitor (lib/email/website).
  */
 export async function POST(request: Request) {
   const limited = rejectIfRateLimited(request, checkContactRateLimit);
@@ -52,7 +54,12 @@ export async function POST(request: Request) {
   }
 
   const { guid, createdAt } = await createContactMessage(parsed.data);
-  after(() => notifyContactMessage(parsed.data));
+  after(() =>
+    Promise.all([
+      notifyContactMessage(parsed.data),
+      sendContactEmails(parsed.data),
+    ]),
+  );
   return publicJson(request, { guid, createdAt }, 201);
 }
 

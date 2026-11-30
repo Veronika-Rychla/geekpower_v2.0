@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { EmailText } from "@/lib/types";
-import { resend, FROM_EMAIL } from "./client";
+import { resend, type Sender } from "./client";
 import { textToHtml } from "./html";
 
 /** What the app adds between the message and the signature; empty strings add nothing. */
@@ -13,9 +13,10 @@ interface AutomaticPart {
 
 /**
  * Sends an email whose text was written (or approved) in the app, as plain text with
- * web addresses linked. Throws if Resend rejects it.
+ * web addresses linked, from `sender`. Throws if Resend rejects it.
  */
 export async function sendComposedEmail(
+  sender: Sender,
   to: string,
   email: EmailText,
   automatic: AutomaticPart,
@@ -25,7 +26,8 @@ export async function sendComposedEmail(
   const signature = email.signature.replace(/\r\n?/g, "\n");
 
   const { error } = await resend.emails.send({
-    from: FROM_EMAIL,
+    from: sender.from,
+    replyTo: sender.replyTo,
     to,
     subject: email.subject,
     html: [

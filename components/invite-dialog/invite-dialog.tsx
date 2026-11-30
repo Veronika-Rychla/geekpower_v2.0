@@ -10,6 +10,7 @@ import { getInviteEmailDraft, sendInvite } from "@/lib/actions";
 import { fill } from "@/lib/i18n";
 import type { InviteEmailDraft } from "@/lib/types";
 import type { Invitee } from "./types";
+import { SenderNote } from "./sender-note";
 
 interface InviteDialogProps {
   invitee: Invitee;
@@ -51,7 +52,12 @@ export function InviteDialog({
         )
       }
       title={fill(t.title, { name: invitee.name })}
-      description={fill(t.intro, { email: invitee.email })}
+      description={
+        <>
+          {fill(t.intro, { email: invitee.email })}
+          {draft && <SenderNote draft={draft} />}
+        </>
+      }
       locale={locale}
       automaticPart={
         draft && {

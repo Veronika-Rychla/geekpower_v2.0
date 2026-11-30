@@ -4,12 +4,15 @@ import { z } from "zod";
 
 import { sql } from "@/app/database";
 import { toIso } from "@/lib/dates";
+import { locales } from "@/lib/i18n";
 import type { ContactMessage } from "@/lib/types";
 
 export const contactFormSchema = z.object({
   name: z.string().trim().min(1).max(200),
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   message: z.string().trim().min(1).max(5000),
+  /** The website's language, for the visitor's "thanks" email; not stored. */
+  locale: z.enum(locales).default("cs"),
 });
 
 export type ContactFormInput = z.infer<typeof contactFormSchema>;

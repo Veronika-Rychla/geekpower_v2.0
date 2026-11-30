@@ -21,11 +21,6 @@ export async function getInviteEmailDraft(
   return {
     success: true,
     // The new user hasn't picked a language yet, so write in the one the sender uses.
-    draft: inviteEmailDraft(
-      invitee.role,
-      invitee.firstName,
-      invitee.senderName,
-      await getLocale(),
-    ),
+    draft: inviteEmailDraft(invitee, await getLocale()),
   };
 }
