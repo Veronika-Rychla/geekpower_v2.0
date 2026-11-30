@@ -2,12 +2,10 @@
 
 import { z } from "zod";
 import { sql } from "@/app/database";
-import { fill } from "@/lib/i18n";
 import bcrypt from "bcryptjs";
 import { errorMessages, parseOrThrow, parseForForm } from "@/lib/actions/input";
+import { newPasswordSchema } from "@/lib/actions/accounts/password-schema";
 import { hashResetToken } from "@/lib/actions/accounts/password-token";
-
-const PASSWORD_MIN_LENGTH = 8;
 
 export async function setPassword(
   tokenInput: string,
@@ -15,15 +13,7 @@ export async function setPassword(
 ): Promise<{ error: string } | { success: true }> {
   const token = parseOrThrow(z.string().max(128), tokenInput);
   const password = parseForForm(
-    z
-      .string()
-      .min(
-        PASSWORD_MIN_LENGTH,
-        fill((await errorMessages()).passwordTooShort, {
-          min: PASSWORD_MIN_LENGTH,
-        }),
-      )
-      .max(200),
+    newPasswordSchema(await errorMessages()),
     passwordInput,
   );
   if ("error" in password) return password;

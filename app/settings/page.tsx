@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { ChangePasswordDialog } from "@/components/change-password-dialog";
 import {
   DeviceSwitch,
   NotificationEventList,
@@ -18,35 +19,49 @@ import { hasTeacherAccess } from "@/lib/utils";
 
 export default async function SettingsPage() {
   const user = await getCurrentUser();
-  if (!user || !hasTeacherAccess(user.role)) {
+  if (!user) {
     notFound();
   }
 
+  // Students have no events to choose from: they only hear about unlocked lessons.
   const [settings, dictionary] = await Promise.all([
-    getNotificationSettings(user.guid),
+    hasTeacherAccess(user.role) ? getNotificationSettings(user.guid) : null,
     getDictionary(),
   ]);
-  const t = dictionary.notifications;
+  const { notifications: t, changePassword } = dictionary;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-8">
-      <h1 className="text-2xl font-semibold">{t.settingsTitle}</h1>
+      <h1 className="text-2xl font-semibold">{dictionary.settings.title}</h1>
       <Card>
         <CardHeader>
           <CardTitle>{t.title}</CardTitle>
-          <CardDescription>{t.device.description}</CardDescription>
+          <CardDescription>
+            {settings ? t.device.description : t.studentDescription}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <DeviceSwitch />
         </CardContent>
       </Card>
+      {settings && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.eventsTitle}</CardTitle>
+            <CardDescription>{t.eventsDescription}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <NotificationEventList settings={settings} />
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
-          <CardTitle>{t.eventsTitle}</CardTitle>
-          <CardDescription>{t.eventsDescription}</CardDescription>
+          <CardTitle>{changePassword.title}</CardTitle>
+          <CardDescription>{changePassword.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent>
-          <NotificationEventList settings={settings} />
+          <ChangePasswordDialog />
         </CardContent>
       </Card>
     </div>

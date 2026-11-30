@@ -13,7 +13,6 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { InstallAppDialog } from "@/components/install-app";
 import { LanguageButton } from "@/components/language-switch";
-import { NotificationsDialog } from "@/components/notifications";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
 import type { UserMenuProps } from "./types";
 import { UserMenuItems } from "./user-menu-items";
@@ -28,7 +27,6 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [themeOpen, setThemeOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   // What an item opens (the color picker, a dialog) waits until the menu has
   // finished closing, so the menu handing focus back to its trigger doesn't
   // close it again.
@@ -80,9 +78,6 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
             onShowInstallSteps={() => {
               afterClose.current = () => setInstallOpen(true);
             }}
-            onShowNotifications={() => {
-              afterClose.current = () => setNotificationsOpen(true);
-            }}
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -93,10 +88,6 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
         anchor={trigger}
       />
       <InstallAppDialog open={installOpen} onOpenChange={setInstallOpen} />
-      <NotificationsDialog
-        open={notificationsOpen}
-        onOpenChange={setNotificationsOpen}
-      />
     </>
   );
 }

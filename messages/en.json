@@ -40,6 +40,7 @@
     "label": "User menu",
     "colors": "Colors",
     "language": "Language",
+    "settings": "Settings",
     "logOut": "Log out"
   },
   "install": {
@@ -62,9 +63,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "settingsMenuItem": "Settings",
-    "settingsTitle": "Settings",
-    "studentDescription": "Hear when your teacher unlocks a new lesson for you.",
+    "studentDescription": "Hear when your teacher unlocks a new lesson for you. Turn them on separately on each phone or computer.",
     "device": {
       "description": "Turn them on separately on each phone or computer.",
       "label": "Notifications on this device",
@@ -210,6 +209,18 @@
     "goToLogin": "Go to login",
     "invalidLinkTitle": "Invalid link",
     "invalidLinkDescription": "This set-password link is missing or malformed. Ask your teacher for a new one, or use \"Forgot password?\" on the login page."
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "changePassword": {
+    "title": "Password",
+    "cardDescription": "The password you log in with.",
+    "open": "Change password",
+    "description": "Enter your new password twice.",
+    "submit": "Change password",
+    "doneTitle": "Password changed",
+    "doneDescription": "Use your new password the next time you log in."
   },
   "dashboard": {
     "adminTitle": "Admin Dashboard",

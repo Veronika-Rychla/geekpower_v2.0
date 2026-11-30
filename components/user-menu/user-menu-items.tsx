@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { LogOut, Palette } from "lucide-react";
+import { LogOut, Palette, Settings } from "lucide-react";
 
 import {
   DropdownMenuGroup,
@@ -10,10 +11,7 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { InstallAppItem } from "@/components/install-app";
 import { LanguageSubmenu } from "@/components/language-switch";
-import {
-  NotificationsMenuItem,
-  removeThisDevice,
-} from "@/components/notifications";
+import { removeThisDevice } from "@/components/notifications";
 import { OrganizationSubmenu } from "@/components/organization-switch";
 import type { UserMenuProps } from "./types";
 
@@ -29,11 +27,9 @@ export function UserMenuItems({
   organizations,
   onPickColors,
   onShowInstallSteps,
-  onShowNotifications,
 }: UserMenuProps & {
   onPickColors: () => void;
   onShowInstallSteps: () => void;
-  onShowNotifications: () => void;
 }) {
   const t = useDictionary().userMenu;
   return (
@@ -59,7 +55,10 @@ export function UserMenuItems({
         {t.colors}
       </DropdownMenuItem>
       <LanguageSubmenu />
-      <NotificationsMenuItem onOpenDialog={onShowNotifications} />
+      <DropdownMenuItem render={<Link href="/settings" />}>
+        <Settings />
+        {t.settings}
+      </DropdownMenuItem>
       <InstallAppItem onShowSteps={onShowInstallSteps} />
       <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" onClick={logOut}>

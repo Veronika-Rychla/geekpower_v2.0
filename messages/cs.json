@@ -40,6 +40,7 @@
     "label": "Uživatelské menu",
     "colors": "Barvy",
     "language": "Jazyk",
+    "settings": "Nastavení",
     "logOut": "Odhlásit se"
   },
   "install": {
@@ -62,9 +63,7 @@
   },
   "notifications": {
     "title": "Oznámení",
-    "settingsMenuItem": "Nastavení",
-    "settingsTitle": "Nastavení",
-    "studentDescription": "Dozvíš se, když ti učitel odemkne novou lekci.",
+    "studentDescription": "Dozvíš se, když ti učitel odemkne novou lekci. Zapni je zvlášť na každém telefonu nebo počítači.",
     "device": {
       "description": "Zapni je zvlášť na každém telefonu nebo počítači.",
       "label": "Oznámení na tomto zařízení",
@@ -210,6 +209,18 @@
     "goToLogin": "Na přihlášení",
     "invalidLinkTitle": "Neplatný odkaz",
     "invalidLinkDescription": "Odkaz pro nastavení hesla chybí nebo je poškozený. Požádej učitele o nový, nebo na přihlašovací stránce použij „Zapomenuté heslo?“."
+  },
+  "settings": {
+    "title": "Nastavení"
+  },
+  "changePassword": {
+    "title": "Heslo",
+    "cardDescription": "Heslo, kterým se přihlašuješ.",
+    "open": "Změnit heslo",
+    "description": "Zadej nové heslo dvakrát.",
+    "submit": "Změnit heslo",
+    "doneTitle": "Heslo je změněné",
+    "doneDescription": "Příště se přihlas novým heslem."
   },
   "dashboard": {
     "adminTitle": "Přehled administrátora",

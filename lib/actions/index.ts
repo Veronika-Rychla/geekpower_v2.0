@@ -1,4 +1,5 @@
 export {
+  changePassword,
   createStudent,
   requestPasswordReset,
   setPassword,
