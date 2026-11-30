@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { LogOut, Palette, Settings } from "lucide-react";
+import { LogOut, Palette, Settings, ShieldCheck } from "lucide-react";
 
 import {
   DropdownMenuGroup,
@@ -46,6 +46,12 @@ export function UserMenuItems({
               current={organization}
               organizations={organizations}
             />
+          )}
+          {organizations && (
+            <DropdownMenuItem render={<Link href="/admin" />}>
+              <ShieldCheck />
+              {t.admin}
+            </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
         </>

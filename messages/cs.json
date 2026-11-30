@@ -33,15 +33,15 @@
     "extra": "Extra",
     "blog": "Blog",
     "bookings": "Rezervace",
-    "toggleMenu": "Otevřít nebo zavřít menu",
-    "admin": "Administrace"
+    "toggleMenu": "Otevřít nebo zavřít menu"
   },
   "userMenu": {
     "label": "Uživatelské menu",
     "colors": "Barvy",
     "language": "Jazyk",
     "settings": "Nastavení",
-    "logOut": "Odhlásit se"
+    "logOut": "Odhlásit se",
+    "admin": "Administrace"
   },
   "install": {
     "menuItem": "Nainstalovat aplikaci",

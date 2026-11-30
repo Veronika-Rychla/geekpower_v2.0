@@ -33,15 +33,15 @@
     "extra": "Extra",
     "blog": "Blog",
     "bookings": "Bookings",
-    "toggleMenu": "Toggle navigation menu",
-    "admin": "Administration"
+    "toggleMenu": "Toggle navigation menu"
   },
   "userMenu": {
     "label": "User menu",
     "colors": "Colors",
     "language": "Language",
     "settings": "Settings",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "admin": "Administration"
   },
   "install": {
     "menuItem": "Install app",

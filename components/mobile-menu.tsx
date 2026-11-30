@@ -33,7 +33,7 @@ export function MobileMenu({
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 top-full border-b border-border bg-popover shadow-lg sm:hidden">
+        <div className="absolute inset-x-0 top-full z-40 border-b border-border bg-popover shadow-lg sm:hidden">
           <nav className="mx-auto flex w-full max-w-5xl flex-col gap-1 px-6 py-4 text-sm text-muted-foreground">
             {links.map((link) => (
               <Link

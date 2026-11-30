@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
+import { hasTeacherAccess } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n-provider";
 
 /** `showBookings`: the user manages the website's bookings (canManageBookings, decided on the server). */
@@ -24,9 +24,6 @@ export function useNavLinks(showBookings = false) {
     { href: "/dictionary", label: t.dictionary },
     { href: "/extra", label: t.extra },
     { href: "/blog", label: t.blog },
-    ...(hasAdminAccess(session.user.role)
-      ? [{ href: "/admin", label: t.admin }]
-      : []),
   ];
 }
 
