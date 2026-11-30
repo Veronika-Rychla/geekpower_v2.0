@@ -3,23 +3,24 @@ import { Pencil } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/dictionary";
-import type { SublessonMeta } from "@/lib/lessons";
 
 /** Above a section, for teachers: whether it's a draft, and the editor link. */
 export function TeacherBar({
-  sublesson,
+  isDraft,
+  editHref,
   t,
 }: {
-  sublesson: SublessonMeta;
+  isDraft: boolean;
+  editHref: string;
   t: Dictionary["lessons"];
 }) {
   return (
     <div className="not-prose mb-6 flex items-center justify-end gap-3">
-      {sublesson.isDraft && (
+      {isDraft && (
         <span className="text-xs text-muted-foreground">{t.draftHidden}</span>
       )}
       <Link
-        href={`/lesson-editor/${sublesson.guid}`}
+        href={editHref}
         className={buttonVariants({
           variant: "outline",
           size: "sm",

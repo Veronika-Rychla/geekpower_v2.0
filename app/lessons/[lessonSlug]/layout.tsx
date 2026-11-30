@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
-import { LessonSidebar } from "@/components/lessons/lesson-sidebar";
+import { SectionLayout } from "@/components/sections/section-layout";
+import { getDictionary } from "@/lib/dictionary";
+import { fill } from "@/lib/i18n";
 import { getLesson } from "@/lib/lessons";
 
 export default async function LessonLayout({
@@ -21,16 +23,21 @@ export default async function LessonLayout({
     notFound();
   }
 
+  const t = (await getDictionary()).courses;
+  const { course } = lesson;
+
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row">
-      <LessonSidebar
-        course={lesson.course}
-        lessonSlug={lesson.slug}
-        lessonTitle={lesson.displayTitle}
-        sublessons={lesson.sublessons}
-        showProgress={!hasTeacherAccess(user.role)}
-      />
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <SectionLayout
+      back={{
+        href: `/courses/${course.slug}`,
+        label: fill(t.backToCourse, { course: course.title }),
+      }}
+      basePath={`/lessons/${lesson.slug}`}
+      title={lesson.displayTitle}
+      sections={lesson.sublessons}
+      showProgress={!hasTeacherAccess(user.role)}
+    >
+      {children}
+    </SectionLayout>
   );
 }

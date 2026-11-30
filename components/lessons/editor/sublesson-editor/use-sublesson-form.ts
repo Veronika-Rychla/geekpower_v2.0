@@ -3,12 +3,11 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 
 import { useUnsavedChangesWarning } from "@/components/markdown-editor/editor-chrome";
-import { createSublesson, updateSublesson } from "@/lib/actions";
 import { useDictionary } from "@/components/i18n-provider";
 import type { SublessonEditorProps, SublessonFields } from "./types";
 
 /** The section form: its fields, the preview's text and saving. */
-export function useSublessonForm({ lesson, sublesson }: SublessonEditorProps) {
+export function useSublessonForm({ sublesson, save }: SublessonEditorProps) {
   const router = useRouter();
   const { common } = useDictionary();
   const [formError, setFormError] = useState<string | null>(null);
@@ -43,9 +42,7 @@ export function useSublessonForm({ lesson, sublesson }: SublessonEditorProps) {
       return;
     }
 
-    const result = sublesson
-      ? await updateSublesson(sublesson.guid, data)
-      : await createSublesson(lesson.guid, data);
+    const result = await save(data);
     if ("error" in result) {
       setFormError(result.error);
       return;

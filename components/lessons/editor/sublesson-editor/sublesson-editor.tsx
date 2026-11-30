@@ -15,21 +15,18 @@ import { useSublessonForm } from "./use-sublesson-form";
 import { useVersionLoader } from "./use-version-loader";
 import { VersionNotice } from "./version-notice";
 
-/** Full-page editor for one lesson section: MDX on the left, live preview on the right. */
+/** Full-page editor for one section: MDX on the left, live preview on the right. */
 export function SublessonEditor(props: SublessonEditorProps) {
-  const { lesson, sublesson, history } = props;
+  const { parentTitle, cancelHref, sublesson, history } = props;
   const t = useDictionary().editor;
   const [mobileView, setMobileView] = useState<EditorView>("write");
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const form = useSublessonForm(props);
   const { register, getValues, setValue, errors, isSubmitting, isDirty } = form;
-  const versions = useVersionLoader(form);
+  const versions = useVersionLoader({ ...form, load: history?.load });
   const { loadedVersion } = versions;
 
   const idPrefix = sublesson ? `sublesson-${sublesson.guid}` : "sublesson-new";
-  const cancelHref = sublesson
-    ? `/lessons/${lesson.slug}/${sublesson.slug}`
-    : `/courses/${lesson.courseSlug}`;
 
   return (
     <form
@@ -38,8 +35,8 @@ export function SublessonEditor(props: SublessonEditorProps) {
       onKeyDown={form.onKeyDown}
     >
       <EditorHeader
-        lesson={lesson}
-        sublesson={sublesson}
+        parentTitle={parentTitle}
+        isNew={!sublesson}
         history={history}
         versions={versions}
         draftField={register("isDraft")}
@@ -58,6 +55,7 @@ export function SublessonEditor(props: SublessonEditorProps) {
 
       <TitleSlugFields
         idPrefix={idPrefix}
+        titleHint={props.titleHint}
         isNew={!sublesson}
         register={register}
         setValue={setValue}

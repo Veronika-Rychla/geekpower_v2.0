@@ -8,6 +8,12 @@ export type {
   ContentSublessonVersion,
 } from "./lessons";
 export type {
+  ContentExtra,
+  ContentExtraSection,
+  ContentExtraSectionVersion,
+} from "./extras";
+export type { SectionMeta } from "./sections";
+export type {
   ProgressLesson,
   ProgressSublesson,
   ProgressInteraction,

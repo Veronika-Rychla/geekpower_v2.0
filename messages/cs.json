@@ -407,6 +407,7 @@
         "title": "Smazat tuto zprávu?"
       },
       "course": { "button": "Smazat kurz", "title": "Smazat tento kurz?" },
+      "extra": { "button": "Smazat téma", "title": "Smazat toto téma?" },
       "lesson": { "button": "Smazat lekci", "title": "Smazat tuto lekci?" },
       "section": { "button": "Smazat část", "title": "Smazat tuto část?" }
     }
@@ -513,14 +514,31 @@
       "hintCourse": "Pod tímto názvem bude kurz ve webové adrese (URL). Jen malá písmena, číslice a pomlčky, např.",
       "hintLesson": "Pod tímto názvem bude lekce ve webové adrese (URL). Jen malá písmena, číslice a pomlčky, např.",
       "hintSection": "Pod tímto názvem bude část ve webové adrese (URL). Jen malá písmena, číslice a pomlčky, např.",
+      "hintExtra": "Pod tímto názvem bude téma ve webové adrese (URL). Jen malá písmena, číslice a pomlčky, např.",
       "exampleCourse": "anglictina-pro-it",
       "exampleLesson": "zaklady-it",
       "exampleSection": "nova-slovicka",
+      "exampleExtra": "pracovni-pohovor",
       "warnOnChange": "Změnou se změní adresa, takže staré odkazy přestanou fungovat."
     }
   },
+  "extras": {
+    "title": "Extra",
+    "back": "← Extra",
+    "none": "Zatím žádná témata.",
+    "sectionCount": "Počet částí: {count}",
+    "newExtra": "Nové téma",
+    "editExtra": "Upravit téma",
+    "createExtra": "Vytvořit téma",
+    "newExtraDescription": "Nové téma začíná jako koncept. Přidej do něj části a pak zruš zaškrtnutí Koncept, aby ho studenti viděli.",
+    "drag": "Přetažením změníš pořadí tématu",
+    "reorderFailed": "Nové pořadí témat se nepodařilo uložit. Zkus to znovu.",
+    "deleteDescription": "Smažou se i všechny jeho části.",
+    "titleHint": "Zobrazuje se v menu tématu."
+  },
   "quiz": {
     "saveFailed": "Odpověď se nepodařilo uložit. Zkus to znovu.",
+    "checkFailed": "Odpověď se nepodařilo zkontrolovat. Zkus to znovu.",
     "correct": "Správně! 🎉",
     "incorrect": "Ještě ne úplně — zkus to znovu.",
     "redo": "Znovu",
@@ -620,8 +638,7 @@
   },
   "placeholder": {
     "practice": "Procvičování",
-    "dictionary": "Slovník",
-    "extra": "Extra"
+    "dictionary": "Slovník"
   },
   "robot": {
     "errorTitle": "Jejda, zakopl jsem o kabel.",
@@ -663,6 +680,8 @@
     "descriptionTooLong": "Popis může mít nejvýš {max} znaků.",
     "lessonSlugTaken": "Tento název v URL už má jiná lekce.",
     "sectionSlugTaken": "Tento název v URL už má jiná část této lekce.",
+    "extraSlugTaken": "Tento název v URL už má jiné téma.",
+    "extraSectionSlugTaken": "Tento název v URL už má jiná část tohoto tématu.",
     "emailTaken": "Uživatel s tímto e-mailem už existuje.",
     "linkExpired": "Odkaz je neplatný nebo vypršel. Požádej o nový.",
     "contentInvalid": "Obsah obsahuje chybu, takže ho nejde uložit:\n{error}",

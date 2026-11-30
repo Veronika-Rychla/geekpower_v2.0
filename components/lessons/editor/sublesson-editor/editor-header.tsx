@@ -7,16 +7,19 @@ import { VersionHistoryMenu } from "@/components/lessons/editor/version-history-
 import type { SublessonEditorProps } from "./types";
 import type { useVersionLoader } from "./use-version-loader";
 
-type EditorHeaderProps = SublessonEditorProps & {
+type EditorHeaderProps = Pick<
+  SublessonEditorProps,
+  "parentTitle" | "cancelHref" | "history"
+> & {
+  isNew: boolean;
   versions: ReturnType<typeof useVersionLoader>;
   draftField: UseFormRegisterReturn;
-  cancelHref: string;
   isDirty: boolean;
   isSubmitting: boolean;
 };
 
 export function EditorHeader(props: EditorHeaderProps) {
-  const { lesson, sublesson, history, versions } = props;
+  const { parentTitle, history, versions } = props;
   const { cancelHref, isDirty, isSubmitting } = props;
   const { loadedVersion, isLoadingVersion, loadVersion, loadCurrent } =
     versions;
@@ -27,9 +30,9 @@ export function EditorHeader(props: EditorHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p className="text-xs text-muted-foreground">{lesson.title}</p>
+        <p className="text-xs text-muted-foreground">{parentTitle}</p>
         <h1 className="text-xl font-semibold">
-          {sublesson ? t.editSection : t.newSection}
+          {props.isNew ? t.newSection : t.editSection}
         </h1>
       </div>
       <div className="flex items-center gap-3">

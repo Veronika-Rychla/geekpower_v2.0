@@ -4,15 +4,14 @@ import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { SublessonMeta } from "@/lib/lessons";
+import type { SectionMeta } from "@/lib/types";
 import { useDictionary } from "@/components/i18n-provider";
 
 interface MobileSectionsProps {
-  /** The link back to the course. */
   back: { href: string; label: string };
-  lessonSlug: string;
-  lessonTitle: string;
-  sublessons: SublessonMeta[];
+  basePath: string;
+  title: string;
+  sections: SectionMeta[];
   open: boolean;
   onToggle: () => void;
   /** The section links, shown when open. */
@@ -21,18 +20,18 @@ interface MobileSectionsProps {
 
 /** The phone version of the sidebar: the current section, opening the list. */
 export function MobileSections(props: MobileSectionsProps) {
-  const { lessonSlug, lessonTitle, sublessons, open } = props;
+  const { basePath, title, sections, open } = props;
   const pathname = usePathname();
   const t = useDictionary().lessons;
 
-  const activeSublesson = sublessons.find(
-    (sublesson) => pathname === `/lessons/${lessonSlug}/${sublesson.slug}`,
+  const activeSection = sections.find(
+    (section) => pathname === `${basePath}/${section.slug}`,
   );
 
   return (
     <div className="bg-popover shadow-sm md:hidden">
       <div className="flex items-center justify-between gap-2 border-b border-border p-4">
-        <h2 className="truncate text-sm font-semibold">{lessonTitle}</h2>
+        <h2 className="truncate text-sm font-semibold">{title}</h2>
         <Link
           href={props.back.href}
           className="max-w-1/2 shrink-0 truncate text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -48,7 +47,7 @@ export function MobileSections(props: MobileSectionsProps) {
         aria-expanded={open}
       >
         <span className="truncate">
-          {activeSublesson?.displayTitle ?? t.sections}
+          {activeSection?.displayTitle ?? t.sections}
         </span>
         <ChevronDown
           className={cn(

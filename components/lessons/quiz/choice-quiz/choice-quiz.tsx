@@ -5,13 +5,15 @@ import { useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { RenderedChoiceOption } from "@/components/lessons/quiz/quiz-parts";
-import { answerQuiz } from "@/lib/actions";
 import { useDictionary } from "@/components/i18n-provider";
 import { OptionButton } from "./option-button";
 import { QuizResult } from "./quiz-result";
 
 interface ChoiceQuizProps {
-  sublessonGuid: string;
+  /** Server action that grades an answer; a lesson's also saves it. */
+  onAnswer: (quizId: string, answer: string) => Promise<{ correct: boolean }>;
+  /** False in an Extra; it only changes the wording of a failed check. */
+  savesAnswer: boolean;
   quizId: string;
   question: ReactNode;
   options: RenderedChoiceOption[];
@@ -20,9 +22,10 @@ interface ChoiceQuizProps {
   initialCorrect?: boolean;
 }
 
-/** A single-choice quiz on the lesson page. The server grades the answer; the correct one never reaches the browser. */
+/** A single-choice quiz on a section page. The server grades the answer; the correct one never reaches the browser. */
 export function ChoiceQuiz({
-  sublessonGuid,
+  onAnswer,
+  savesAnswer,
   quizId,
   question,
   options,
@@ -47,10 +50,10 @@ export function ChoiceQuiz({
     setError(null);
     startTransition(async () => {
       try {
-        const result = await answerQuiz(sublessonGuid, quizId, selectedId);
+        const result = await onAnswer(quizId, selectedId);
         setCorrect(result.correct);
       } catch {
-        setError(t.saveFailed);
+        setError(savesAnswer ? t.saveFailed : t.checkFailed);
       }
     });
   }

@@ -15,6 +15,7 @@ import type { SublessonFields } from "./types";
 
 interface TitleSlugFieldsProps {
   idPrefix: string;
+  titleHint?: string;
   isNew: boolean;
   register: UseFormRegister<SublessonFields>;
   setValue: UseFormSetValue<SublessonFields>;
@@ -23,6 +24,7 @@ interface TitleSlugFieldsProps {
 
 export function TitleSlugFields({
   idPrefix,
+  titleHint,
   isNew,
   register,
   setValue,
@@ -63,7 +65,9 @@ export function TitleSlugFields({
         {errors.title ? (
           <p className="text-sm text-destructive">{errors.title.message}</p>
         ) : (
-          <p className="text-xs text-muted-foreground">{t.titleHint}</p>
+          <p className="text-xs text-muted-foreground">
+            {titleHint ?? t.titleHint}
+          </p>
         )}
       </div>
       <SlugField

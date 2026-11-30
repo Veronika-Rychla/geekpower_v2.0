@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { getSublessonVersion, updateSublesson } from "@/lib/actions";
 import { getCurrentUser } from "@/lib/guards";
 import { getEditableSublesson, getSublessonVersions } from "@/lib/lessons";
 import { hasTeacherAccess, isGuid } from "@/lib/utils";
@@ -34,7 +35,9 @@ export default async function EditSublessonPage({
 
   return (
     <SublessonEditor
-      lesson={sublesson.lesson}
+      parentTitle={sublesson.lesson.title}
+      cancelHref={`/lessons/${sublesson.lesson.slug}/${sublesson.slug}`}
+      save={updateSublesson.bind(null, sublesson.guid)}
       sublesson={{
         guid: sublesson.guid,
         title: sublesson.title,
@@ -42,7 +45,11 @@ export default async function EditSublessonPage({
         body: sublesson.body,
         isDraft: sublesson.isDraft,
       }}
-      history={{ current: sublesson.saved, versions }}
+      history={{
+        current: sublesson.saved,
+        versions,
+        load: getSublessonVersion,
+      }}
     />
   );
 }

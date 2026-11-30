@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
 import { compileSection } from "@/components/lessons/compile-section";
 import { CompleteSectionForm } from "@/components/lessons/complete-section-form";
-import { TeacherBar } from "@/components/lessons/teacher-bar";
+import { SectionArticle } from "@/components/sections/section-article";
+import { answerQuiz } from "@/lib/actions";
 import { isResponseCorrect } from "@/lib/quizzes";
 import { getInteractions, getLesson, getSublessonBody } from "@/lib/lessons";
 import { getDictionary } from "@/lib/dictionary";
@@ -38,7 +39,7 @@ export default async function SublessonPage({
 
   const { content, quizzes } = await compileSection(
     source,
-    sublesson.guid,
+    answerQuiz.bind(null, sublesson.guid),
     interactions,
   );
   const allQuizzesCorrect = quizzes.every((quiz) =>
@@ -46,8 +47,12 @@ export default async function SublessonPage({
   );
 
   return (
-    <article className="prose prose-invert w-full max-w-3xl px-4 py-8 sm:px-8">
-      {isTeacher && <TeacherBar sublesson={sublesson} t={t} />}
+    <SectionArticle
+      isTeacher={isTeacher}
+      isDraft={sublesson.isDraft}
+      editHref={`/lesson-editor/${sublesson.guid}`}
+      t={t}
+    >
       {content}
       {!isTeacher && (
         <CompleteSectionForm
@@ -56,6 +61,6 @@ export default async function SublessonPage({
           t={t}
         />
       )}
-    </article>
+    </SectionArticle>
   );
 }

@@ -34,6 +34,18 @@ export {
   reorderCourses,
   updateCourse,
 } from "./courses";
+export {
+  checkExtraQuiz,
+  createExtra,
+  createExtraSection,
+  deleteExtra,
+  deleteExtraSection,
+  getExtraSectionVersion,
+  reorderExtras,
+  reorderExtraSections,
+  updateExtra,
+  updateExtraSection,
+} from "./extras";
 export { createImageUpload } from "./images";
 export {
   answerQuiz,

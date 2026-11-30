@@ -407,6 +407,7 @@
         "title": "Delete this contact message?"
       },
       "course": { "button": "Delete course", "title": "Delete this course?" },
+      "extra": { "button": "Delete topic", "title": "Delete this topic?" },
       "lesson": { "button": "Delete lesson", "title": "Delete this lesson?" },
       "section": { "button": "Delete section", "title": "Delete this section?" }
     }
@@ -513,14 +514,31 @@
       "hintCourse": "The name this course appears as in the page's web address (URL). Lowercase letters, digits and dashes only, e.g.",
       "hintLesson": "The name this lesson appears as in the page's web address (URL). Lowercase letters, digits and dashes only, e.g.",
       "hintSection": "The name this section appears as in the page's web address (URL). Lowercase letters, digits and dashes only, e.g.",
+      "hintExtra": "The name this topic appears as in the page's web address (URL). Lowercase letters, digits and dashes only, e.g.",
       "exampleCourse": "english-for-it",
       "exampleLesson": "it-basics",
       "exampleSection": "new-words",
+      "exampleExtra": "job-interview",
       "warnOnChange": "Changing it changes the address, so old links stop working."
     }
   },
+  "extras": {
+    "title": "Extra",
+    "back": "← Extra",
+    "none": "No topics yet.",
+    "sectionCount": "Sections: {count}",
+    "newExtra": "New topic",
+    "editExtra": "Edit topic",
+    "createExtra": "Create topic",
+    "newExtraDescription": "New topics start as drafts. Add sections to it, then untick Draft to show it to students.",
+    "drag": "Drag to reorder topic",
+    "reorderFailed": "Couldn't save the new order of topics. Try again.",
+    "deleteDescription": "All its sections are deleted too.",
+    "titleHint": "Shown in the topic menu."
+  },
   "quiz": {
     "saveFailed": "Your answer couldn't be saved. Try again.",
+    "checkFailed": "Your answer couldn't be checked. Try again.",
     "correct": "Correct! 🎉",
     "incorrect": "Not quite — try again.",
     "redo": "Redo",
@@ -620,8 +638,7 @@
   },
   "placeholder": {
     "practice": "Practice",
-    "dictionary": "Dictionary",
-    "extra": "Extra"
+    "dictionary": "Dictionary"
   },
   "robot": {
     "errorTitle": "Oops, I tripped over a cable.",
@@ -663,6 +680,8 @@
     "descriptionTooLong": "Description must be at most {max} characters.",
     "lessonSlugTaken": "Another lesson already uses this name in URL.",
     "sectionSlugTaken": "Another section of this lesson already uses this name in URL.",
+    "extraSlugTaken": "Another topic already uses this name in URL.",
+    "extraSectionSlugTaken": "Another section of this topic already uses this name in URL.",
     "emailTaken": "A user with this email already exists.",
     "linkExpired": "This link is invalid or has expired. Request a new one.",
     "contentInvalid": "The content has an error, so it can't be saved:\n{error}",

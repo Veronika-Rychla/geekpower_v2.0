@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
 
-/** The URL slug input ("Name in URL"), shared by the course and lesson dialogs and the section editor. */
+/** The URL slug input ("Name in URL"), shared by the course, lesson and Extra dialogs and the section editor. */
 export function SlugField({
   id,
   error,
@@ -15,12 +15,13 @@ export function SlugField({
   id: string;
   error?: string;
   warnOnChange?: boolean;
-  kind: "course" | "lesson" | "section";
+  kind: "course" | "lesson" | "extra" | "section";
 }) {
   const t = useDictionary().lessons.slug;
   const [hint, example] = {
     course: [t.hintCourse, t.exampleCourse],
     lesson: [t.hintLesson, t.exampleLesson],
+    extra: [t.hintExtra, t.exampleExtra],
     section: [t.hintSection, t.exampleSection],
   }[kind];
 

@@ -1,14 +1,8 @@
 import "server-only";
 
-import type { Role } from "@/lib/types";
+import type { Role, SectionMeta } from "@/lib/types";
 
-export interface SublessonMeta {
-  guid: string;
-  slug: string;
-  title: string;
-  /** "01 - Title" for published sections, the bare title for drafts. */
-  displayTitle: string;
-  isDraft: boolean;
+export interface SublessonMeta extends SectionMeta {
   completedAt: string | null;
 }
 

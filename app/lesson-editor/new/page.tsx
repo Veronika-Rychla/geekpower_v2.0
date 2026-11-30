@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { createSublesson } from "@/lib/actions";
 import { getCurrentUser } from "@/lib/guards";
 import { getLessonSummary } from "@/lib/lessons";
 import { hasTeacherAccess, isGuid } from "@/lib/utils";
@@ -28,5 +29,11 @@ export default async function NewSublessonPage({
     notFound();
   }
 
-  return <SublessonEditor lesson={lesson} />;
+  return (
+    <SublessonEditor
+      parentTitle={lesson.title}
+      cancelHref={`/courses/${lesson.courseSlug}`}
+      save={createSublesson.bind(null, lesson.guid)}
+    />
+  );
 }

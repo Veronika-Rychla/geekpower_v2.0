@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { UseFormReset, UseFormSetValue } from "react-hook-form";
 
 import { useDictionary } from "@/components/i18n-provider";
-import { getSublessonVersion } from "@/lib/actions";
 import type { SublessonVersionSummary } from "@/lib/lessons";
-import type { SublessonFields } from "./types";
+import type { SublessonEditorProps, SublessonFields } from "./types";
 
 interface VersionLoaderOptions {
+  /** Reads a version's content; missing for a new section, which has none. */
+  load: NonNullable<SublessonEditorProps["history"]>["load"] | undefined;
   isDirty: boolean;
   reset: UseFormReset<SublessonFields>;
   setValue: UseFormSetValue<SublessonFields>;
@@ -15,6 +16,7 @@ interface VersionLoaderOptions {
 
 /** Loads an earlier version (or the saved section again) into the form. */
 export function useVersionLoader({
+  load,
   isDirty,
   reset,
   setValue,
@@ -29,12 +31,12 @@ export function useVersionLoader({
   const [isLoadingVersion, setIsLoadingVersion] = useState(false);
 
   async function loadVersion(version: SublessonVersionSummary) {
-    if (isDirty && !window.confirm(t.replaceWithVersion)) {
+    if (!load || (isDirty && !window.confirm(t.replaceWithVersion))) {
       return;
     }
     setFormError(null);
     setIsLoadingVersion(true);
-    const content = await getSublessonVersion(version.guid);
+    const content = await load(version.guid);
     setIsLoadingVersion(false);
     if (!content) {
       setFormError(t.versionGone);

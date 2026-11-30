@@ -3,34 +3,34 @@ import { usePathname } from "next/navigation";
 import { CheckCircle2, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { SublessonMeta } from "@/lib/lessons";
+import type { SectionMeta } from "@/lib/types";
 import { useDictionary } from "@/components/i18n-provider";
 
-interface SublessonLinksProps {
-  lessonSlug: string;
-  sublessons: SublessonMeta[];
+interface SectionLinksProps {
+  basePath: string;
+  sections: SectionMeta[];
   showProgress: boolean;
   onNavigate: () => void;
 }
 
-export function SublessonLinks({
-  lessonSlug,
-  sublessons,
+export function SectionLinks({
+  basePath,
+  sections,
   showProgress,
   onNavigate,
-}: SublessonLinksProps) {
+}: SectionLinksProps) {
   const pathname = usePathname();
   const dictionary = useDictionary();
 
   return (
     <>
-      {sublessons.map((sublesson) => {
-        const href = `/lessons/${lessonSlug}/${sublesson.slug}`;
+      {sections.map((section) => {
+        const href = `${basePath}/${section.slug}`;
         const isActive = pathname === href;
 
         return (
           <Link
-            key={sublesson.slug}
+            key={section.slug}
             href={href}
             onClick={onNavigate}
             className={cn(
@@ -41,15 +41,15 @@ export function SublessonLinks({
             )}
           >
             {showProgress &&
-              (sublesson.completedAt ? (
+              (section.completedAt ? (
                 <CheckCircle2 className="size-3.5 shrink-0 text-green-500" />
               ) : (
                 <Circle className="size-3.5 shrink-0" />
               ))}
-            <span className={cn("truncate", sublesson.isDraft && "italic")}>
-              {sublesson.displayTitle}
+            <span className={cn("truncate", section.isDraft && "italic")}>
+              {section.displayTitle}
             </span>
-            {sublesson.isDraft && (
+            {section.isDraft && (
               <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                 {dictionary.common.draft}
               </span>

@@ -6,20 +6,30 @@ import { CardLink } from "@/components/card-link";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DraftBadge } from "@/components/draft-badge";
 import { useDictionary } from "@/components/i18n-provider";
-import { deleteSublesson } from "@/lib/actions";
 import { fill } from "@/lib/i18n";
-import type { LessonMeta, SublessonMeta } from "@/lib/lessons";
+import type { SectionMeta } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function SublessonRow({
-  lesson,
-  sublesson,
+/** Where a row's links go and what deleting does: lessons and Extras differ. */
+export interface SectionRowActions {
+  /** The lesson's or Extra's own path; each section is under it. */
+  basePath: string;
+  /** The section editor's path, without the section's guid. */
+  editorPath: string;
+  /** Server action deleting a section. */
+  remove: (guid: string) => Promise<unknown>;
+  /** Extra consequences of deleting, for the confirmation. */
+  removeDescription?: string;
+}
+
+export function SectionRow({
+  section,
   editing,
-}: {
-  lesson: LessonMeta;
-  sublesson: SublessonMeta;
-  editing: boolean;
-}) {
+  basePath,
+  editorPath,
+  remove,
+  removeDescription,
+}: SectionRowActions & { section: SectionMeta; editing: boolean }) {
   const dictionary = useDictionary();
   const t = dictionary.lessons;
 
@@ -27,20 +37,20 @@ export function SublessonRow({
     <div className="relative flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted/50">
       <div className="flex min-w-0 items-center gap-2">
         <CardLink
-          href={`/lessons/${lesson.slug}/${sublesson.slug}`}
+          href={`${basePath}/${section.slug}`}
           className={cn(
             "truncate hover:underline",
-            sublesson.isDraft && "text-muted-foreground italic",
+            section.isDraft && "text-muted-foreground italic",
           )}
         >
-          {sublesson.displayTitle}
+          {section.displayTitle}
         </CardLink>
-        {sublesson.isDraft && <DraftBadge />}
+        {section.isDraft && <DraftBadge />}
       </div>
       {editing && (
         <div className="relative z-10 flex shrink-0 items-center">
           <Link
-            href={`/lesson-editor/${sublesson.guid}`}
+            href={`${editorPath}/${section.guid}`}
             aria-label={t.editSection}
             title={t.editSection}
             className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
@@ -49,12 +59,12 @@ export function SublessonRow({
           </Link>
           <DeleteDialog
             item="section"
-            title={sublesson.title}
-            description={t.deleteSectionDescription}
+            title={section.title}
+            description={removeDescription}
             confirmText={fill(dictionary.deleteDialog.confirmPhrase, {
-              title: sublesson.title,
+              title: section.title,
             })}
-            onDelete={deleteSublesson.bind(null, sublesson.guid)}
+            onDelete={remove.bind(null, section.guid)}
           />
         </div>
       )}
