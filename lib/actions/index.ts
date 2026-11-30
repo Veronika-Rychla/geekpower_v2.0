@@ -58,6 +58,7 @@ export {
   previewSublesson,
   reorderLessons,
   reorderSublessons,
+  unlockCourse,
   unlockLesson,
   updateLesson,
   updateSublesson,

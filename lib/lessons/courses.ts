@@ -4,12 +4,17 @@ import { cache } from "react";
 import type { AccessUser, CourseMeta } from "./types";
 import { hasTeacherAccess } from "@/lib/utils";
 import { loadCatalog } from "./catalog";
-import { getSublessonCompletion, getUnlockedLessons } from "./progress";
+import {
+  getSublessonCompletion,
+  getUnlockedCourses,
+  getUnlockedLessons,
+} from "./progress";
 
 /**
  * Courses visible to this user, with their visible lessons. Teachers get all of
  * them (drafts and empty courses included); students get published courses with
- * the published lessons they've unlocked, leaving out courses with none. Cached
+ * the published lessons they've unlocked, in courses unlocked for them, leaving
+ * out courses with none. Cached
  * per request; pass the object from `getCurrentUser()` so callers share the entry.
  */
 export const getCourses = cache(
@@ -22,12 +27,14 @@ export const getCourses = cache(
       );
     }
 
-    const [unlocked, completion] = await Promise.all([
+    const [unlockedCourses, unlocked, completion] = await Promise.all([
+      getUnlockedCourses(user.guid),
       getUnlockedLessons(user.guid),
       getSublessonCompletion(user.guid),
     ]);
     const courses = await loadCatalog(user.organizationGuid, false, completion);
     return courses
+      .filter((course) => unlockedCourses.has(course.guid))
       .map((course) => ({
         ...course,
         lessons: course.lessons.filter((lesson) => unlocked.has(lesson.guid)),

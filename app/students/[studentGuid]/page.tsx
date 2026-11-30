@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/guards";
 import { hasAdminAccess, hasTeacherAccess, isGuid } from "@/lib/utils";
 import { getOrganizationOptions } from "@/lib/organizations";
-import { LessonProgressCard } from "@/components/students/lesson-progress-card";
+import { CourseProgressSection } from "@/components/students/course-progress-section";
 import { StudentHeader } from "@/components/students/student-header";
 import { getStudentDetail } from "@/lib/lessons";
 import { getDictionary, getLocale } from "@/lib/dictionary";
@@ -42,18 +42,13 @@ export default async function StudentDetailPage({
       />
 
       {courses.map((course) => (
-        <section key={course.guid} className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">{course.title}</h2>
-          {course.lessons.map((lesson) => (
-            <LessonProgressCard
-              key={lesson.guid}
-              lesson={lesson}
-              studentGuid={student.guid}
-              t={t}
-              locale={locale}
-            />
-          ))}
-        </section>
+        <CourseProgressSection
+          key={course.guid}
+          course={course}
+          studentGuid={student.guid}
+          t={t}
+          locale={locale}
+        />
       ))}
     </div>
   );

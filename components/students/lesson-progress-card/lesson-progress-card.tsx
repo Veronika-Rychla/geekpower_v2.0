@@ -16,6 +16,8 @@ import { SectionProgressList } from "./section-progress-list";
 
 interface LessonProgressCardProps {
   lesson: StudentLessonDetail;
+  /** Lessons of a locked course can't be unlocked yet. */
+  courseUnlocked: boolean;
   studentGuid: string;
   t: Dictionary["students"];
   locale: Locale;
@@ -24,6 +26,7 @@ interface LessonProgressCardProps {
 /** One lesson on a student's page: an unlock button, or what they've finished. */
 export function LessonProgressCard({
   lesson,
+  courseUnlocked,
   studentGuid,
   t,
   locale,
@@ -35,7 +38,7 @@ export function LessonProgressCard({
       <CardHeader>
         <div className="flex items-center justify-between gap-4">
           <CardTitle>{lesson.displayTitle}</CardTitle>
-          {!lesson.unlocked && (
+          {!lesson.unlocked && courseUnlocked && (
             <form action={unlockLesson.bind(null, studentGuid, lesson.guid)}>
               <Button type="submit" size="sm" variant="outline">
                 {t.unlock}

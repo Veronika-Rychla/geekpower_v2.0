@@ -2,10 +2,14 @@ import "server-only";
 
 import type { StudentCourseDetail } from "./types";
 import { sql } from "@/app/database";
-import { getUnlockedLessons, getSublessonCompletion } from "./progress";
+import {
+  getUnlockedCourses,
+  getUnlockedLessons,
+  getSublessonCompletion,
+} from "./progress";
 import { loadCatalog } from "./catalog";
 
-/** One of the org's students, with every published lesson (locked and unlocked) by course, for the student detail page. */
+/** One of the org's students, with every published lesson (locked and unlocked) by course, and which courses are unlocked, for the student detail page. */
 export async function getStudentDetail(
   organizationGuid: string,
   studentGuid: string,
@@ -31,7 +35,8 @@ export async function getStudentDetail(
     return null;
   }
 
-  const [unlocked, completion] = await Promise.all([
+  const [unlockedCourses, unlocked, completion] = await Promise.all([
+    getUnlockedCourses(studentGuid),
     getUnlockedLessons(studentGuid),
     getSublessonCompletion(studentGuid),
   ]);
@@ -39,6 +44,8 @@ export async function getStudentDetail(
     .filter((course) => course.lessons.length > 0)
     .map((course) => ({
       ...course,
+      unlocked: unlockedCourses.has(course.guid),
+      unlockedAt: unlockedCourses.get(course.guid) ?? null,
       lessons: course.lessons.map((lesson) => ({
         ...lesson,
         unlocked: unlocked.has(lesson.guid),

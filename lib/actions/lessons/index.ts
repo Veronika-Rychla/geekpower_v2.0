@@ -9,5 +9,5 @@ export {
   getSublessonVersion,
   previewSublesson,
 } from "./sublesson";
-export { unlockLesson } from "./unlock";
+export { unlockCourse, unlockLesson } from "./unlock";
 export { updateSublesson } from "./update-sublesson";

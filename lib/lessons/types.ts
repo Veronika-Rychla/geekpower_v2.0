@@ -53,6 +53,9 @@ export interface StudentLessonDetail extends LessonMeta {
 }
 
 export interface StudentCourseDetail extends CourseMeta {
+  /** Lessons can be unlocked, and the student sees the unlocked ones, only once this is true. */
+  unlocked: boolean;
+  unlockedAt: string | null;
   lessons: StudentLessonDetail[];
 }
 

@@ -3,6 +3,21 @@ import "server-only";
 import { sql } from "@/app/database";
 import { toIsoOrNull } from "@/lib/dates";
 
+/** Courses unlocked for this user, by course guid, with when. */
+export async function getUnlockedCourses(
+  userGuid: string,
+): Promise<Map<string, string | null>> {
+  const rows =
+    await sql`SELECT course_guid, unlocked_at FROM progress.courses WHERE user_guid = ${userGuid}`;
+  return new Map(
+    rows.map((row) => [
+      row.course_guid as string,
+      toIsoOrNull(row.unlocked_at),
+    ]),
+  );
+}
+
+/** Lessons unlocked for this user, by lesson guid, with when. They count only in an unlocked course. */
 export async function getUnlockedLessons(
   userGuid: string,
 ): Promise<Map<string, string | null>> {

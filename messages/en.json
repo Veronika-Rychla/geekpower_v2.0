@@ -622,6 +622,9 @@
     "locked": "Locked",
     "sectionsCompleted": "{done} / {total} sections completed",
     "unlockedAt": " · Unlocked {date}",
+    "unlockCourse": "Unlock course",
+    "courseLocked": "Course locked: unlock it first, then its lessons",
+    "courseUnlockedAt": "Course unlocked {date}",
     "create": "Create student",
     "creating": "Creating…",
     "editTitle": "Edit student",
@@ -710,7 +713,7 @@
     "createTeacher": "New teacher",
     "editTeacher": "Edit teacher",
     "moveStudent": "Move to organization",
-    "moveStudentDescription": "The student will see only the new organization's lessons. All their progress here (unlocked lessons, finished sections and quiz answers) will be deleted.",
+    "moveStudentDescription": "The student will see only the new organization's lessons. All their progress here (unlocked courses and lessons, finished sections and quiz answers) will be deleted.",
     "move": "Move",
     "moving": "Moving…"
   },

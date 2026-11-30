@@ -11,7 +11,7 @@ import {
 /**
  * Moves a teacher or student to another org. A teacher's content stays with the old
  * org (it belongs to the org). A student's progress in the old org's lessons
- * (unlocks, finished sections, quiz answers) is deleted with the move.
+ * (course and lesson unlocks, finished sections, quiz answers) is deleted with the move.
  */
 export async function moveUserToOrganization(
   userGuidInput: string,
@@ -51,6 +51,11 @@ export async function moveUserToOrganization(
         DELETE FROM progress.lessons p
         USING content.lessons l
         WHERE p.user_guid = ${userGuid} AND l.guid = p.lesson_guid AND l.organization_guid = ${oldOrg}
+      `,
+      sql`
+        DELETE FROM progress.courses p
+        USING content.courses c
+        WHERE p.user_guid = ${userGuid} AND c.guid = p.course_guid AND c.organization_guid = ${oldOrg}
       `,
       sql`UPDATE users SET organization_guid = ${organizationGuid} WHERE guid = ${userGuid}`,
     ]);

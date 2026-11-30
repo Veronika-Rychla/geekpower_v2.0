@@ -3,7 +3,7 @@ import "server-only";
 import type { StudentSummary } from "./types";
 import { sql } from "@/app/database";
 
-/** The org's students (role "User"), with unlocked-lesson and completed-section counts over its published content. */
+/** The org's students (role "User"), with unlocked-lesson (in unlocked courses) and completed-section counts over its published content. */
 export async function getStudents(
   organizationGuid: string,
 ): Promise<StudentSummary[]> {
@@ -18,6 +18,7 @@ export async function getStudents(
       FROM progress.lessons p
       JOIN content.lessons l ON l.guid = p.lesson_guid AND NOT l.is_draft
       JOIN content.courses c ON c.guid = l.course_guid AND NOT c.is_draft
+      JOIN progress.courses pc ON pc.user_guid = p.user_guid AND pc.course_guid = c.guid
       WHERE l.organization_guid = ${organizationGuid}
       GROUP BY p.user_guid
     `,

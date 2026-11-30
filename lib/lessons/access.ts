@@ -57,6 +57,7 @@ export async function getAccessibleSublesson(
         OR (
           NOT s.is_draft AND NOT l.is_draft AND NOT c.is_draft
           AND EXISTS (SELECT 1 FROM progress.lessons p WHERE p.user_guid = ${user.guid} AND p.lesson_guid = l.guid)
+          AND EXISTS (SELECT 1 FROM progress.courses p WHERE p.user_guid = ${user.guid} AND p.course_guid = c.guid)
         )
       )
   `;

@@ -622,6 +622,9 @@
     "locked": "Zamčeno",
     "sectionsCompleted": "Dokončené části {done} / {total}",
     "unlockedAt": " · Odemčeno {date}",
+    "unlockCourse": "Odemknout kurz",
+    "courseLocked": "Kurz je zamčený: nejdřív odemkni kurz, pak jeho lekce",
+    "courseUnlockedAt": "Kurz odemčen {date}",
     "create": "Přidat studenta",
     "creating": "Přidávám…",
     "editTitle": "Upravit studenta",
@@ -710,7 +713,7 @@
     "createTeacher": "Nový učitel",
     "editTeacher": "Upravit učitele",
     "moveStudent": "Přesunout do organizace",
-    "moveStudentDescription": "Student uvidí jen lekce nové organizace. Veškerý jeho postup tady (odemčené lekce, dokončené části a odpovědi v kvízech) bude smazán.",
+    "moveStudentDescription": "Student uvidí jen lekce nové organizace. Veškerý jeho postup tady (odemčené kurzy a lekce, dokončené části a odpovědi v kvízech) bude smazán.",
     "move": "Přesunout",
     "moving": "Přesouvám…"
   },

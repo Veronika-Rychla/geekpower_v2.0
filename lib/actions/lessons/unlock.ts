@@ -6,7 +6,37 @@ import { sql } from "@/app/database";
 import { requireTeacher } from "@/lib/guards";
 import { notifyLessonUnlocked } from "@/lib/notifications";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
+import { requireStudentInOrganization } from "./unlock-shared";
 
+/** Unlocks a course for a student, so the teacher can then unlock its lessons. */
+export async function unlockCourse(
+  studentGuidInput: string,
+  courseGuidInput: string,
+) {
+  const teacher = await requireTeacher();
+  const studentGuid = parseOrThrow(guidSchema, studentGuidInput);
+  const courseGuid = parseOrThrow(guidSchema, courseGuidInput);
+  await requireStudentInOrganization(studentGuid, teacher.organizationGuid);
+
+  const [course] = await sql`
+    SELECT 1 FROM content.courses
+    WHERE guid = ${courseGuid} AND organization_guid = ${teacher.organizationGuid}
+  `;
+  if (!course) {
+    throw new Error("Not found");
+  }
+
+  await sql`
+    INSERT INTO progress.courses (user_guid, course_guid, unlocked_by, unlocked_at)
+    VALUES (${studentGuid}, ${courseGuid}, ${teacher.guid}, now())
+    ON CONFLICT (user_guid, course_guid) DO NOTHING
+  `;
+
+  revalidatePath(`/students/${studentGuid}`);
+  revalidatePath("/students");
+}
+
+/** Unlocks a lesson for a student. Its course must be unlocked for them first. */
 export async function unlockLesson(
   studentGuidInput: string,
   lessonGuidInput: string,
@@ -14,17 +44,15 @@ export async function unlockLesson(
   const teacher = await requireTeacher();
   const studentGuid = parseOrThrow(guidSchema, studentGuidInput);
   const lessonGuid = parseOrThrow(guidSchema, lessonGuidInput);
+  await requireStudentInOrganization(studentGuid, teacher.organizationGuid);
 
-  // Both must be in the teacher's org.
-  const [student] = await sql`
-    SELECT 1 FROM users
-    WHERE guid = ${studentGuid} AND role = 'User' AND organization_guid = ${teacher.organizationGuid}
-  `;
+  // In the teacher's org, in a course unlocked for the student.
   const [lesson] = await sql`
-    SELECT 1 FROM content.lessons
-    WHERE guid = ${lessonGuid} AND organization_guid = ${teacher.organizationGuid}
+    SELECT 1 FROM content.lessons l
+    JOIN progress.courses pc ON pc.course_guid = l.course_guid AND pc.user_guid = ${studentGuid}
+    WHERE l.guid = ${lessonGuid} AND l.organization_guid = ${teacher.organizationGuid}
   `;
-  if (!student || !lesson) {
+  if (!lesson) {
     throw new Error("Not found");
   }
 
@@ -40,4 +68,5 @@ export async function unlockLesson(
   }
 
   revalidatePath(`/students/${studentGuid}`);
+  revalidatePath("/students");
 }
