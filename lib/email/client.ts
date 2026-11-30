@@ -9,7 +9,7 @@ export const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL ?? "onboarding@resend.dev";
 
 /**
- * Veronika (veronika@geekpower.cz): what website visitors get from a person, and the inbox
+ * what website visitors get from a person, and the inbox
  * that hears about new contact messages and booking requests. Without it, visitor emails go
  * from FROM_EMAIL and the inbox gets nothing.
  */
