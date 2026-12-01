@@ -70,3 +70,4 @@ export {
   savePushSubscription,
   setNotificationPreference,
 } from "./notifications";
+export { createWord, deleteWord, updateWord } from "./words";

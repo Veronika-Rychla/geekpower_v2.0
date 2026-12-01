@@ -5,6 +5,7 @@ related: [pwa, blog]
 code:
   [
     components/ui/,
+    components/multi-select/,
     app/globals.css,
     components/theme-picker/,
     lib/theme/,
@@ -20,6 +21,8 @@ code:
 ## Components
 
 shadcn components (style `base-vega`, built on `@base-ui/react`, lucide icons) live in `components/ui/`; add new ones with the shadcn CLI. `components/ui/` is exempt from the 100-line limit because it's CLI output.
+
+shadcn has no multi-select: `components/multi-select/` (`MultiSelect`) builds one on the shadcn Select with Base UI's `multiple`, each option with a checkbox; closed, it shows the picked options as chips. With react-hook-form, wrap it in a `Controller` (see the Field picker in `components/words/word-form/`).
 
 Use `cn()` from `lib/utils.ts` for class merging and `formatDateTime()` from `lib/dates/` for showing timestamps.
 

@@ -7,7 +7,7 @@ code: [app/, lib/, components/]
 
 # GeekPower overview
 
-GeekPower is an English-for-IT course app. Teachers write courses, lessons and Extras; students read the lessons a teacher unlocks for them and answer quizzes. The same app also serves the separate public website (geekpower.cz): its blog, its contact form and its lesson bookings.
+GeekPower is an English-for-IT course app. Teachers write courses, lessons, Extras and the dictionary; students read the lessons a teacher unlocks for them and answer quizzes. The same app also serves the separate public website (geekpower.cz): its blog, its contact form and its lesson bookings.
 
 The UI is in Czech (default) or English. Lesson content and blog posts are written in Czech only.
 
@@ -35,6 +35,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 | [data-layer](data-layer.md)                   | Neon, raw SQL, tables, where reads and actions live             |
 | [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering       |
 | [extras](extras.md)                           | Topics outside courses, kept apart from lessons                 |
+| [dictionary](dictionary.md)                   | The IT vocabulary at /dictionary, search and filters            |
 | [mdx-and-quizzes](mdx-and-quizzes.md)         | How section MDX is compiled and validated; quizzes              |
 | [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations       |
 | [emails](emails.md)                           | Every email the app sends, from where, and how                  |
@@ -46,7 +47,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 
 ## Pages not covered by a doc
 
-- `/practice` and `/dictionary` are placeholders: they show only a title for now.
+- `/practice` is a placeholder: it shows only a title for now.
 - `/settings` holds the device notification switch, a teacher's notification events and the password change; see [notifications](notifications.md) and [auth](auth.md).
 
 ## About these docs

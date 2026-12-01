@@ -22,7 +22,7 @@ Teachers and admins see all of their org's courses and lessons; students see onl
 
 ## Organizations
 
-Every user and every course, lesson, Extra, blog post, announcement and contact message belongs to exactly one org (`organization_guid`, schema in `db/2026-11-organizations.sql`). Teachers in the same org share everything; a solo teacher is an org of one.
+Every user and every course, lesson, Extra, dictionary word, blog post, announcement and contact message belongs to exactly one org (`organization_guid`, schema in `db/2026-11-organizations.sql`). Teachers in the same org share everything; a solo teacher is an org of one.
 
 Sections, versions and progress are scoped through their lesson (an Extra's sections through their Extra).
 

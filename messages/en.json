@@ -435,6 +435,10 @@
       "section": {
         "button": "Delete section",
         "title": "Delete this section?"
+      },
+      "word": {
+        "button": "Delete word",
+        "title": "Delete this word?"
       }
     }
   },
@@ -668,9 +672,59 @@
     },
     "noPassword": "No password yet"
   },
+  "words": {
+    "title": "Dictionary",
+    "search": "Search in English or Czech…",
+    "searchLabel": "Search the dictionary",
+    "allCategories": "All fields",
+    "allPartsOfSpeech": "All parts of speech",
+    "allLessons": "All lessons",
+    "noLessonFilter": "No lesson",
+    "shown": "Showing {shown} of {total}",
+    "clearFilters": "Clear filters",
+    "empty": "The dictionary is empty so far.",
+    "noMatch": "No word matches your search.",
+    "newTitle": "New word",
+    "editTitle": "Edit word",
+    "editLabel": "Edit word",
+    "english": "English",
+    "czech": "Czech",
+    "pronunciation": "Pronunciation",
+    "pronunciationPlaceholder": "/ˈdiː.bʌɡ/",
+    "definition": "Definition",
+    "examples": "Example sentences",
+    "examplesHint": "One example per line.",
+    "lesson": "Lesson",
+    "noLesson": "None (dictionary only)",
+    "category": "Field",
+    "categoryPlaceholder": "Pick the fields",
+    "partOfSpeech": "Part of speech",
+    "listen": "Play pronunciation",
+    "categories": {
+      "general": "General",
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "qa": "QA and testing",
+      "security": "Cyber security",
+      "bi": "BI (Business Intelligence)",
+      "data": "Data",
+      "devops": "DevOps",
+      "ai": "AI"
+    },
+    "partsOfSpeech": {
+      "noun": "noun",
+      "verb": "verb",
+      "adjective": "adjective",
+      "adverb": "adverb",
+      "pronoun": "pronoun",
+      "preposition": "preposition",
+      "conjunction": "conjunction",
+      "phrase": "phrase",
+      "abbreviation": "abbreviation"
+    }
+  },
   "placeholder": {
-    "practice": "Practice",
-    "dictionary": "Dictionary"
+    "practice": "Practice"
   },
   "robot": {
     "errorTitle": "Oops, I tripped over a cable.",
@@ -722,7 +776,14 @@
     "quizzesFirst": "Answer all quizzes correctly before finishing this section",
     "nameRequired": "Name is required",
     "nameTooLong": "Name can be at most {max} characters",
-    "currentPasswordWrong": "Your current password is incorrect."
+    "currentPasswordWrong": "Your current password is incorrect.",
+    "englishRequired": "Enter the English term.",
+    "czechRequired": "Enter the Czech translation.",
+    "wordTooLong": "A term can be at most {max} characters.",
+    "definitionTooLong": "The definition can be at most {max} characters.",
+    "examplesTooMany": "There can be at most {max} examples.",
+    "exampleTooLong": "An example can be at most {max} characters.",
+    "categoryRequired": "Pick at least one field."
   },
   "admin": {
     "title": "Administration",

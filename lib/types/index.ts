@@ -64,3 +64,16 @@ export {
   type BlogPost,
   type BlogMessage,
 } from "./blog";
+export {
+  WORD_CATEGORIES,
+  PARTS_OF_SPEECH,
+  WORD_TEXT_MAX_LENGTH,
+  WORD_DEFINITION_MAX_LENGTH,
+  WORD_EXAMPLES_MAX_COUNT,
+  WORD_EXAMPLE_MAX_LENGTH,
+  type WordCategory,
+  type PartOfSpeech,
+  type ContentWord,
+  type WordView,
+  type WordInput,
+} from "./words";

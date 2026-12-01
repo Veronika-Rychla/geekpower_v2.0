@@ -92,6 +92,7 @@ How each feature works is documented in `docs/`, one Markdown file per feature (
 | `docs/data-layer.md`          | SQL, tables, `lib/types/`, `db/`, where reads and actions live                 |
 | `docs/courses-and-lessons.md` | courses, lessons, sections, unlocking, versions, ordering, the lesson editor   |
 | `docs/extras.md`              | Extras                                                                         |
+| `docs/dictionary.md`          | `/dictionary`, words (`lib/words.ts`, `components/words/`)                     |
 | `docs/mdx-and-quizzes.md`     | `lib/mdx/`, section validation, quizzes                                        |
 | `docs/bookings.md`            | bookings, availability, the booking API                                        |
 | `docs/emails.md`              | anything in `lib/email/` (it has the table of every email)                     |

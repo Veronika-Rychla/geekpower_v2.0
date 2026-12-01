@@ -27,12 +27,12 @@ There are no migrations in the repo: the schema exists only in Neon. `db/*.sql` 
 ## Tables
 
 - `public`: `organizations`, `users` (incl. `locale`), `announcements`, `password_reset_tokens`, `blog_posts`, `contact_messages`, `booking_availability`, `bookings`, `push_subscriptions`, `notification_preferences`
-- `content`: `courses`, `lessons`, `sublessons`, `sublesson_versions`, `extras`, `extra_sections`, `extra_section_versions`
+- `content`: `courses`, `lessons`, `sublessons`, `sublesson_versions`, `extras`, `extra_sections`, `extra_section_versions`, `words`
 - `progress`: `courses`, `lessons`, `sublessons`, `interactions`
 
 ## Reads
 
-Reads live in `lib/data.ts`, `lib/lessons/`, `lib/extras/` and `lib/announcements.ts`. Every read a teacher or student triggers filters by their org (see [organizations](organizations.md)).
+Reads live in `lib/data.ts`, `lib/lessons/`, `lib/extras/`, `lib/words.ts` and `lib/announcements.ts`. Every read a teacher or student triggers filters by their org (see [organizations](organizations.md)).
 
 ## Mutations
 

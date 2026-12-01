@@ -37,6 +37,11 @@ export const GROUPS = [
     ],
   },
   {
+    title: "Dictionary",
+    docs: ["dictionary"],
+    tables: ["content.words"],
+  },
+  {
     title: "Website: blog, contact messages and bookings",
     docs: ["blog", "dashboard", "bookings"],
     tables: [

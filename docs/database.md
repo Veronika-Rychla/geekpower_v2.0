@@ -189,6 +189,32 @@ erDiagram
   content_extra_section_versions }o--o| users : "saved_by"
 ```
 
+## Dictionary
+
+See [dictionary](dictionary.md).
+
+```mermaid
+erDiagram
+  content_words["content.words"] {
+    uuid guid PK
+    uuid organization_guid FK
+    text english
+    text czech
+    text pronunciation
+    text definition
+    _text examples
+    uuid lesson_guid FK "nullable"
+    text part_of_speech
+    timestamptz created_at
+    timestamptz updated_at "nullable"
+    uuid updated_by FK "nullable"
+    _text categories
+  }
+  content_words }o--o| content_lessons : "lesson_guid"
+  content_words }o--o| users : "updated_by"
+  content_lessons["content.lessons"]
+```
+
 ## Website: blog, contact messages and bookings
 
 See [blog](blog.md), [dashboard](dashboard.md), [bookings](bookings.md).

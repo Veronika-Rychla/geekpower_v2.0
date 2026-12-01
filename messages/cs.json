@@ -435,6 +435,10 @@
       "section": {
         "button": "Smazat část",
         "title": "Smazat tuto část?"
+      },
+      "word": {
+        "button": "Smazat slovo",
+        "title": "Smazat toto slovo?"
       }
     }
   },
@@ -668,9 +672,59 @@
     },
     "noPassword": "Zatím bez hesla"
   },
+  "words": {
+    "title": "Slovník",
+    "search": "Hledat anglicky nebo česky…",
+    "searchLabel": "Hledat ve slovníku",
+    "allCategories": "Všechny obory",
+    "allPartsOfSpeech": "Všechny slovní druhy",
+    "allLessons": "Všechny lekce",
+    "noLessonFilter": "Bez lekce",
+    "shown": "Zobrazeno {shown} z {total}",
+    "clearFilters": "Zrušit filtry",
+    "empty": "Slovník je zatím prázdný.",
+    "noMatch": "Hledání neodpovídá žádné slovo.",
+    "newTitle": "Nové slovo",
+    "editTitle": "Upravit slovo",
+    "editLabel": "Upravit slovo",
+    "english": "Anglicky",
+    "czech": "Česky",
+    "pronunciation": "Výslovnost",
+    "pronunciationPlaceholder": "/ˈdiː.bʌɡ/",
+    "definition": "Definice",
+    "examples": "Příklady použití",
+    "examplesHint": "Každý příklad na samostatný řádek.",
+    "lesson": "Lekce",
+    "noLesson": "Žádná (jen ve slovníku)",
+    "category": "Obor",
+    "categoryPlaceholder": "Vyber obory",
+    "partOfSpeech": "Slovní druh",
+    "listen": "Přehrát výslovnost",
+    "categories": {
+      "general": "Obecné",
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "qa": "QA a testování",
+      "security": "Kybernetická bezpečnost",
+      "bi": "BI (Business Intelligence)",
+      "data": "Data",
+      "devops": "DevOps",
+      "ai": "AI"
+    },
+    "partsOfSpeech": {
+      "noun": "podstatné jméno",
+      "verb": "sloveso",
+      "adjective": "přídavné jméno",
+      "adverb": "příslovce",
+      "pronoun": "zájmeno",
+      "preposition": "předložka",
+      "conjunction": "spojka",
+      "phrase": "fráze",
+      "abbreviation": "zkratka"
+    }
+  },
   "placeholder": {
-    "practice": "Procvičování",
-    "dictionary": "Slovník"
+    "practice": "Procvičování"
   },
   "robot": {
     "errorTitle": "Jejda, zakopl jsem o kabel.",
@@ -722,7 +776,14 @@
     "quizzesFirst": "Před dokončením části správně odpověz na všechny kvízy",
     "nameRequired": "Název je povinný",
     "nameTooLong": "Název může mít nejvýše {max} znaků",
-    "currentPasswordWrong": "Současné heslo není správné."
+    "currentPasswordWrong": "Současné heslo není správné.",
+    "englishRequired": "Vyplň anglický výraz.",
+    "czechRequired": "Vyplň český překlad.",
+    "wordTooLong": "Výraz může mít nejvýš {max} znaků.",
+    "definitionTooLong": "Definice může mít nejvýš {max} znaků.",
+    "examplesTooMany": "Příkladů může být nejvýš {max}.",
+    "exampleTooLong": "Příklad může mít nejvýš {max} znaků.",
+    "categoryRequired": "Vyber aspoň jeden obor."
   },
   "admin": {
     "title": "Administrace",
