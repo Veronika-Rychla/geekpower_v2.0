@@ -237,7 +237,10 @@
     "userTitle": "User Dashboard",
     "announcements": "Announcements",
     "blog": "Blog",
-    "bookings": "Bookings"
+    "bookings": "Bookings",
+    "noTeacherTitle": "Organizations without a teacher",
+    "noTeacherHint": "Nobody can unlock lessons for their students. Add or move a teacher on the Administration page.",
+    "openAdmin": "Open Administration"
   },
   "announcements": {
     "empty": "No announcements yet.",
@@ -790,7 +793,9 @@
     "examplesTooMany": "There can be at most {max} examples.",
     "exampleTooLong": "An example can be at most {max} characters.",
     "categoryRequired": "Pick at least one field.",
-    "alternativesTooMany": "There can be at most {max} alternatives."
+    "alternativesTooMany": "There can be at most {max} alternatives.",
+    "protectedTeacher": "This teacher is protected: they always stay active in GeekPower.",
+    "unexpected": "Something went wrong. Try again."
   },
   "admin": {
     "title": "Administration",
@@ -810,7 +815,16 @@
     "moveStudent": "Move to organization",
     "moveStudentDescription": "The student will see only the new organization's lessons. All their progress here (unlocked courses and lessons, finished sections and quiz answers) will be deleted.",
     "move": "Move",
-    "moving": "Moving…"
+    "moving": "Moving…",
+    "noTeacher": "No teacher",
+    "protected": "Protected",
+    "protectedTeacherHint": "This teacher runs GeekPower, so nobody can move them to another organization or deactivate them, not even the Admin.",
+    "confirmMoveTitle": "Move {name}?",
+    "confirmMoveBody": "{name} will move from {from} to {to}.",
+    "confirmMove": "Yes, move",
+    "moveTeacherDescription": "They'll see only the courses, lessons, students and messages of {to}, and lose access to everything in {from}. What they created stays in {from}.",
+    "moveTeacherMainNote": "Leaving {from} also ends their access to the website's bookings, contact messages and blog, and the notifications about them.",
+    "leavesWithoutTeacher": "{from} will have no teacher left."
   },
   "emails": {
     "common": {

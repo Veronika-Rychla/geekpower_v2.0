@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightLeft } from "lucide-react";
 
@@ -9,96 +9,86 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
-  optionClassName,
-  selectClassName,
-} from "@/components/students/account-form";
+import { ConfirmMoveDialog } from "@/components/admin/confirm-move-dialog";
+import { OrganizationPicker } from "@/components/admin/organization-picker";
 import { useDictionary } from "@/components/i18n-provider";
 import { moveUserToOrganization } from "@/lib/actions";
 import type { OrganizationOption } from "@/lib/organizations";
 
 /**
- * Admin only: moves a student to another org, deleting their progress in this one.
- * Afterwards the student belongs to another org, so this page goes back to the list.
+ * Admin only: picks the org to move a student to, then asks to confirm, since their
+ * progress in this org is deleted. Afterwards this page goes back to the list.
  */
 export function MoveStudentDialog({
   studentGuid,
+  studentName,
   currentOrganizationGuid,
   organizations,
 }: {
   studentGuid: string;
+  studentName: string;
   currentOrganizationGuid: string;
   organizations: OrganizationOption[];
 }) {
   const router = useRouter();
   const { common, admin: t } = useDictionary();
-  const targets = organizations.filter(
-    (org) => org.guid !== currentOrganizationGuid,
-  );
+  const current = organizations.find((o) => o.guid === currentOrganizationGuid);
+  const targets = organizations.filter((o) => o !== current);
   const [target, setTarget] = useState(targets[0]?.guid ?? "");
-  const [isPending, startTransition] = useTransition();
+  const [confirming, setConfirming] = useState(false);
 
   if (targets.length === 0) {
     return null;
   }
 
-  function move() {
-    startTransition(async () => {
-      await moveUserToOrganization(studentGuid, target);
-      router.push("/students");
-    });
+  async function move() {
+    const result = await moveUserToOrganization(studentGuid, target);
+    if ("error" in result) return result.error;
+    router.push("/students");
+    return null;
   }
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <ArrowRightLeft className="size-3.5" />
-        {t.moveStudent}
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t.moveStudent}</DialogTitle>
-          <DialogDescription>{t.moveStudentDescription}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="move-student-organization">{t.organization}</Label>
-          <select
+    <>
+      <Dialog>
+        <DialogTrigger render={<Button variant="admin" size="sm" />}>
+          <ArrowRightLeft className="size-3.5" />
+          {t.moveStudent}
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t.moveStudent}</DialogTitle>
+          </DialogHeader>
+          <OrganizationPicker
             id="move-student-organization"
-            className={selectClassName}
+            organizations={targets}
             value={target}
-            onChange={(event) => setTarget(event.target.value)}
-          >
-            {targets.map((org) => (
-              <option
-                key={org.guid}
-                value={org.guid}
-                className={optionClassName}
-              >
-                {org.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" />}>
-            {common.cancel}
-          </DialogClose>
-          <Button
-            variant="destructive"
-            disabled={isPending || !target}
-            onClick={move}
-          >
-            {isPending ? t.moving : t.move}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            onChange={setTarget}
+          />
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              {common.cancel}
+            </DialogClose>
+            <Button disabled={!target} onClick={() => setConfirming(true)}>
+              {t.move}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <ConfirmMoveDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        name={studentName}
+        from={current?.name ?? ""}
+        to={targets.find((o) => o.guid === target)?.name ?? ""}
+        consequences={<p>{t.moveStudentDescription}</p>}
+        onConfirm={move}
+      />
+    </>
   );
 }

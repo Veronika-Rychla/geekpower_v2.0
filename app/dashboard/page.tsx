@@ -6,6 +6,7 @@ import { hasAdminAccess, hasTeacherAccess } from "@/lib/utils";
 import { getAnnouncements } from "@/lib/announcements";
 import { getBlogPosts } from "@/lib/blog";
 import { getContactMessages } from "@/lib/contact";
+import { getOrganizationsWithoutTeacher } from "@/lib/organizations";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { TeacherDashboard } from "@/components/dashboard/teacher-dashboard";
 import { UserDashboard } from "@/components/dashboard/user-dashboard";
@@ -24,7 +25,7 @@ export default async function DashboardPage() {
   // Drafts are visible only to the people who can manage posts
   // Contact messages hold visitors' personal data, so students never load them
   // Bookings exist only in the main org; null hides the section elsewhere
-  const [announcements, blogPosts, contactMessages, bookings] =
+  const [announcements, blogPosts, contactMessages, bookings, orphanOrgs] =
     await Promise.all([
       getAnnouncements(org),
       getBlogPosts({ includeDrafts: isTeacher, organizationGuid: org }),
@@ -32,6 +33,7 @@ export default async function DashboardPage() {
       canManageBookings(user)
         ? getPendingBookings(org).then((pending) => ({ pending }))
         : Promise.resolve(null),
+      isAdmin ? getOrganizationsWithoutTeacher() : Promise.resolve([]),
     ]);
 
   if (isAdmin) {
@@ -41,6 +43,7 @@ export default async function DashboardPage() {
         blogPosts={blogPosts}
         contactMessages={contactMessages}
         bookings={bookings}
+        organizationsWithoutTeacher={orphanOrgs}
       />
     );
   }

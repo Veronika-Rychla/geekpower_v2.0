@@ -33,7 +33,7 @@ code:
 
 There is no self-signup: teachers create students in their org and the Admin creates teachers.
 
-Creating an account emails nothing; it opens the invite dialog, unless the teacher unticks "Send an invite email" in the create-student form (`inviteCheckbox` on `AccountForm`), when the student's page opens instead (`components/invite-dialog/`, `getInviteEmailDraft`/`sendInvite`). The creator can rewrite the standard text before sending it with a set-password link that expires after 24h. The link is issued on sending, and left out if the creator unticks it (`includeAutomaticPart`, the checkbox every editable email has).
+Creating an account emails nothing; it opens the invite dialog, unless the creator unticks "Send an invite email" in the create form (`inviteCheckbox` on `AccountForm`, ticked by default for a new student and a new teacher). Then nothing is sent: a new student's page opens, and a new teacher's dialog just closes (`components/invite-dialog/`, `getInviteEmailDraft`/`sendInvite`). The creator can rewrite the standard text before sending it with a set-password link that expires after 24h. The link is issued on sending, and left out if the creator unticks it (`includeAutomaticPart`, the checkbox every editable email has).
 
 Who the invite comes from (see [emails](emails.md)):
 

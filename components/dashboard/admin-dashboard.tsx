@@ -15,7 +15,9 @@ import {
 } from "@/components/blog/blog-post-list";
 import { ContactMessagesSection } from "@/components/contact/contact-messages-section";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
+import { NoTeacherSection } from "@/components/dashboard/no-teacher-section";
 import { getDictionary } from "@/lib/dictionary";
+import type { OrganizationOption } from "@/lib/organizations";
 
 interface AdminDashboardProps {
   announcements: AnnouncementView[];
@@ -23,6 +25,8 @@ interface AdminDashboardProps {
   contactMessages: ContactMessage[];
   /** The bookings card's data; null outside the main org. */
   bookings: BookingsSectionProps | null;
+  /** Orgs with no teacher; the warning section shows only when there are some. */
+  organizationsWithoutTeacher: OrganizationOption[];
 }
 
 export async function AdminDashboard({
@@ -30,6 +34,7 @@ export async function AdminDashboard({
   blogPosts,
   contactMessages,
   bookings,
+  organizationsWithoutTeacher,
 }: AdminDashboardProps) {
   const t = (await getDictionary()).dashboard;
 
@@ -37,6 +42,9 @@ export async function AdminDashboard({
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-8">
       <h1 className="text-2xl font-semibold">{t.adminTitle}</h1>
       <div className="flex flex-wrap gap-6">
+        {organizationsWithoutTeacher.length > 0 && (
+          <NoTeacherSection organizations={organizationsWithoutTeacher} />
+        )}
         <DashboardSection
           title={t.announcements}
           actions={<AnnouncementDialog />}

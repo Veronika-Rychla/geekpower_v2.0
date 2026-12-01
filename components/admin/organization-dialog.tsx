@@ -26,7 +26,7 @@ export function OrganizationDialog({
   organization?: { guid: string; name: string };
 }) {
   const [open, setOpen] = useState(false);
-  const { common, admin: t } = useDictionary();
+  const { common, admin: t, errors: e } = useDictionary();
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -39,9 +39,14 @@ export function OrganizationDialog({
 
   async function onSubmit(data: { name: string }) {
     setFormError(null);
-    const result = organization
-      ? await renameOrganization(organization.guid, data)
-      : await createOrganization(data);
+    const result = await (
+      organization
+        ? renameOrganization(organization.guid, data)
+        : createOrganization(data)
+    ).catch((cause: unknown) => {
+      console.error(cause);
+      return { error: e.unexpected };
+    });
     if ("error" in result) {
       setFormError(result.error);
       return;
@@ -54,11 +59,7 @@ export function OrganizationDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button size="sm" variant={organization ? "outline" : "default"} />
-        }
-      >
+      <DialogTrigger render={<Button size="sm" variant="admin" />}>
         {organization ? (
           <>
             <Pencil className="size-3.5" />

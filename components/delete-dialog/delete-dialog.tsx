@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDictionary } from "@/components/i18n-provider";
 import { fill } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { ConfirmPhraseField } from "./confirm-phrase-field";
 import { normalizeConfirmText } from "./lib";
 import type { DeleteDialogProps } from "./types";
@@ -26,6 +27,7 @@ export function DeleteDialog({
   onDelete,
   description,
   confirmText,
+  adminOnly = false,
 }: DeleteDialogProps) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -54,7 +56,14 @@ export function DeleteDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
-          <Button variant="ghost" size="icon-sm" aria-label={labels.button} />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={labels.button}
+            className={cn(
+              adminOnly && "text-admin hover:bg-admin/10 hover:text-admin",
+            )}
+          />
         }
       >
         <Trash2 className="size-3.5" />

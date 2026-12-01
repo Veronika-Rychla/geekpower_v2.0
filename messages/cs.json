@@ -237,7 +237,10 @@
     "userTitle": "Přehled",
     "announcements": "Oznámení",
     "blog": "Blog",
-    "bookings": "Rezervace"
+    "bookings": "Rezervace",
+    "noTeacherTitle": "Organizace bez učitele",
+    "noTeacherHint": "Jejich studentům nemá kdo odemykat lekce. Přidej nebo přesuň učitele v Administraci.",
+    "openAdmin": "Otevřít Administraci"
   },
   "announcements": {
     "empty": "Zatím žádná oznámení.",
@@ -790,7 +793,9 @@
     "examplesTooMany": "Příkladů může být nejvýš {max}.",
     "exampleTooLong": "Příklad může mít nejvýš {max} znaků.",
     "categoryRequired": "Vyber aspoň jeden obor.",
-    "alternativesTooMany": "Alternativ může být nejvýš {max}."
+    "alternativesTooMany": "Alternativ může být nejvýš {max}.",
+    "protectedTeacher": "Tento učitel je chráněný: vždy zůstává aktivní v GeekPower.",
+    "unexpected": "Něco se pokazilo. Zkus to znovu."
   },
   "admin": {
     "title": "Administrace",
@@ -810,7 +815,16 @@
     "moveStudent": "Přesunout do organizace",
     "moveStudentDescription": "Student uvidí jen lekce nové organizace. Veškerý jeho postup tady (odemčené kurzy a lekce, dokončené části a odpovědi v kvízech) bude smazán.",
     "move": "Přesunout",
-    "moving": "Přesouvám…"
+    "moving": "Přesouvám…",
+    "noTeacher": "Bez učitele",
+    "protected": "Chráněný",
+    "protectedTeacherHint": "Tento učitel vede GeekPower, takže ho nikdo nemůže přesunout do jiné organizace ani deaktivovat, ani Admin.",
+    "confirmMoveTitle": "Přesunout: {name}?",
+    "confirmMoveBody": "{name} se přesune z organizace {from} do {to}.",
+    "confirmMove": "Ano, přesunout",
+    "moveTeacherDescription": "Uvidí jen kurzy, lekce, studenty a zprávy organizace {to} a ztratí přístup ke všemu v {from}. Co vytvořil, zůstane v {from}.",
+    "moveTeacherMainNote": "Odchodem z {from} ztratí i přístup k rezervacím, zprávám a blogu z webu a k oznámením o nich.",
+    "leavesWithoutTeacher": "V {from} nezůstane žádný učitel."
   },
   "emails": {
     "common": {

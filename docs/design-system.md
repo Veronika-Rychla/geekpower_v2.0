@@ -36,6 +36,15 @@ An inline `<head>` script applies it before first paint and drops the `dark` cla
 
 `lib/theme/` mirrors `geekpower_website/lib/theme.ts` (cookie format, presets, ramp math), so **change both together**.
 
+### The admin color
+
+What only the Admin sees or can do is orange, so they can tell it from what teachers see too. The `--admin` token in `app/globals.css` (`text-admin`, `bg-admin/10`, `ring-admin`) is fixed like `--destructive` and isn't part of the theme, so the website doesn't need it. Use:
+
+- `Button variant="admin"` (or `buttonVariants({ variant: "admin" })` on a link) for admin-only buttons: New organization, Rename, New teacher, Edit teacher, inviting a teacher, Move to organization
+- `adminMenuItemClassName` (`components/admin/constants.ts`) on admin-only user-menu items: Organization, Administration, Docs
+- `adminOnly` on `DeleteDialog` (deleting a contact message)
+- `ring-2 ring-admin` on an admin-only card (the dashboard's "Organizations without a teacher")
+
 ## Password fields
 
 Password fields use `components/password-input/` (`NewPasswordFields` is the new-password-twice pair). A button drawn as the mascot's glasses (eyes shut until hovered or the text shows) reveals the text, and the blindfolded mascot (`components/mascot/guard-robot/`) takes the blindfold off.

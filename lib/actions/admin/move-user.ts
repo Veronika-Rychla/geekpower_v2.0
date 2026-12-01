@@ -7,16 +7,18 @@ import {
   revalidateAdministration,
   requireOrganization,
 } from "@/lib/actions/admin/shared";
+import { protectedTeacherError } from "@/lib/actions/admin/protection";
 
 /**
  * Moves a teacher or student to another org. A teacher's content stays with the old
  * org (it belongs to the org). A student's progress in the old org's lessons
- * (course and lesson unlocks, finished sections, quiz answers) is deleted with the move.
+ * (course and lesson unlocks, finished sections, quiz answers) is deleted with the move,
+ * in the same transaction. A protected teacher can't leave the main org.
  */
 export async function moveUserToOrganization(
   userGuidInput: string,
   organizationGuidInput: string,
-): Promise<{ success: true }> {
+): Promise<{ error: string } | { success: true }> {
   await requireAdmin();
   const userGuid = parseOrThrow(guidSchema, userGuidInput);
   const organizationGuid = parseOrThrow(guidSchema, organizationGuidInput);
@@ -28,6 +30,9 @@ export async function moveUserToOrganization(
   if (!user) {
     throw new Error("Not found");
   }
+  const blocked = await protectedTeacherError(userGuid, { organizationGuid });
+  if (blocked) return { error: blocked };
+
   const oldOrg = user.organization_guid as string;
   if (oldOrg === organizationGuid) {
     return { success: true };

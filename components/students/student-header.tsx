@@ -53,6 +53,7 @@ export function StudentHeader({
           {organizations && (
             <MoveStudentDialog
               studentGuid={student.guid}
+              studentName={`${student.firstName} ${student.lastName}`}
               currentOrganizationGuid={organizationGuid}
               organizations={organizations}
             />

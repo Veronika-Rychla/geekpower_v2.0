@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sql } from "@/app/database";
+import { isProtectedTeacher } from "@/lib/protected-teachers";
 
 /*
  * Organizations group teachers who share students and content. Reads here are for
@@ -28,6 +29,8 @@ export interface TeacherSummary {
   hasPassword: boolean;
   organizationGuid: string;
   organizationName: string;
+  /** Can't leave the main org or be deactivated (`lib/protected-teachers.ts`). */
+  isProtected: boolean;
 }
 
 /** Every org by name (the main one first), for pickers. */
@@ -60,6 +63,16 @@ export async function getOrganizations(): Promise<OrganizationSummary[]> {
   }));
 }
 
+/** Orgs with no teacher (only students, or nobody), by name. */
+export async function getOrganizationsWithoutTeacher(): Promise<
+  OrganizationOption[]
+> {
+  const organizations = await getOrganizations();
+  return organizations
+    .filter((org) => org.teacherCount === 0)
+    .map(({ guid, name }) => ({ guid, name }));
+}
+
 /** Every teacher, in every org. */
 export async function getTeachers(): Promise<TeacherSummary[]> {
   const rows = await sql`
@@ -79,5 +92,6 @@ export async function getTeachers(): Promise<TeacherSummary[]> {
     hasPassword: row.has_password as boolean,
     organizationGuid: row.org_guid as string,
     organizationName: row.org_name as string,
+    isProtected: isProtectedTeacher(row.guid as string),
   }));
 }

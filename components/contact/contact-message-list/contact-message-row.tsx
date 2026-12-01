@@ -58,6 +58,7 @@ export function ContactMessageRow({
               item="contactMessage"
               title={fill(t.messageFrom, { name: contact.name })}
               onDelete={deleteContactMessage.bind(null, contact.guid)}
+              adminOnly
             />
           )}
         </div>

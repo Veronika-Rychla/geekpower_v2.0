@@ -21,16 +21,17 @@ code:
 
 `/dashboard` (`app/dashboard/page.tsx`) is the home page after sign-in. It loads everything for the user's org in parallel and renders one of three layouts from `components/dashboard/`:
 
-| Section          | Student (`UserDashboard`) | Teacher (`TeacherDashboard`)  | Admin (`AdminDashboard`) |
-| ---------------- | ------------------------- | ----------------------------- | ------------------------ |
-| Announcements    | read                      | read, create, edit, delete    | same as teacher          |
-| Blog posts       | published only            | incl. drafts, "new post" link | same as teacher          |
-| Pending bookings | –                         | main org only                 | main org only            |
-| Contact messages | –                         | read, mark resolved           | also delete              |
+| Section                | Student (`UserDashboard`) | Teacher (`TeacherDashboard`)  | Admin (`AdminDashboard`) |
+| ---------------------- | ------------------------- | ----------------------------- | ------------------------ |
+| Announcements          | read                      | read, create, edit, delete    | same as teacher          |
+| Blog posts             | published only            | incl. drafts, "new post" link | same as teacher          |
+| Pending bookings       | –                         | main org only                 | main org only            |
+| Contact messages       | –                         | read, mark resolved           | also delete              |
+| Orgs without a teacher | –                         | –                             | only while there are any |
 
 - Students never load contact messages, because they hold visitors' personal data.
 - The bookings section is `null`, so hidden, unless `canManageBookings(user)` (see [bookings](bookings.md)).
-- The teacher and admin layouts differ only in the title and the delete button on contact messages.
+- The admin layout differs from the teacher's in the title, the delete button on contact messages and the "Organizations without a teacher" section (`NoTeacherSection`, see [organizations](organizations.md)). Both are drawn in the admin color.
 
 ## Announcements
 

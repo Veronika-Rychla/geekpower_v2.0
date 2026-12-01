@@ -18,4 +18,6 @@ export interface DeleteDialogProps {
    * Emoji and repeated spaces don't have to be typed (see `normalizeConfirmText`).
    */
   confirmText?: string;
+  /** Only the Admin can delete it: the button is in the admin color. */
+  adminOnly?: boolean;
 }

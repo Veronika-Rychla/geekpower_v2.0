@@ -37,7 +37,7 @@ The header (`components/students/student-header.tsx`) shows:
 - the name, email and status. The status is `Active` or `Inactive`; an inactive user can't sign in, gets no password-reset email and no push notifications.
 - "no password yet" and a **Send invite** button until the account has a password
 - **Edit** (name, email, status; `updateUser`)
-- **Move to organization**, for the Admin only (`components/admin/move-student-dialog.tsx`, `moveUserToOrganization`). It deletes the student's progress in the old org (see [organizations](organizations.md)).
+- **Move to organization**, for the Admin only (`components/admin/move-student-dialog.tsx`, `moveUserToOrganization`): pick the org, then confirm. It deletes the student's progress in the old org (see [organizations](organizations.md)).
 
 ## Unlocking
 

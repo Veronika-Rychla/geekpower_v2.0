@@ -9,12 +9,15 @@ import {
 /**
  * Updates name, email and status of a user with this `role`, limited to
  * `organizationGuid` unless it's null. Throws "Not found" when nothing matches.
+ * `moveTo` (a teacher's org, picked by the Admin) is set in the same UPDATE, so the
+ * edits and the move are saved together or not at all.
  */
 export async function updateAccount(
   guid: string,
   input: AccountInput,
   role: "User" | "Teacher",
   organizationGuid: string | null,
+  moveTo: string | null = null,
 ): Promise<{ error: string } | { success: true }> {
   const e = await errorMessages();
   const parsed = parseForForm(userSchema(e), input);
@@ -27,7 +30,8 @@ export async function updateAccount(
   }
 
   const updated = await sql`
-    UPDATE users SET first_name = ${data.firstName}, last_name = ${data.lastName}, email = ${data.email}, status = ${data.status}
+    UPDATE users SET first_name = ${data.firstName}, last_name = ${data.lastName}, email = ${data.email}, status = ${data.status},
+      organization_guid = COALESCE(${moveTo}::uuid, organization_guid)
     WHERE guid = ${guid} AND role = ${role}
       AND (${organizationGuid}::uuid IS NULL OR organization_guid = ${organizationGuid}::uuid)
     RETURNING guid

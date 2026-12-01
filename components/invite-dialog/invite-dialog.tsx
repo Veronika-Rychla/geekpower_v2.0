@@ -17,6 +17,8 @@ interface InviteDialogProps {
   /** Right after creating the account: opens by itself, without a button. */
   autoOpen?: boolean;
   onClose?: () => void;
+  /** "admin" where only the Admin can invite (a teacher). */
+  triggerVariant?: "outline" | "admin";
 }
 
 /** Invites a teacher or student by email, with the text to rewrite first. */
@@ -24,6 +26,7 @@ export function InviteDialog({
   invitee,
   autoOpen = false,
   onClose,
+  triggerVariant = "outline",
 }: InviteDialogProps) {
   const t = useDictionary().invite;
   const locale = useLocale();
@@ -41,7 +44,7 @@ export function InviteDialog({
       email={email}
       trigger={
         !autoOpen && (
-          <DialogTrigger render={<Button size="sm" variant="outline" />}>
+          <DialogTrigger render={<Button size="sm" variant={triggerVariant} />}>
             {email.sent ? (
               <Check className="size-3.5" />
             ) : (

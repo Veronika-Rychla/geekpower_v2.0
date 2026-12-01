@@ -13,6 +13,7 @@ import { InstallAppItem } from "@/components/install-app";
 import { LanguageSubmenu } from "@/components/language-switch";
 import { removeThisDevice } from "@/components/notifications";
 import { OrganizationSubmenu } from "@/components/organization-switch";
+import { adminMenuItemClassName } from "@/components/admin/constants";
 import type { UserMenuProps } from "./types";
 
 /** Logs out, after stopping this device's notifications: the next user mustn't get them. */
@@ -48,13 +49,19 @@ export function UserMenuItems({
             />
           )}
           {organizations && (
-            <DropdownMenuItem render={<Link href="/admin" />}>
+            <DropdownMenuItem
+              className={adminMenuItemClassName}
+              render={<Link href="/admin" />}
+            >
               <ShieldCheck />
               {t.admin}
             </DropdownMenuItem>
           )}
           {organizations && (
-            <DropdownMenuItem render={<Link href="/docs" />}>
+            <DropdownMenuItem
+              className={adminMenuItemClassName}
+              render={<Link href="/docs" />}
+            >
               <BookOpen />
               {t.docs}
             </DropdownMenuItem>

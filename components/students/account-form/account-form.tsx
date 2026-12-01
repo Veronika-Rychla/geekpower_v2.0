@@ -24,6 +24,7 @@ export function AccountForm({
   defaultValues,
   organizations,
   inviteCheckbox,
+  lockedHint,
   onSubmit,
 }: AccountFormProps) {
   const dictionary = useDictionary();
@@ -39,7 +40,12 @@ export function AccountForm({
 
   async function submit(data: AccountFields) {
     setFormError(null);
-    setFormError(await onSubmit(data));
+    try {
+      setFormError(await onSubmit(data));
+    } catch (cause) {
+      console.error(cause);
+      setFormError(dictionary.errors.unexpected);
+    }
   }
 
   const id = (name: string) => `${idPrefix}-${name}`;
@@ -56,6 +62,7 @@ export function AccountForm({
           id={id}
           register={register}
           organizations={organizations}
+          lockedHint={lockedHint}
         />
 
         {inviteCheckbox && (

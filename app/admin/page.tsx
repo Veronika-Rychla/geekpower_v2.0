@@ -1,18 +1,12 @@
 import { notFound } from "next/navigation";
 
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { OrganizationCard } from "@/components/admin/organization-card";
 import { OrganizationDialog } from "@/components/admin/organization-dialog";
 import { TeacherCard } from "@/components/admin/teacher-card";
-import { TeacherDialog } from "@/components/admin/teacher-dialog";
+import { CreateTeacherDialog } from "@/components/admin/teacher-dialog";
 import { getCurrentUser } from "@/lib/guards";
 import { getOrganizations, getTeachers } from "@/lib/organizations";
 import { getDictionary } from "@/lib/dictionary";
-import { fill } from "@/lib/i18n";
 import { hasAdminAccess } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -44,45 +38,22 @@ export default async function AdminPage() {
           <OrganizationDialog />
         </div>
         {organizations.map((org) => (
-          <Card key={org.guid}>
-            <CardHeader>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <CardTitle>
-                    {org.name}
-                    {org.isMain && (
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        {t.mainOrganization}
-                      </span>
-                    )}
-                  </CardTitle>
-                  <CardDescription>
-                    {fill(t.organizationCounts, {
-                      teachers: org.teacherCount,
-                      students: org.studentCount,
-                    })}
-                  </CardDescription>
-                </div>
-                <OrganizationDialog
-                  organization={{ guid: org.guid, name: org.name }}
-                />
-              </div>
-            </CardHeader>
-          </Card>
+          <OrganizationCard key={org.guid} org={org} t={t} />
         ))}
       </section>
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold">{t.teachers}</h2>
-          <TeacherDialog organizations={options} />
+          <CreateTeacherDialog organizations={options} />
         </div>
         {teachers.map((teacher) => (
           <TeacherCard
             key={teacher.guid}
             teacher={teacher}
-            organizations={options}
+            organizations={organizations}
             t={dictionary.students}
+            admin={t}
           />
         ))}
         {teachers.length === 0 && (

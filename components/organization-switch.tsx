@@ -13,6 +13,7 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { setActiveOrganization } from "@/lib/actions";
 import type { OrganizationOption } from "@/lib/organizations";
+import { adminMenuItemClassName } from "@/components/admin/constants";
 
 /**
  * The Admin's "Organization" submenu in the user menu: every page then shows, and
@@ -37,7 +38,7 @@ export function OrganizationSubmenu({
 
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger>
+      <DropdownMenuSubTrigger className={adminMenuItemClassName}>
         <Building2 />
         <span className="flex-1">{t.organization}</span>
       </DropdownMenuSubTrigger>

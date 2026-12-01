@@ -26,6 +26,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-admin: var(--admin);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -100,6 +101,8 @@
   --accent: color-mix(in srgb, var(--theme-accent) 14%, var(--theme-surface));
   --accent-foreground: var(--theme-text);
   --destructive: oklch(0.577 0.245 27.325);
+  /* Marks what only the Admin sees or can do (see docs/design-system.md). */
+  --admin: oklch(0.646 0.19 47);
   --border: color-mix(in srgb, var(--theme-text) 16%, transparent);
   --input: color-mix(in srgb, var(--theme-text) 20%, transparent);
   --ring: var(--theme-accent);
@@ -126,6 +129,7 @@
 .dark {
   color-scheme: dark;
   --destructive: oklch(0.704 0.191 22.216);
+  --admin: oklch(0.75 0.16 55);
 }
 
 ::selection {
