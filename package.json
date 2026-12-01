@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docs:db": "node --env-file-if-exists=.env.local scripts/docs-db/index.mjs && prettier --write docs/database.md"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",

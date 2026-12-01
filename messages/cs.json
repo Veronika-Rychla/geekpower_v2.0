@@ -813,6 +813,7 @@
   "docs": {
     "title": "Dokumentace",
     "related": "Související",
-    "code": "Kód"
+    "code": "Kód",
+    "zoom": "Přiblížit nebo oddálit diagram"
   }
 }

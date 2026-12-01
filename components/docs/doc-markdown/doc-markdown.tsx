@@ -27,34 +27,45 @@ function mermaidSource(node: Element | undefined): string | null {
     .join("");
 }
 
-const components: Components = {
-  a({ node, href, ...props }) {
-    void node;
-    const docLink = href ? resolveDocLink(href) : null;
-    if (docLink) {
-      return <Link href={docLink} {...props} />;
-    }
-    const isExternal = !!href && /^https?:\/\//.test(href);
-    return (
-      <a
-        href={href}
-        {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
-        {...props}
-      />
-    );
-  },
-  pre({ node, ...props }) {
-    const chart = mermaidSource(node);
-    if (chart !== null) {
-      return <MermaidDiagram chart={chart} />;
-    }
-    return <pre {...props} />;
-  },
-};
+function createComponents(zoomLabel: string): Components {
+  return {
+    a({ node, href, ...props }) {
+      void node;
+      const docLink = href ? resolveDocLink(href) : null;
+      if (docLink) {
+        return <Link href={docLink} {...props} />;
+      }
+      const isExternal = !!href && /^https?:\/\//.test(href);
+      return (
+        <a
+          href={href}
+          {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+          {...props}
+        />
+      );
+    },
+    pre({ node, ...props }) {
+      const chart = mermaidSource(node);
+      if (chart !== null) {
+        return <MermaidDiagram chart={chart} zoomLabel={zoomLabel} />;
+      }
+      return <pre {...props} />;
+    },
+  };
+}
 
-export function DocMarkdown({ content }: { content: string }) {
+interface DocMarkdownProps {
+  content: string;
+  /** For the diagrams' full-size switch. */
+  zoomLabel: string;
+}
+
+export function DocMarkdown({ content, zoomLabel }: DocMarkdownProps) {
   return (
-    <Markdown remarkPlugins={remarkPlugins} components={components}>
+    <Markdown
+      remarkPlugins={remarkPlugins}
+      components={createComponents(zoomLabel)}
+    >
       {content}
     </Markdown>
   );

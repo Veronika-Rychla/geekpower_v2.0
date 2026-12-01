@@ -2,14 +2,30 @@
 
 import { useEffect, useId, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
+interface MermaidDiagramProps {
+  chart: string;
+  /** For the button that switches between fitting the page and full size. */
+  zoomLabel: string;
+}
+
+/** The width Mermaid drew the diagram at, from its viewBox. */
+function naturalWidth(svg: string): number | undefined {
+  const match = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(svg);
+  return match ? Number(match[1]) : undefined;
+}
+
 /**
  * Renders a ```mermaid block in the browser. Mermaid is loaded only when a page has a
- * diagram. If the diagram doesn't parse, its source is shown instead.
+ * diagram. If the diagram doesn't parse, its source is shown instead. A click switches
+ * between fitting the page and full size (scrolling sideways when it's wider).
  */
-export function MermaidDiagram({ chart }: { chart: string }) {
+export function MermaidDiagram({ chart, zoomLabel }: MermaidDiagramProps) {
   // Mermaid uses the id in CSS selectors, so keep it to safe characters
   const id = `mermaid-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const [result, setResult] = useState<{ svg: string } | { failed: true }>();
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,6 +38,10 @@ export function MermaidDiagram({ chart }: { chart: string }) {
           theme: dark ? "dark" : "default",
           // Measure labels in the page's font, or they get cut off
           fontFamily: getComputedStyle(document.body).fontFamily,
+          // SVG text instead of HTML: measured the same way it's drawn
+          htmlLabels: false,
+          // Wrap long labels later than the default, which breaks most of them
+          flowchart: { wrappingWidth: 280 },
         });
         const { svg } = await mermaid.render(id, chart);
         if (!cancelled) setResult({ svg });
@@ -40,11 +60,26 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   if ("failed" in result) {
     return <pre>{chart}</pre>;
   }
+  const width = zoomed ? naturalWidth(result.svg) : undefined;
   return (
-    <div
-      className="not-prose my-6 flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
-      // Mermaid's own output, sanitized by it (securityLevel "strict")
-      dangerouslySetInnerHTML={{ __html: result.svg }}
-    />
+    <div className="not-prose my-6 overflow-x-auto">
+      <button
+        type="button"
+        aria-label={zoomLabel}
+        aria-pressed={zoomed}
+        onClick={() => setZoomed((z) => !z)}
+        className={cn(
+          "mx-auto block",
+          zoomed ? "cursor-zoom-out" : "w-full cursor-zoom-in",
+        )}
+        style={width ? { width } : undefined}
+      >
+        <div
+          className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+          // Mermaid's own output, sanitized by it (securityLevel "strict")
+          dangerouslySetInnerHTML={{ __html: result.svg }}
+        />
+      </button>
+    </div>
   );
 }

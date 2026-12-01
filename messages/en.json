@@ -813,6 +813,7 @@
   "docs": {
     "title": "Documentation",
     "related": "Related",
-    "code": "Code"
+    "code": "Code",
+    "zoom": "Zoom the diagram in or out"
   }
 }

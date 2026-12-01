@@ -23,24 +23,26 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 
 ## Feature docs
 
-| Doc                                           | What it covers                                            |
-| --------------------------------------------- | --------------------------------------------------------- |
-| [dashboard](dashboard.md)                     | The home page, announcements, contact messages            |
-| [students](students.md)                       | The students list, a student's page, unlocking            |
-| [organizations](organizations.md)             | Roles, orgs, the main org, org scoping of every query     |
-| [auth](auth.md)                               | Sign-in, routing, invites, set/forgot/change password     |
-| [i18n](i18n.md)                               | Czech/English UI, where the locale comes from             |
-| [data-layer](data-layer.md)                   | Neon, raw SQL, tables, where reads and actions live       |
-| [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering |
-| [extras](extras.md)                           | Topics outside courses, kept apart from lessons           |
-| [mdx-and-quizzes](mdx-and-quizzes.md)         | How section MDX is compiled and validated; quizzes        |
-| [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations |
-| [emails](emails.md)                           | Every email the app sends, from where, and how            |
-| [notifications](notifications.md)             | Web Push events and preferences                           |
-| [pwa](pwa.md)                                 | The installable app and its service worker                |
-| [blog](blog.md)                               | Blog posts, the Markdown editor, image uploads            |
-| [public-api](public-api.md)                   | The website's JSON endpoints, CORS, caching, rate limits  |
-| [design-system](design-system.md)             | shadcn components, color themes, password fields          |
+| Doc                                           | What it covers                                                  |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| [architecture](architecture.md)               | The systems around the app and the paths inside it, as diagrams |
+| [database](database.md)                       | Diagrams of every table, generated from Neon                    |
+| [dashboard](dashboard.md)                     | The home page, announcements, contact messages                  |
+| [students](students.md)                       | The students list, a student's page, unlocking                  |
+| [organizations](organizations.md)             | Roles, orgs, the main org, org scoping of every query           |
+| [auth](auth.md)                               | Sign-in, routing, invites, set/forgot/change password           |
+| [i18n](i18n.md)                               | Czech/English UI, where the locale comes from                   |
+| [data-layer](data-layer.md)                   | Neon, raw SQL, tables, where reads and actions live             |
+| [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering       |
+| [extras](extras.md)                           | Topics outside courses, kept apart from lessons                 |
+| [mdx-and-quizzes](mdx-and-quizzes.md)         | How section MDX is compiled and validated; quizzes              |
+| [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations       |
+| [emails](emails.md)                           | Every email the app sends, from where, and how                  |
+| [notifications](notifications.md)             | Web Push events and preferences                                 |
+| [pwa](pwa.md)                                 | The installable app and its service worker                      |
+| [blog](blog.md)                               | Blog posts, the Markdown editor, image uploads                  |
+| [public-api](public-api.md)                   | The website's JSON endpoints, CORS, caching, rate limits        |
+| [design-system](design-system.md)             | shadcn components, color themes, password fields                |
 
 ## Pages not covered by a doc
 

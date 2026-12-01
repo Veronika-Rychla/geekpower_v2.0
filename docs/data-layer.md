@@ -22,7 +22,7 @@ code:
 
 `app/database/index.ts` exports the Neon `sql` tagged template. It's raw SQL with no ORM.
 
-There are no migrations in the repo: the schema exists only in Neon. `db/*.sql` holds the scripts that were run for each feature, and `lib/types/` documents the tables.
+There are no migrations in the repo: the schema exists only in Neon. `db/*.sql` holds the scripts that were run for each feature, and `lib/types/` documents the tables. [database](database.md) has diagrams of every table, generated with `npm run docs:db`; run it again after changing the schema.
 
 ## Tables
 

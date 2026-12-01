@@ -18,7 +18,7 @@ export function DocPage({ doc, docs, t }: DocPageProps) {
       <DocSidebar docs={docs} current={doc.slug} title={t.title} />
       <article className="flex min-w-0 flex-1 flex-col gap-8">
         <div className="prose max-w-none prose-invert prose-code:before:content-none prose-code:after:content-none">
-          <DocMarkdown content={doc.content} />
+          <DocMarkdown content={doc.content} zoomLabel={t.zoom} />
         </div>
         <DocFooter doc={doc} docs={docs} t={t} />
       </article>
