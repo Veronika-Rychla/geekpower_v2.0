@@ -9,6 +9,7 @@ import { SpeakButton } from "@/components/words/speak-button";
 import { WordDialog } from "@/components/words/word-dialog";
 import type { LessonOption } from "@/components/words/types";
 import { deleteWord } from "@/lib/actions";
+import { fill } from "@/lib/i18n";
 import type { WordView } from "@/lib/types";
 
 interface WordCardProps {
@@ -35,7 +36,19 @@ export function WordCard({ word, lesson, lessons, canManage }: WordCardProps) {
               </span>
             )}
           </div>
-          <p className="text-base">{word.czech}</p>
+          <p className="text-base">
+            {word.czech}
+            {word.czechAlternatives.length > 0 && (
+              <span className="text-sm text-muted-foreground">
+                {" "}
+                (
+                {fill(t.alsoCzech, {
+                  words: word.czechAlternatives.join(", "),
+                })}
+                )
+              </span>
+            )}
+          </p>
         </div>
         {canManage && (
           <div className="flex shrink-0 gap-1">

@@ -209,6 +209,7 @@ erDiagram
     timestamptz updated_at "nullable"
     uuid updated_by FK "nullable"
     _text categories
+    _text czech_alternatives
   }
   content_words }o--o| content_lessons : "lesson_guid"
   content_words }o--o| users : "updated_by"

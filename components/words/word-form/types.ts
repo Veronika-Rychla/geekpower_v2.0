@@ -3,10 +3,11 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { LessonOption } from "@/components/words/types";
 import type { PartOfSpeech, WordCategory, WordView } from "@/lib/types";
 
-/** The form's values: examples as one per line, no lesson as "". */
+/** The form's values: examples as one per line, no lesson as "", alternatives as objects (useFieldArray). */
 export interface WordFields {
   english: string;
   czech: string;
+  czechAlternatives: { value: string }[];
   pronunciation: string;
   definition: string;
   examples: string;

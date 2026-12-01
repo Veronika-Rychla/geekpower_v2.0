@@ -691,6 +691,10 @@
     "editLabel": "Edit word",
     "english": "English",
     "czech": "Czech",
+    "addAlternative": "Add alternative",
+    "alternativeLabel": "Alternative translation {number}",
+    "removeAlternative": "Remove alternative",
+    "alsoCzech": "also: {words}",
     "pronunciation": "Pronunciation",
     "pronunciationPlaceholder": "/ˈdiː.bʌɡ/",
     "definition": "Definition",
@@ -785,7 +789,8 @@
     "definitionTooLong": "The definition can be at most {max} characters.",
     "examplesTooMany": "There can be at most {max} examples.",
     "exampleTooLong": "An example can be at most {max} characters.",
-    "categoryRequired": "Pick at least one field."
+    "categoryRequired": "Pick at least one field.",
+    "alternativesTooMany": "There can be at most {max} alternatives."
   },
   "admin": {
     "title": "Administration",

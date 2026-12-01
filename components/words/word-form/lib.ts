@@ -6,6 +6,9 @@ export function toFields(word: WordView | undefined): WordFields {
   return {
     english: word?.english ?? "",
     czech: word?.czech ?? "",
+    czechAlternatives: (word?.czechAlternatives ?? []).map((value) => ({
+      value,
+    })),
     pronunciation: word?.pronunciation ?? "",
     definition: word?.definition ?? "",
     examples: word?.examples.join("\n") ?? "",
@@ -15,7 +18,7 @@ export function toFields(word: WordView | undefined): WordFields {
   };
 }
 
-/** What the server actions take: one example per non-empty line. */
+/** What the server actions take: one example per non-empty line, alternatives as plain strings. */
 export function toInput(fields: WordFields): WordInput {
   return {
     ...fields,
@@ -23,6 +26,9 @@ export function toInput(fields: WordFields): WordInput {
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== ""),
+    czechAlternatives: fields.czechAlternatives
+      .map(({ value }) => value.trim())
+      .filter((value) => value !== ""),
     lessonGuid: fields.lessonGuid || null,
   };
 }

@@ -11,25 +11,27 @@ code:
     components/words/,
     db/2026-12-words.sql,
     db/2026-12-word-categories.sql,
+    db/2026-12-word-czech-alternatives.sql,
   ]
 ---
 
 # Dictionary
 
-`/dictionary` is a list of IT terms with their Czech translation. In code a dictionary entry is a **word** (`lib/words.ts`, `components/words/`, `content.words`), so it isn't confused with the i18n `Dictionary` from `lib/dictionary.ts`. Schema in `db/2026-12-words.sql`, with `category` turned into `categories` by `db/2026-12-word-categories.sql`.
+`/dictionary` is a list of IT terms with their Czech translation. In code a dictionary entry is a **word** (`lib/words.ts`, `components/words/`, `content.words`), so it isn't confused with the i18n `Dictionary` from `lib/dictionary.ts`. Schema in `db/2026-12-words.sql`, with `category` turned into `categories` by `db/2026-12-word-categories.sql` and `czech_alternatives` added by `db/2026-12-word-czech-alternatives.sql`.
 
 ## A word
 
-| Field            | What it holds                                                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `english`        | The English term, required                                                                                                                                     |
-| `czech`          | Its Czech translation, required                                                                                                                                |
-| `pronunciation`  | An IPA transcript such as `/ˈdiː.bʌɡ/`, optional                                                                                                               |
-| `definition`     | Plain text, optional                                                                                                                                           |
-| `examples`       | Example sentences (`text[]`), entered one per line in the form                                                                                                 |
-| `lesson_guid`    | The lesson it belongs to, or null for a dictionary-only word                                                                                                   |
-| `categories`     | The fields of IT (`text[]`, at least one): `WORD_CATEGORIES` (general, frontend, backend, QA, security…), picked in a multi-select (`MultiSelect`) in the form |
-| `part_of_speech` | `PARTS_OF_SPEECH` (noun, verb, adjective, …, phrase, abbreviation)                                                                                             |
+| Field                | What it holds                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `english`            | The English term, required                                                                                                                                                                        |
+| `czech`              | Its main Czech translation, required                                                                                                                                                              |
+| `czech_alternatives` | Other Czech translations (`text[]`, up to 10). In the form, "Add alternative" under the Czech input adds one more input each time; blank ones are dropped. The card shows them after the main one |
+| `pronunciation`      | An IPA transcript such as `/ˈdiː.bʌɡ/`, optional                                                                                                                                                  |
+| `definition`         | Plain text, optional                                                                                                                                                                              |
+| `examples`           | Example sentences (`text[]`), entered one per line in the form                                                                                                                                    |
+| `lesson_guid`        | The lesson it belongs to, or null for a dictionary-only word                                                                                                                                      |
+| `categories`         | The fields of IT (`text[]`, at least one): `WORD_CATEGORIES` (general, frontend, backend, QA, security…), picked in a multi-select (`MultiSelect`) in the form                                    |
+| `part_of_speech`     | `PARTS_OF_SPEECH` (noun, verb, adjective, …, phrase, abbreviation)                                                                                                                                |
 
 - `categories` and `part_of_speech` are stored in English and translated only for display (`words.categories`, `words.partsOfSpeech` in `messages/`). The DB doesn't check them, so a value is added in `lib/types/words.ts` and both message files only.
 - Deleting a lesson keeps its words and sets `lesson_guid` to null.
@@ -46,7 +48,7 @@ Everyone in the org sees every word of the org; nothing is unlocked and nothing 
 
 All words come to the browser once; `WordBrowser` filters them there (`components/words/word-browser/lib.ts`):
 
-- the search matches the English term, the Czech term or the definition, ignoring case and diacritics ("zavislost" finds "závislost")
+- the search matches the English term, the Czech term or its alternatives, or the definition, ignoring case and diacritics ("zavislost" finds "závislost")
 - the field, part of speech and lesson multi-selects (`MultiSelect`; the lesson one also has "No lesson"). Nothing picked means any; otherwise a word must match one of the picked values in each, and a word with several fields matches when any of them is picked
 
 ## Pronunciation

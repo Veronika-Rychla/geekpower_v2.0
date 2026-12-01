@@ -10,7 +10,8 @@ import {
   parseForForm,
   parseOrThrow,
 } from "@/lib/actions/input";
-import { assertLessonInOrg, wordSchema } from "./schema";
+import { assertLessonInOrg } from "./lesson";
+import { wordSchema } from "./schema";
 
 type SaveResult = { error: string } | { success: true };
 
@@ -23,11 +24,11 @@ export async function createWord(input: WordInput): Promise<SaveResult> {
 
   await sql`
     INSERT INTO content.words (
-      organization_guid, english, czech, pronunciation, definition, examples,
+      organization_guid, english, czech, czech_alternatives, pronunciation, definition, examples,
       lesson_guid, categories, part_of_speech, updated_by
     )
     VALUES (
-      ${teacher.organizationGuid}, ${word.english}, ${word.czech}, ${word.pronunciation},
+      ${teacher.organizationGuid}, ${word.english}, ${word.czech}, ${word.czechAlternatives}, ${word.pronunciation},
       ${word.definition}, ${word.examples}, ${word.lessonGuid}, ${word.categories},
       ${word.partOfSpeech}, ${teacher.guid}
     )
@@ -50,7 +51,8 @@ export async function updateWord(
 
   await sql`
     UPDATE content.words
-    SET english = ${word.english}, czech = ${word.czech}, pronunciation = ${word.pronunciation},
+    SET english = ${word.english}, czech = ${word.czech}, czech_alternatives = ${word.czechAlternatives},
+      pronunciation = ${word.pronunciation},
       definition = ${word.definition}, examples = ${word.examples}, lesson_guid = ${word.lessonGuid},
       categories = ${word.categories}, part_of_speech = ${word.partOfSpeech},
       updated_at = now(), updated_by = ${teacher.guid}

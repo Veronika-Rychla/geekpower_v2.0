@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { sql } from "@/app/database";
 import { fill } from "@/lib/i18n";
 import type { ErrorMessages } from "@/lib/actions/input";
 import {
   PARTS_OF_SPEECH,
+  WORD_ALTERNATIVES_MAX_COUNT,
   WORD_CATEGORIES,
   WORD_DEFINITION_MAX_LENGTH,
   WORD_EXAMPLE_MAX_LENGTH,
@@ -22,10 +22,34 @@ function termSchema(required: string, e: ErrorMessages) {
     );
 }
 
+/** Other Czech translations: blanks and repeats dropped, at most WORD_ALTERNATIVES_MAX_COUNT. */
+function alternativesSchema(e: ErrorMessages) {
+  return z
+    .array(
+      z
+        .string()
+        .trim()
+        .max(
+          WORD_TEXT_MAX_LENGTH,
+          fill(e.wordTooLong, { max: WORD_TEXT_MAX_LENGTH }),
+        ),
+    )
+    .transform((words) => [...new Set(words.filter((word) => word !== ""))])
+    .pipe(
+      z
+        .array(z.string())
+        .max(
+          WORD_ALTERNATIVES_MAX_COUNT,
+          fill(e.alternativesTooMany, { max: WORD_ALTERNATIVES_MAX_COUNT }),
+        ),
+    );
+}
+
 export function wordSchema(e: ErrorMessages) {
   return z.object({
     english: termSchema(e.englishRequired, e),
     czech: termSchema(e.czechRequired, e),
+    czechAlternatives: alternativesSchema(e),
     pronunciation: z
       .string()
       .trim()
@@ -66,19 +90,4 @@ export function wordSchema(e: ErrorMessages) {
       .transform((categories) => [...new Set(categories)]),
     partOfSpeech: z.enum(PARTS_OF_SPEECH),
   });
-}
-
-/** Throws unless the lesson, when there is one, belongs to the org. */
-export async function assertLessonInOrg(
-  lessonGuid: string | null,
-  organizationGuid: string,
-): Promise<void> {
-  if (!lessonGuid) return;
-  const [row] = await sql`
-    SELECT 1 FROM content.lessons
-    WHERE guid = ${lessonGuid} AND organization_guid = ${organizationGuid}
-  `;
-  if (!row) {
-    throw new Error("Not found");
-  }
 }

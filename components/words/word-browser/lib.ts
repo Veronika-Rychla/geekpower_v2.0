@@ -32,7 +32,7 @@ function matchesAny<T>(picked: T[], ...values: T[]): boolean {
   return picked.length === 0 || values.some((value) => picked.includes(value));
 }
 
-/** The words matching every filter; the search looks in both terms and the definition. */
+/** The words matching every filter; the search looks in the terms, the Czech alternatives and the definition. */
 export function filterWords(
   words: WordView[],
   filters: WordFilters,
@@ -44,9 +44,12 @@ export function filterWords(
       matchesAny(filters.partsOfSpeech, word.partOfSpeech) &&
       matchesAny(filters.lessons, word.lessonGuid ?? NO_LESSON) &&
       (!query ||
-        [word.english, word.czech, word.definition].some((text) =>
-          normalize(text).includes(query),
-        )),
+        [
+          word.english,
+          word.czech,
+          ...word.czechAlternatives,
+          word.definition,
+        ].some((text) => normalize(text).includes(query))),
   );
 }
 

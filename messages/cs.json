@@ -691,6 +691,10 @@
     "editLabel": "Upravit slovo",
     "english": "Anglicky",
     "czech": "Česky",
+    "addAlternative": "Přidat alternativu",
+    "alternativeLabel": "Alternativní překlad {number}",
+    "removeAlternative": "Odebrat alternativu",
+    "alsoCzech": "také: {words}",
     "pronunciation": "Výslovnost",
     "pronunciationPlaceholder": "/ˈdiː.bʌɡ/",
     "definition": "Definice",
@@ -785,7 +789,8 @@
     "definitionTooLong": "Definice může mít nejvýš {max} znaků.",
     "examplesTooMany": "Příkladů může být nejvýš {max}.",
     "exampleTooLong": "Příklad může mít nejvýš {max} znaků.",
-    "categoryRequired": "Vyber aspoň jeden obor."
+    "categoryRequired": "Vyber aspoň jeden obor.",
+    "alternativesTooMany": "Alternativ může být nejvýš {max}."
   },
   "admin": {
     "title": "Administrace",

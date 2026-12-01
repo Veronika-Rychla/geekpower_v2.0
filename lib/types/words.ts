@@ -29,6 +29,7 @@ export const PARTS_OF_SPEECH = [
 export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number];
 
 export const WORD_TEXT_MAX_LENGTH = 200;
+export const WORD_ALTERNATIVES_MAX_COUNT = 10;
 export const WORD_DEFINITION_MAX_LENGTH = 2000;
 export const WORD_EXAMPLES_MAX_COUNT = 20;
 export const WORD_EXAMPLE_MAX_LENGTH = 500;
@@ -40,7 +41,8 @@ export interface ContentWord {
   guid: string; // default gen_random_uuid()
   organization_guid: string; // FK organizations ON DELETE RESTRICT
   english: string; // 1–200 chars
-  czech: string; // 1–200 chars
+  czech: string; // 1–200 chars; the main translation
+  czech_alternatives: string[]; // other Czech translations, up to 10 of 1–200 chars; default '{}'
   pronunciation: string; // IPA transcript, up to 200 chars; default ''
   definition: string; // plain text, up to 2000 chars; default ''
   examples: string[]; // example sentences, up to 20 of up to 500 chars; default '{}'
@@ -57,6 +59,7 @@ export interface WordView {
   guid: string;
   english: string;
   czech: string;
+  czechAlternatives: string[];
   pronunciation: string;
   definition: string;
   examples: string[];

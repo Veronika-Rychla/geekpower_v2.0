@@ -51,7 +51,12 @@ export function WordForm({ word, lessons, onSuccess }: WordFormProps) {
         <DialogTitle>{word ? t.editTitle : t.newTitle}</DialogTitle>
       </DialogHeader>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
-        <TermFields idPrefix={idPrefix} register={register} errors={errors} />
+        <TermFields
+          idPrefix={idPrefix}
+          register={register}
+          errors={errors}
+          control={control}
+        />
         <CategoryField idPrefix={idPrefix} control={control} errors={errors} />
         <SelectFields
           idPrefix={idPrefix}
