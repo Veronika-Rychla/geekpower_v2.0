@@ -46,3 +46,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 
 - `/practice` and `/dictionary` are placeholders: they show only a title for now.
 - `/settings` holds the device notification switch, a teacher's notification events and the password change; see [notifications](notifications.md) and [auth](auth.md).
+
+## About these docs
+
+The Admin reads them in the app at `/docs` (user menu → Documentation; `app/docs/`, `lib/docs/`, `components/docs/`). Each file needs frontmatter with `title` and `summary`, and may list `related` doc slugs and `code` paths, shown under the doc. Links to another doc are written as `bookings.md` and become links to its page. A ` ```mermaid ` code block is drawn as a diagram.

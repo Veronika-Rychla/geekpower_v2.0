@@ -41,7 +41,8 @@
     "language": "Language",
     "settings": "Settings",
     "logOut": "Log out",
-    "admin": "Administration"
+    "admin": "Administration",
+    "docs": "Documentation"
   },
   "install": {
     "menuItem": "Install app",
@@ -808,5 +809,10 @@
       "subject": "Contact form: {name}",
       "openInApp": "Open in the app"
     }
+  },
+  "docs": {
+    "title": "Documentation",
+    "related": "Related",
+    "code": "Code"
   }
 }

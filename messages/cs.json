@@ -41,7 +41,8 @@
     "language": "Jazyk",
     "settings": "Nastavení",
     "logOut": "Odhlásit se",
-    "admin": "Administrace"
+    "admin": "Administrace",
+    "docs": "Dokumentace"
   },
   "install": {
     "menuItem": "Nainstalovat aplikaci",
@@ -808,5 +809,10 @@
       "subject": "Kontaktní formulář: {name}",
       "openInApp": "Otevřít v aplikaci"
     }
+  },
+  "docs": {
+    "title": "Dokumentace",
+    "related": "Související",
+    "code": "Kód"
   }
 }

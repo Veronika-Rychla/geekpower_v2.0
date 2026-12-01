@@ -43,6 +43,16 @@ The website itself sends no email. Main-org teachers also get a push notificatio
 
 ## Confirm, decline, cancel
 
+A booking's status moves like this (`BOOKING_TRANSITIONS` in `lib/actions/bookings/transitions.ts`):
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: visitor books (POST /api/bookings)
+  pending --> confirmed: teacher confirms
+  pending --> declined: teacher declines
+  confirmed --> cancelled: teacher cancels
+```
+
 Teachers confirm, decline or cancel at `/bookings` (`setBookingStatus`), which emails the visitor from veronika@ in the language they booked in (`bookingStatus`).
 
 Each action opens a dialog with the email's subject, message and signature pre-filled (`getBookingEmailDraft`, `components/bookings/booking-email-dialog/`, built on `components/email-dialog/` like the invite). The teacher's edits are sent as plain text with web addresses linked; they aren't stored.

@@ -73,24 +73,25 @@ GeekPower is an English-for-IT course app. The UI is in Czech (default) or Engli
 
 How each feature works is documented in `docs/`, one Markdown file per feature (`docs/index.md` is the overview). **Before changing a feature, read its doc, and update the doc in the same change** when behavior, file names or rules it describes change.
 
-| Doc                           | Read it before touching                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| `docs/dashboard.md`           | `/dashboard`, announcements, contact messages                                |
-| `docs/students.md`            | `/students`, a student's page, unlock buttons                                |
-| `docs/organizations.md`       | roles, orgs, the main org, `lib/guards.ts`, `/admin`                         |
-| `docs/auth.md`                | `auth.ts`, `proxy.ts`, accounts, invites, password flows                     |
-| `docs/i18n.md`                | locale, `messages/`, the language switch                                     |
-| `docs/data-layer.md`          | SQL, tables, `lib/types/`, `db/`, where reads and actions live               |
-| `docs/courses-and-lessons.md` | courses, lessons, sections, unlocking, versions, ordering, the lesson editor |
-| `docs/extras.md`              | Extras                                                                       |
-| `docs/mdx-and-quizzes.md`     | `lib/mdx/`, section validation, quizzes                                      |
-| `docs/bookings.md`            | bookings, availability, the booking API                                      |
-| `docs/emails.md`              | anything in `lib/email/` (it has the table of every email)                   |
-| `docs/notifications.md`       | push notifications                                                           |
-| `docs/pwa.md`                 | manifest, icons, `public/sw.js`, "Install app"                               |
-| `docs/blog.md`                | blog, the Markdown editor, Cloudinary uploads                                |
-| `docs/public-api.md`          | `lib/public-api.ts`, `lib/rate-limit.ts`, any route the website calls        |
-| `docs/design-system.md`       | `components/ui/`, themes, password fields                                    |
+| Doc                           | Read it before touching                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| `docs/index.md`               | the `/docs` page itself (`lib/docs/`, `components/docs/`), a doc's frontmatter |
+| `docs/dashboard.md`           | `/dashboard`, announcements, contact messages                                  |
+| `docs/students.md`            | `/students`, a student's page, unlock buttons                                  |
+| `docs/organizations.md`       | roles, orgs, the main org, `lib/guards.ts`, `/admin`                           |
+| `docs/auth.md`                | `auth.ts`, `proxy.ts`, accounts, invites, password flows                       |
+| `docs/i18n.md`                | locale, `messages/`, the language switch                                       |
+| `docs/data-layer.md`          | SQL, tables, `lib/types/`, `db/`, where reads and actions live                 |
+| `docs/courses-and-lessons.md` | courses, lessons, sections, unlocking, versions, ordering, the lesson editor   |
+| `docs/extras.md`              | Extras                                                                         |
+| `docs/mdx-and-quizzes.md`     | `lib/mdx/`, section validation, quizzes                                        |
+| `docs/bookings.md`            | bookings, availability, the booking API                                        |
+| `docs/emails.md`              | anything in `lib/email/` (it has the table of every email)                     |
+| `docs/notifications.md`       | push notifications                                                             |
+| `docs/pwa.md`                 | manifest, icons, `public/sw.js`, "Install app"                                 |
+| `docs/blog.md`                | blog, the Markdown editor, Cloudinary uploads                                  |
+| `docs/public-api.md`          | `lib/public-api.ts`, `lib/rate-limit.ts`, any route the website calls          |
+| `docs/design-system.md`       | `components/ui/`, themes, password fields                                      |
 
 Rules that hold everywhere, even when you don't open a doc:
 
