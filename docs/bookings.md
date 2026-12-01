@@ -47,7 +47,7 @@ A booking's status moves like this (`BOOKING_TRANSITIONS` in `lib/actions/bookin
 
 ```mermaid
 stateDiagram-v2
-  [*] --> pending: visitor books (POST /api/bookings)
+  [*] --> pending: visitor books
   pending --> confirmed: teacher confirms
   pending --> declined: teacher declines
   confirmed --> cancelled: teacher cancels

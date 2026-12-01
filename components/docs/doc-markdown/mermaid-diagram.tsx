@@ -20,6 +20,8 @@ export function MermaidDiagram({ chart }: { chart: string }) {
           startOnLoad: false,
           securityLevel: "strict",
           theme: dark ? "dark" : "default",
+          // Measure labels in the page's font, or they get cut off
+          fontFamily: getComputedStyle(document.body).fontFamily,
         });
         const { svg } = await mermaid.render(id, chart);
         if (!cancelled) setResult({ svg });
