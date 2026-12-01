@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { useDragToPan } from "./use-drag-to-pan";
 
 interface MermaidDiagramProps {
   chart: string;
@@ -26,6 +27,7 @@ export function MermaidDiagram({ chart, zoomLabel }: MermaidDiagramProps) {
   const id = `mermaid-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const [result, setResult] = useState<{ svg: string } | { failed: true }>();
   const [zoomed, setZoomed] = useState(false);
+  const pan = useDragToPan(zoomed);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +64,10 @@ export function MermaidDiagram({ chart, zoomLabel }: MermaidDiagramProps) {
   }
   const width = zoomed ? naturalWidth(result.svg) : undefined;
   return (
-    <div className="not-prose my-6 overflow-x-auto">
+    <div
+      className={cn("not-prose my-6 overflow-x-auto", zoomed && "select-none")}
+      {...pan}
+    >
       <button
         type="button"
         aria-label={zoomLabel}
@@ -70,7 +75,9 @@ export function MermaidDiagram({ chart, zoomLabel }: MermaidDiagramProps) {
         onClick={() => setZoomed((z) => !z)}
         className={cn(
           "mx-auto block",
-          zoomed ? "cursor-zoom-out" : "w-full cursor-zoom-in",
+          zoomed
+            ? "cursor-grab active:cursor-grabbing"
+            : "w-full cursor-zoom-in",
         )}
         style={width ? { width } : undefined}
       >

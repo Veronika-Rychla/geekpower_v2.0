@@ -51,4 +51,4 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 
 ## About these docs
 
-The Admin reads them in the app at `/docs` (user menu → Documentation; `app/docs/`, `lib/docs/`, `components/docs/`). Each file needs frontmatter with `title` and `summary`, and may list `related` doc slugs and `code` paths, shown under the doc. Links to another doc are written as `bookings.md` and become links to its page. A ` ```mermaid ` code block is drawn as a diagram.
+The Admin reads them in the app at `/docs` (user menu → Documentation; `app/docs/`, `lib/docs/`, `components/docs/`). Each file needs frontmatter with `title` and `summary`, and may list `related` doc slugs and `code` paths, shown under the doc. Links to another doc are written as `bookings.md` and become links to its page. A ` ```mermaid ` code block is drawn as a diagram: a click shows it at full size, where dragging with the left mouse button moves it, and another click fits it to the page again.
