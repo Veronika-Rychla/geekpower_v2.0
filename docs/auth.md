@@ -33,14 +33,14 @@ code:
 
 There is no self-signup: teachers create students in their org and the Admin creates teachers.
 
-Creating an account emails nothing; it opens the invite dialog (`components/invite-dialog/`, `getInviteEmailDraft`/`sendInvite`). The creator can rewrite the standard text before sending it with a set-password link that expires after 24h. The link is issued on sending, and left out if the creator unticks it (`includeAutomaticPart`, the checkbox every editable email has).
+Creating an account emails nothing; it opens the invite dialog, unless the teacher unticks "Send an invite email" in the create-student form (`inviteCheckbox` on `AccountForm`), when the student's page opens instead (`components/invite-dialog/`, `getInviteEmailDraft`/`sendInvite`). The creator can rewrite the standard text before sending it with a set-password link that expires after 24h. The link is issued on sending, and left out if the creator unticks it (`includeAutomaticPart`, the checkbox every editable email has).
 
 Who the invite comes from (see [emails](emails.md)):
 
 - A teacher's invite of a student goes from the teacher's own address when it's on the domain `RESEND_FROM_EMAIL` sends from, else from info@ with Reply-To the teacher, and the dialog warns about it (`studentInvite`).
 - The Admin's invite of a teacher goes from info@ (`teacherInvite`).
 
-Until the account has a password, the student's page and the teacher's card on `/admin` offer "Send invite" again.
+Until the account has a password, the student's card on `/students`, the student's page and the teacher's card on `/admin` offer "Send invite" again.
 
 ## Forgot password
 
@@ -70,10 +70,10 @@ sequenceDiagram
   participant R as Resend
   actor S as Student
 
-  T->>UI: Create student
+  T->>UI: Create student, "Send an invite email" ticked
   UI->>SA: createStudent(name, email, status)
   SA->>DB: INSERT users, no password, in the teacher's org
-  SA-->>UI: guid, then the invite dialog opens
+  SA-->>UI: guid, then the invite dialog opens (unticked: the student's page, nothing sent)
   UI->>SA: getInviteEmailDraft(guid)
   SA-->>UI: standard text in the teacher's language
   T->>UI: edits it, keeps the set-password link ticked, sends

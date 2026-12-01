@@ -19,12 +19,14 @@ A student is a user with role `User`. Only teachers and admins reach the student
 
 ## The list
 
-`/students` lists the org's students, sorted by name (`getStudents` in `lib/lessons/students.ts`). Each card shows the email and progress counts over published content in published courses:
+`/students` lists the org's students (`getStudents` in `lib/lessons/students.ts`): those who haven't set a password yet first, then by name. Each card (`components/students/student-card.tsx`) opens the student's page and shows the email and progress counts over published content in published courses. A student without a password also gets a "No password yet" badge and a **Send invite** button (the same invite dialog as on their page, see [auth](auth.md)).
+
+The counts:
 
 - unlocked lessons (in unlocked courses) of all lessons
 - completed sections of all sections
 
-"Create student" (`components/students/create-student-dialog.tsx`, `createStudent`) adds a student to the teacher's org. It emails nothing: the invite dialog opens next, then the student's page (see [auth](auth.md)).
+"Create student" (`components/students/create-student-dialog.tsx`, `createStudent`) adds a student to the teacher's org. It emails nothing itself. With "Send an invite email" ticked (the default) the invite dialog opens next, then the student's page; unticked, the student's page opens straight away and the invite can be sent later from there (see [auth](auth.md)).
 
 ## A student's page
 
@@ -39,10 +41,10 @@ The header (`components/students/student-header.tsx`) shows:
 
 ## Unlocking
 
-Below the header there's one section per course (`course-progress-section.tsx`), with one card per lesson (`lesson-progress-card/`):
+Below the header there's one box per course (`course-progress-section.tsx`), with one card per lesson (`lesson-progress-card/`):
 
-1. A locked course shows **Unlock course** (`unlockCourse`). Its lessons can't be unlocked yet.
-2. In an unlocked course, each locked lesson shows **Unlock** (`unlockLesson`), which sends the student a push notification.
+1. A locked course shows only its title and **Unlock course** (`unlockCourse`); its lessons aren't listed.
+2. An unlocked course is a collapsed box (`<details>`) showing how many of its lessons are unlocked; a click expands it to the lessons. Each locked lesson shows **Unlock** (`unlockLesson`), which sends the student a push notification.
 3. An unlocked lesson shows when it was unlocked and which of its sections the student has finished, and when.
 
 The rules behind this are in [courses-and-lessons](courses-and-lessons.md).

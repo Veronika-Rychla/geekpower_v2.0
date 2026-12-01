@@ -3,15 +3,15 @@ import "server-only";
 import type { StudentSummary } from "./types";
 import { sql } from "@/app/database";
 
-/** The org's students (role "User"), with unlocked-lesson (in unlocked courses) and completed-section counts over its published content. */
+/** The org's students (role "User"), those without a password first, with unlocked-lesson (in unlocked courses) and completed-section counts over its published content. */
 export async function getStudents(
   organizationGuid: string,
 ): Promise<StudentSummary[]> {
   const [users, unlockedRows, completedRows, [totals]] = await Promise.all([
     sql`
-      SELECT guid, first_name, last_name, email FROM users
+      SELECT guid, first_name, last_name, email, password_hash IS NOT NULL AS has_password FROM users
       WHERE role = 'User' AND organization_guid = ${organizationGuid}
-      ORDER BY first_name, last_name
+      ORDER BY has_password, first_name, last_name
     `,
     sql`
       SELECT p.user_guid, COUNT(*)::int AS count
@@ -56,12 +56,14 @@ export async function getStudents(
       first_name: string;
       last_name: string;
       email: string;
+      has_password: boolean;
     }[]
   ).map((student) => ({
     guid: student.guid,
     firstName: student.first_name,
     lastName: student.last_name,
     email: student.email,
+    hasPassword: student.has_password,
     unlockedLessonCount: unlockedByUser.get(student.guid) ?? 0,
     totalLessonCount: totals.lessons as number,
     completedSublessonCount: completedByUser.get(student.guid) ?? 0,

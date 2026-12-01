@@ -15,6 +15,8 @@ export interface MultiSelectOption<T extends string> {
 
 interface MultiSelectProps<T extends string> {
   id?: string;
+  /** For a select without a visible label. */
+  ariaLabel?: string;
   options: readonly MultiSelectOption<T>[];
   value: T[];
   onValueChange: (value: T[]) => void;
@@ -30,6 +32,7 @@ interface MultiSelectProps<T extends string> {
  */
 export function MultiSelect<T extends string>({
   id,
+  ariaLabel,
   options,
   value,
   onValueChange,
@@ -49,8 +52,9 @@ export function MultiSelect<T extends string>({
       {/* Grows to more lines when the chips don't fit on one. */}
       <SelectTrigger
         id={id}
+        aria-label={ariaLabel}
         aria-invalid={invalid}
-        className="w-full py-1.5 whitespace-normal *:data-[slot=select-value]:line-clamp-none data-[size=default]:h-auto data-[size=default]:min-h-9"
+        className="w-full cursor-pointer py-1.5 whitespace-normal *:data-[slot=select-value]:line-clamp-none data-[size=default]:h-auto data-[size=default]:min-h-9"
       >
         {/* line-clamp-none makes the value a block, so the chips get their own flex row. */}
         <SelectValue className="min-w-0">

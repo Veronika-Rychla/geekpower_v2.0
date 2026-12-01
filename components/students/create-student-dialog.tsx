@@ -9,7 +9,10 @@ import { CreateStudentForm } from "@/components/students/create-student-form";
 import { InviteDialog, type Invitee } from "@/components/invite-dialog";
 import { useDictionary } from "@/components/i18n-provider";
 
-/** Creates a student, offers to send the invite, then opens the student's page. */
+/**
+ * Creates a student, then opens the student's page: after the invite dialog when
+ * "Send an invite email" stayed ticked, else straight away and nothing is emailed.
+ */
 export function CreateStudentDialog() {
   const t = useDictionary().students;
   const router = useRouter();
@@ -22,9 +25,13 @@ export function CreateStudentDialog() {
         <DialogTrigger render={<Button size="sm" />}>{t.create}</DialogTrigger>
         <DialogContent>
           <CreateStudentForm
-            onCreated={(invitee) => {
+            onCreated={(invitee, sendInvite) => {
               setOpen(false);
-              setCreated(invitee);
+              if (sendInvite) {
+                setCreated(invitee);
+              } else {
+                router.push(`/students/${invitee.guid}`);
+              }
             }}
           />
         </DialogContent>

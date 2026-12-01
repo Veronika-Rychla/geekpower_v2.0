@@ -6,6 +6,8 @@ export interface AccountFields {
   email: string;
   status: "Active" | "Inactive";
   organizationGuid: string;
+  /** Only with `inviteCheckbox`. */
+  sendInvite: boolean;
 }
 
 export interface AccountFormProps {
@@ -17,6 +19,8 @@ export interface AccountFormProps {
   defaultValues: Partial<AccountFields>;
   /** Shows an organization picker (teachers, managed by the Admin). */
   organizations?: OrganizationOption[];
+  /** Shows a "Send an invite email" checkbox, ticked by default (creating a student). */
+  inviteCheckbox?: boolean;
   /** Returns an error to show, or null on success. */
   onSubmit: (data: AccountFields) => Promise<string | null>;
 }

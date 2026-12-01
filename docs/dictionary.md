@@ -47,7 +47,7 @@ Everyone in the org sees every word of the org; nothing is unlocked and nothing 
 All words come to the browser once; `WordBrowser` filters them there (`components/words/word-browser/lib.ts`):
 
 - the search matches the English term, the Czech term or the definition, ignoring case and diacritics ("zavislost" finds "závislost")
-- the field picker (a word matches when any of its fields is the picked one), the part of speech and lesson pickers; the lesson picker also has "No lesson"
+- the field, part of speech and lesson multi-selects (`MultiSelect`; the lesson one also has "No lesson"). Nothing picked means any; otherwise a word must match one of the picked values in each, and a word with several fields matches when any of them is picked
 
 ## Pronunciation
 

@@ -3,19 +3,20 @@ import type { PartOfSpeech, WordCategory, WordView } from "@/lib/types";
 /** The lesson filter's value for words that belong to no lesson. */
 export const NO_LESSON = "none";
 
+/** Each list is "any" while empty, else a word must match one of its values. */
 export interface WordFilters {
   query: string;
-  category: WordCategory | "";
-  partOfSpeech: PartOfSpeech | "";
-  /** "" = any lesson, `NO_LESSON`, or a lesson's guid. */
-  lesson: string;
+  categories: WordCategory[];
+  partsOfSpeech: PartOfSpeech[];
+  /** Lesson guids, and `NO_LESSON` for words without one. */
+  lessons: string[];
 }
 
 export const NO_FILTERS: WordFilters = {
   query: "",
-  category: "",
-  partOfSpeech: "",
-  lesson: "",
+  categories: [],
+  partsOfSpeech: [],
+  lessons: [],
 };
 
 /** Lower case without diacritics, so "zavislost" finds "závislost". */
@@ -26,10 +27,9 @@ function normalize(text: string): string {
     .toLowerCase();
 }
 
-function matchesLesson(word: WordView, lesson: string): boolean {
-  if (lesson === "") return true;
-  if (lesson === NO_LESSON) return word.lessonGuid === null;
-  return word.lessonGuid === lesson;
+/** True when nothing is picked, or the value is one of the picked. */
+function matchesAny<T>(picked: T[], ...values: T[]): boolean {
+  return picked.length === 0 || values.some((value) => picked.includes(value));
 }
 
 /** The words matching every filter; the search looks in both terms and the definition. */
@@ -40,9 +40,9 @@ export function filterWords(
   const query = normalize(filters.query.trim());
   return words.filter(
     (word) =>
-      (!filters.category || word.categories.includes(filters.category)) &&
-      (!filters.partOfSpeech || word.partOfSpeech === filters.partOfSpeech) &&
-      matchesLesson(word, filters.lesson) &&
+      matchesAny(filters.categories, ...word.categories) &&
+      matchesAny(filters.partsOfSpeech, word.partOfSpeech) &&
+      matchesAny(filters.lessons, word.lessonGuid ?? NO_LESSON) &&
       (!query ||
         [word.english, word.czech, word.definition].some((text) =>
           normalize(text).includes(query),
@@ -51,5 +51,10 @@ export function filterWords(
 }
 
 export function hasFilters(filters: WordFilters): boolean {
-  return Object.values(filters).some((value) => value.trim() !== "");
+  return (
+    filters.query.trim() !== "" ||
+    filters.categories.length > 0 ||
+    filters.partsOfSpeech.length > 0 ||
+    filters.lessons.length > 0
+  );
 }

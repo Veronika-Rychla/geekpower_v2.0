@@ -41,6 +41,8 @@ export interface StudentSummary {
   firstName: string;
   lastName: string;
   email: string;
+  /** False until they set one from the invite link. */
+  hasPassword: boolean;
   unlockedLessonCount: number;
   totalLessonCount: number;
   completedSublessonCount: number;

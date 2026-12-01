@@ -23,6 +23,7 @@ export function AccountForm({
   submittingLabel,
   defaultValues,
   organizations,
+  inviteCheckbox,
   onSubmit,
 }: AccountFormProps) {
   const dictionary = useDictionary();
@@ -33,7 +34,7 @@ export function AccountForm({
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<AccountFields>({
-    defaultValues: { status: "Active", ...defaultValues },
+    defaultValues: { status: "Active", sendInvite: true, ...defaultValues },
   });
 
   async function submit(data: AccountFields) {
@@ -56,6 +57,17 @@ export function AccountForm({
           register={register}
           organizations={organizations}
         />
+
+        {inviteCheckbox && (
+          <label className="flex items-center gap-1.5 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              {...register("sendInvite")}
+            />
+            {dictionary.students.sendInvite}
+          </label>
+        )}
 
         {formError && <p className="text-sm text-destructive">{formError}</p>}
 

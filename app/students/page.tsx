@@ -1,18 +1,11 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 
 import { getCurrentUser } from "@/lib/guards";
 import { hasTeacherAccess } from "@/lib/utils";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { CreateStudentDialog } from "@/components/students/create-student-dialog";
+import { StudentCard } from "@/components/students/student-card";
 import { getStudents } from "@/lib/lessons";
 import { getDictionary } from "@/lib/dictionary";
-import { fill } from "@/lib/i18n";
 
 export default async function StudentsPage() {
   const user = await getCurrentUser();
@@ -34,24 +27,7 @@ export default async function StudentsPage() {
       </div>
       <div className="flex flex-col gap-4">
         {students.map((student) => (
-          <Link key={student.guid} href={`/students/${student.guid}`}>
-            <Card className="transition-colors hover:bg-muted">
-              <CardHeader>
-                <CardTitle>
-                  {student.firstName} {student.lastName}
-                </CardTitle>
-                <CardDescription>{student.email}</CardDescription>
-                <CardDescription>
-                  {fill(t.progress, {
-                    unlocked: student.unlockedLessonCount,
-                    lessons: student.totalLessonCount,
-                    completed: student.completedSublessonCount,
-                    sections: student.totalSublessonCount,
-                  })}
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
+          <StudentCard key={student.guid} student={student} t={t} />
         ))}
         {students.length === 0 && (
           <p className="text-sm text-muted-foreground">{t.empty}</p>

@@ -8,7 +8,8 @@ import { createStudent } from "@/lib/actions";
 export function CreateStudentForm({
   onCreated,
 }: {
-  onCreated: (invitee: Invitee) => void;
+  /** `sendInvite`: the teacher left "Send an invite email" ticked. */
+  onCreated: (invitee: Invitee, sendInvite: boolean) => void;
 }) {
   const t = useDictionary().students;
 
@@ -19,11 +20,12 @@ export function CreateStudentForm({
       submitLabel={t.create}
       submittingLabel={t.creating}
       defaultValues={{}}
-      onSubmit={async ({ firstName, lastName, email, status }) => {
+      inviteCheckbox
+      onSubmit={async ({ firstName, lastName, email, status, sendInvite }) => {
         const account = { firstName, lastName, email, status };
         const result = await createStudent(account);
         if ("error" in result) return result.error;
-        onCreated(toInvitee(result.guid, account));
+        onCreated(toInvitee(result.guid, account), sendInvite);
         return null;
       }}
     />
