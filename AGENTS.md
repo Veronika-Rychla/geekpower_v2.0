@@ -72,7 +72,12 @@ Shared UI lives in `components/*`. Never duplicate it.
 
 GeekPower is an English-for-IT course app. The UI is in Czech (default) or English; lesson content and blog posts are written in Czech only.
 
-How each feature works is documented in `docs/`, one Markdown file per feature (`docs/index.md` is the overview). **Before changing a feature, read its doc, and update the doc in the same change** when behavior, file names or rules it describes change.
+How each feature works is documented in `docs/`, one Markdown file per feature (`docs/index.md` is the overview). **Before changing a feature, read its doc. After every change, update the docs and their diagrams in the same commit** wherever they no longer match the code:
+
+- the feature's doc, when behavior, file names, functions or rules it describes changed
+- its Mermaid diagrams: the flow diagrams (`## Flow: …` sections), state diagrams, and `docs/architecture.md` when a step, a participant, a service or a path between them changed
+- `docs/database.md`, by running `npm run docs:db` after any schema change (never by hand); a new table also goes into a group in `scripts/docs-db/groups.mjs`
+- a new feature gets its own doc (with frontmatter, see `docs/index.md`), a row in `docs/index.md` and a row in the table below
 
 | Doc                           | Read it before touching                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------ |
@@ -116,5 +121,8 @@ No test framework is configured yet. Verify changes with `npm run lint` and `npm
 - Test behavior, not implementation. Run `npm test` before finishing. -->
 
 ## Done means
+
+- `npm run lint` and `npm run build` pass.
+- The docs and diagrams in `docs/` match the change (see Architecture), or nothing they describe changed.
 
 <!-- `npm run lint && npm run typecheck && npm test` all pass. -->
