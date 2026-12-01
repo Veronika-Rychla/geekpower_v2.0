@@ -65,3 +65,68 @@ The app adds its own part unless the teacher unticks it (`includeAutomaticPart`)
 ## The call link
 
 The main org's permanent call link (`organizations.meeting_url`, `db/2026-12-meeting-link.sql`) is shown and edited at the top of `/bookings` (`components/bookings/meeting-link/`, `setMeetingUrl`). It's added to confirmations and their calendar entries. Without one, the standard text says the link will follow.
+
+## Flow: a visitor books a lesson
+
+The website's server posts the form to the app (`geekpower_website/lib/booking-action.ts` → `app/api/bookings/route.ts` → `createBooking` in `lib/bookings/create.ts`).
+
+```mermaid
+sequenceDiagram
+  actor V as Visitor
+  participant W as Website server
+  participant API as POST /api/bookings
+  participant DB as Neon
+  participant AF as after()
+  participant T as Main-org teachers
+  participant R as Resend
+
+  V->>W: picks a free time on /book, sends the form
+  W->>API: name, email, startsAt, locale, …
+  API->>API: rate limit, 16 KB cap, zod
+  API->>DB: does this email already wait on an upcoming lesson?
+  alt it does
+    API-->>W: 409 already_pending
+  else it doesn't
+    API->>DB: INSERT booking as pending, only if the hour is open and 24 h ahead
+    alt not open, or overlaps another booking (bookings_no_overlap)
+      API-->>W: 409 slot_taken
+    else saved
+      API-->>W: 201 guid, startsAt
+      W-->>V: the time is held
+      API->>AF: after the response
+      AF->>T: push: new booking request
+      AF->>R: bookingToInbox to veronika@, Reply-To the visitor
+      AF->>R: bookingReceived to the visitor
+    end
+  end
+```
+
+## Flow: a teacher confirms, declines or cancels
+
+```mermaid
+sequenceDiagram
+  actor T as Teacher
+  participant UI as /bookings dialog
+  participant SA as Server actions
+  participant DB as Neon
+  participant AF as after()
+  participant R as Resend
+
+  T->>UI: Confirm (or Decline, Cancel)
+  UI->>SA: getBookingEmailDraft(guid, status)
+  SA-->>UI: subject, message, signature in the visitor's language
+  T->>UI: edits the text, keeps or unticks the app's part
+  UI->>SA: setBookingStatus(guid, status, text)
+  SA->>SA: requireBookingManager, check the text
+  SA->>DB: meeting_url (confirming only)
+  SA->>DB: UPDATE status, only from pending (confirm, decline) or confirmed (cancel)
+  alt the booking had moved on already
+    SA-->>UI: error, nothing changes
+  else updated
+    SA-->>UI: success, /bookings and /dashboard revalidate
+    SA->>AF: after the response
+    AF->>R: bookingStatus from veronika@: the text, plus call link, calendar link and .ics, or a link to pick another time
+  end
+```
+
+Declining or cancelling frees the hour, so the website offers it again.

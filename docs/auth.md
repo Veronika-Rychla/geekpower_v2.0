@@ -56,3 +56,45 @@ Until the account has a password, the student's page and the teacher's card on `
 ## Changing your password
 
 Signed-in users of every role change their own password in a dialog on `/settings` (`components/change-password-dialog/`, `changePassword`). It asks for the current password first (checked on the server; a wrong one is an error on that field) and deletes their outstanding set-password links. Sessions on other devices stay signed in.
+
+## Flow: inviting a student until they sign in
+
+The Admin inviting a teacher works the same way, from `/admin`.
+
+```mermaid
+sequenceDiagram
+  actor T as Teacher
+  participant UI as Students page
+  participant SA as Server actions
+  participant DB as Neon
+  participant R as Resend
+  actor S as Student
+
+  T->>UI: Create student
+  UI->>SA: createStudent(name, email, status)
+  SA->>DB: INSERT users, no password, in the teacher's org
+  SA-->>UI: guid, then the invite dialog opens
+  UI->>SA: getInviteEmailDraft(guid)
+  SA-->>UI: standard text in the teacher's language
+  T->>UI: edits it, keeps the set-password link ticked, sends
+  UI->>SA: sendInvite(guid, text)
+  SA->>DB: findInvitee: in the teacher's org and still without a password
+  SA->>DB: new token: delete older ones, store its SHA-256, valid 24 h
+  SA->>R: studentInvite, from the teacher's address or info@
+  alt sending failed
+    SA-->>UI: error in the dialog, the link is logged on the server
+  else sent
+    SA-->>UI: success, then the student's page opens
+    R-->>S: email with /set-password?token=…
+    S->>SA: setPassword(token, password) on /set-password
+    SA->>DB: DELETE the token if it matches and hasn't expired
+    alt no such token
+      SA-->>S: the link has expired
+    else found
+      SA->>DB: store the bcrypt hash of the password
+      SA-->>S: done, sign in on /
+    end
+  end
+```
+
+Sending a new invite issues a new token, so links sent earlier stop working.

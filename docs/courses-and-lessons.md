@@ -66,3 +66,41 @@ Teachers edit a section in the full-page editor at `/lesson-editor/[sublessonGui
 Saving a section whose title or body changed first copies the replaced content to `content.sublesson_versions`. The newest 10 are kept, trimmed in `updateSublesson`. The editor's History menu loads a version into the form, and saving it restores it.
 
 Extras sections work the same way, so a change to how sections are saved goes in both `lib/actions/lessons/` and `lib/actions/extras/` (see [extras](extras.md)).
+
+## Flow: a student finishes a section
+
+```mermaid
+sequenceDiagram
+  actor S as Student
+  participant P as Section page
+  participant SA as Server actions
+  participant DB as Neon
+  participant AF as after()
+  participant T as Org's teachers
+
+  loop each quiz in the section
+    S->>P: picks an answer
+    P->>SA: answerQuiz(section, quizId, answer)
+    SA->>SA: grade against the section's MDX, the answer never reaches the browser
+    SA->>DB: save in progress.interactions
+    SA-->>P: correct or not
+  end
+  S->>P: Finish
+  P->>SA: completeSublesson(section)
+  SA->>DB: may this student see it (lesson and course unlocked, published)?
+  SA->>SA: every quiz answered correctly?
+  alt a quiz is missing or wrong
+    SA-->>P: error: answer the quizzes first
+  else all correct
+    SA->>DB: upsert progress.sublessons, was it the first time?
+    opt first time
+      SA->>AF: notifySectionCompleted, after the response
+      AF->>DB: did this finish the whole lesson?
+      AF->>T: push: lesson finished (if it did, to teachers who want it)
+      AF->>T: push: section finished (to the rest who want it)
+    end
+    SA-->>P: redirect to the next section, next lesson, or the course page
+  end
+```
+
+Push notifications go to each device the teacher turned on; a device the push service no longer knows is forgotten ([notifications](notifications.md)).

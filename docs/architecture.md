@@ -99,3 +99,12 @@ flowchart TB
 - **Pages read, actions write.** Pages are server components that call the read functions. Every change goes through a server action that checks the role itself, writes, and calls `revalidatePath` ([data-layer](data-layer.md)).
 - **Slow work happens after the response.** Emails and push notifications are sent from `after()`, so a failure there is only logged and never fails the request. Invites are the exception: they're sent while the dialog waits, so it can show a failure ([emails](emails.md), [notifications](notifications.md)).
 - **One MDX pipeline.** The section page, the editor's preview and save-time validation all use `lib/mdx/lesson-mdx.ts` ([mdx-and-quizzes](mdx-and-quizzes.md)).
+
+## Flows
+
+Step-by-step diagrams of the main flows live next to their feature:
+
+- [A visitor books a lesson](bookings.md#flow-a-visitor-books-a-lesson), and [a teacher confirms, declines or cancels](bookings.md#flow-a-teacher-confirms-declines-or-cancels)
+- [Inviting a student until they sign in](auth.md#flow-inviting-a-student-until-they-sign-in)
+- [A student finishes a section](courses-and-lessons.md#flow-a-student-finishes-a-section)
+- [A booking's statuses](bookings.md#confirm-decline-cancel)
