@@ -31,6 +31,7 @@ Teachers open one-hour cells (08:00–20:00) in the week grid at `/bookings/avai
 
 - `GET /api/booking_slots` returns the free slots (never cached).
 - `POST /api/bookings` saves a request. It holds the slot as `pending`, and the `bookings_no_overlap` exclusion constraint rejects overlaps, so two visitors can't get the same time.
+- One email can wait on only one upcoming lesson at a time ("already_pending"). `createBooking` (`lib/bookings/create.ts`) checks and inserts in one transaction that first takes a lock on the email (`pg_advisory_xact_lock`), so two requests sent at the same moment from one address can't both get through. A unique index can't do this: a request whose time passed unanswered stays `pending`, and an index can't compare with `now()`.
 
 ## After a request is saved
 
@@ -83,11 +84,11 @@ sequenceDiagram
   V->>W: picks a free time on /book, sends the form
   W->>API: name, email, startsAt, locale, …
   API->>API: rate limit, 16 KB cap, zod
-  API->>DB: does this email already wait on an upcoming lesson?
-  alt it does
+  API->>DB: one transaction: lock the email, check it, INSERT
+  Note over API,DB: INSERT as pending only if this email waits on no upcoming lesson, the hour is open and 24 h ahead
+  alt this email already waits on an upcoming lesson
     API-->>W: 409 already_pending
   else it doesn't
-    API->>DB: INSERT booking as pending, only if the hour is open and 24 h ahead
     alt not open, or overlaps another booking (bookings_no_overlap)
       API-->>W: 409 slot_taken
     else saved
