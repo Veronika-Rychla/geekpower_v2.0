@@ -87,11 +87,10 @@ sequenceDiagram
     SA-->>UI: success, then the student's page opens
     R-->>S: email with /set-password?token=…
     S->>SA: setPassword(token, password) on /set-password
-    SA->>DB: DELETE the token if it matches and hasn't expired
+    SA->>DB: one statement: DELETE the token if it matches and hasn't expired, and store the password's bcrypt hash
     alt no such token
       SA-->>S: the link has expired
     else found
-      SA->>DB: store the bcrypt hash of the password
       SA-->>S: done, sign in on /
     end
   end

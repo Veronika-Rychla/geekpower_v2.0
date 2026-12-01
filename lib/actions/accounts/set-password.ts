@@ -18,18 +18,22 @@ export async function setPassword(
   );
   if ("error" in password) return password;
 
-  // Consuming the token in the same statement that checks it means it can only be used once.
+  // Hashing first lets one statement check the token, consume it and save the password:
+  // the token can only be used once, and a failure can't consume it without a new password.
+  const passwordHash = await bcrypt.hash(password.data, 10);
   const [row] = await sql`
-    DELETE FROM password_reset_tokens
-    WHERE token = ${hashResetToken(token)} AND expires_at > now()
-    RETURNING user_guid
+    WITH token AS (
+      DELETE FROM password_reset_tokens
+      WHERE token = ${hashResetToken(token)} AND expires_at > now()
+      RETURNING user_guid
+    )
+    UPDATE users SET password_hash = ${passwordHash}
+    FROM token WHERE users.guid = token.user_guid
+    RETURNING users.guid
   `;
   if (!row) {
     return { error: (await errorMessages()).linkExpired };
   }
-
-  const passwordHash = await bcrypt.hash(password.data, 10);
-  await sql`UPDATE users SET password_hash = ${passwordHash} WHERE guid = ${row.user_guid}`;
 
   return { success: true };
 }

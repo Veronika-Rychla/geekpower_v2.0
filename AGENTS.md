@@ -106,6 +106,7 @@ Rules that hold everywhere, even when you don't open a doc:
 
 - **Every query a teacher or student triggers filters by `user.organizationGuid`** from `getCurrentUser()`/`require*()` in `lib/guards.ts`; a row outside it is "Not found".
 - All mutations are server actions in `lib/actions/`, imported from `@/lib/actions`; each checks the session/role itself and calls `revalidatePath`.
+- **One user action is one atomic write.** When it changes several rows or tables, do it in one SQL statement (a CTE, `UPDATE … FROM`) or `sql.transaction([...])`, never as consecutive `await sql` calls, and never as two server actions the client calls one after the other: a failure between them leaves half a change. The Neon driver can't keep a transaction open across awaits, so do the work in between (hashing, compiling) before the write. Emails and push notifications can't be rolled back, so send them after it commits (`after()`). Put a check that guards a write into the write's `WHERE`, not a separate `SELECT` before it. See `docs/data-layer.md`.
 - The schema exists only in Neon (no migrations in the repo); `lib/types/` documents the tables.
 - Extras are kept apart from lessons on purpose: never merge them into the lesson tables. A change to how sections are saved goes in both `lib/actions/lessons/` and `lib/actions/extras/`.
 - Every section compile goes through `lib/mdx/lesson-mdx.ts`.
