@@ -1,0 +1,40 @@
+---
+title: Design system
+summary: shadcn components, color themes shared with the website, and the mascot password fields.
+related: [pwa, blog]
+code:
+  [
+    components/ui/,
+    app/globals.css,
+    components/theme-picker/,
+    lib/theme/,
+    components/password-input/,
+    components/mascot/guard-robot/,
+    lib/utils.ts,
+    lib/dates/,
+  ]
+---
+
+# Design system
+
+## Components
+
+shadcn components (style `base-vega`, built on `@base-ui/react`, lucide icons) live in `components/ui/`; add new ones with the shadcn CLI. `components/ui/` is exempt from the 100-line limit because it's CLI output.
+
+Use `cn()` from `lib/utils.ts` for class merging and `formatDateTime()` from `lib/dates/` for showing timestamps.
+
+## Colors and themes
+
+Colors come from the color theme, shared with the public website. `app/globals.css` defines the website's default palette as `--theme-*` variables and derives every shadcn token from them. Use the tokens (`bg-background`, `text-primary`, …) or `var(--theme-*)`, never hard-coded colors.
+
+The theme picker (`components/theme-picker/`) is opened from the user menu under the user's name in the header, or a palette button when signed out. It saves the six picked colors in the `gp-theme` cookie on the parent domain, and the website does the same, so a pick on either site applies on both.
+
+An inline `<head>` script applies it before first paint and drops the `dark` class for a light background.
+
+`lib/theme/` mirrors `geekpower_website/lib/theme.ts` (cookie format, presets, ramp math), so **change both together**.
+
+## Password fields
+
+Password fields use `components/password-input/` (`NewPasswordFields` is the new-password-twice pair). A button drawn as the mascot's glasses (eyes shut until hovered or the text shows) reveals the text, and the blindfolded mascot (`components/mascot/guard-robot/`) takes the blindfold off.
+
+Wrap the form's card in `GuardedBox`: the robot hides behind it and steps out while any of its passwords shows. One robot per box, as on the login and set-password pages.

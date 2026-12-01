@@ -1,0 +1,48 @@
+---
+title: GeekPower overview
+summary: What the app is, who uses it, and a map of every feature doc.
+related: [organizations, auth, data-layer]
+code: [app/, lib/, components/]
+---
+
+# GeekPower overview
+
+GeekPower is an English-for-IT course app. Teachers write courses, lessons and Extras; students read the lessons a teacher unlocks for them and answer quizzes. The same app also serves the separate public website (geekpower.cz): its blog, its contact form and its lesson bookings.
+
+The UI is in Czech (default) or English. Lesson content and blog posts are written in Czech only.
+
+## Stack
+
+React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon Postgres. Auth via NextAuth v5 (credentials + JWT), email via Resend, styling with Tailwind v4 + shadcn (Base UI primitives). Deployed on Netlify.
+
+## Roles
+
+- **Admin**: manages organizations and teachers, and can switch which org every page shows.
+- **Teacher**: manages their org's courses, lessons, Extras, students, blog and announcements. Main-org teachers also handle bookings.
+- **User** (student): reads the lessons unlocked for them and the published Extras.
+
+## Feature docs
+
+| Doc                                           | What it covers                                            |
+| --------------------------------------------- | --------------------------------------------------------- |
+| [dashboard](dashboard.md)                     | The home page, announcements, contact messages            |
+| [students](students.md)                       | The students list, a student's page, unlocking            |
+| [organizations](organizations.md)             | Roles, orgs, the main org, org scoping of every query     |
+| [auth](auth.md)                               | Sign-in, routing, invites, set/forgot/change password     |
+| [i18n](i18n.md)                               | Czech/English UI, where the locale comes from             |
+| [data-layer](data-layer.md)                   | Neon, raw SQL, tables, where reads and actions live       |
+| [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering |
+| [extras](extras.md)                           | Topics outside courses, kept apart from lessons           |
+| [mdx-and-quizzes](mdx-and-quizzes.md)         | How section MDX is compiled and validated; quizzes        |
+| [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations |
+| [emails](emails.md)                           | Every email the app sends, from where, and how            |
+| [notifications](notifications.md)             | Web Push events and preferences                           |
+| [pwa](pwa.md)                                 | The installable app and its service worker                |
+| [blog](blog.md)                               | Blog posts, the Markdown editor, image uploads            |
+| [public-api](public-api.md)                   | The website's JSON endpoints, CORS, caching, rate limits  |
+| [design-system](design-system.md)             | shadcn components, color themes, password fields          |
+
+## Pages not covered by a doc
+
+- `/practice` and `/dictionary` are placeholders: they show only a title for now.
+- `/settings` holds the device notification switch, a teacher's notification events and the password change; see [notifications](notifications.md) and [auth](auth.md).

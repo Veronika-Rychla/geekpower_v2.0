@@ -1,0 +1,50 @@
+---
+title: Push notifications
+summary: Web Push events, who receives each one, and how users turn devices and events on or off.
+related: [pwa, bookings, courses-and-lessons, i18n]
+code:
+  [
+    lib/notifications/events.ts,
+    lib/notifications/,
+    components/notifications/,
+    lib/actions/notifications/,
+    public/sw.js,
+    db/2026-12-notifications.sql,
+  ]
+---
+
+# Push notifications
+
+Web Push via `web-push`; schema in `db/2026-12-notifications.sql`. Nothing is sent without `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (the public key is read at build time).
+
+## Events and audiences
+
+`lib/notifications/events.ts` lists every event and its audience:
+
+- a contact message or booking request → the main org's teachers
+- a student finishing a section or lesson → their org's teachers
+- an unlocked lesson → the student
+
+Admins count as teachers of their own org (not the one they've switched to).
+
+A section counts only the first time it's finished, and the one that completes a lesson sends just the lesson notification to teachers who have that on.
+
+## Delivery
+
+Each event is sent from `after()` through `deliver`, which:
+
+- never throws
+- picks active users who haven't switched the event off
+- writes the text in each recipient's `users.locale` (else `cs`)
+
+## Devices and preferences
+
+- A notification is turned on per device (`push_subscriptions`; `components/notifications/`) and off again on log out.
+- Everyone turns a device on at `/settings` (linked from the user menu).
+- Teachers also choose events there, for all their devices (`notification_preferences`; no row means on).
+
+The service worker that shows them is `public/sw.js` (see [pwa](pwa.md)).
+
+## Adding an event
+
+Follow the comment at the top of `events.ts`.
