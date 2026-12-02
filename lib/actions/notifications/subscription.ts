@@ -35,6 +35,26 @@ export async function savePushSubscription(input: unknown) {
   `;
 }
 
+/** Swaps this device's subscription made with old VAPID keys for a new one, in one write. */
+export async function replacePushSubscription(
+  oldEndpointInput: string,
+  input: unknown,
+) {
+  const user = await requireUser();
+  const oldEndpoint = parseOrThrow(endpointSchema, oldEndpointInput);
+  const { endpoint, keys } = parseOrThrow(subscriptionSchema, input);
+
+  await sql.transaction([
+    sql`DELETE FROM push_subscriptions WHERE endpoint = ${oldEndpoint} AND user_guid = ${user.guid}`,
+    sql`
+      INSERT INTO push_subscriptions (endpoint, user_guid, p256dh, auth)
+      VALUES (${endpoint}, ${user.guid}, ${keys.p256dh}, ${keys.auth})
+      ON CONFLICT (endpoint)
+      DO UPDATE SET user_guid = EXCLUDED.user_guid, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
+    `,
+  ]);
+}
+
 export async function deletePushSubscription(endpointInput: string) {
   const user = await requireUser();
   const endpoint = parseOrThrow(endpointSchema, endpointInput);

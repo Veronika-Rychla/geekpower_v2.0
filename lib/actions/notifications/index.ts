@@ -3,5 +3,6 @@ export { setNotificationPreference } from "./preference";
 export {
   deletePushSubscription,
   hasPushSubscription,
+  replacePushSubscription,
   savePushSubscription,
 } from "./subscription";

@@ -67,6 +67,7 @@ export { saveLocale } from "./locale";
 export {
   deletePushSubscription,
   hasPushSubscription,
+  replacePushSubscription,
   savePushSubscription,
   setNotificationPreference,
 } from "./notifications";

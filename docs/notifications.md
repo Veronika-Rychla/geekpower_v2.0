@@ -45,6 +45,15 @@ Each event is sent from `after()` through `deliver`, which:
 
 The service worker that shows them is `public/sw.js` (see [pwa](pwa.md)).
 
+## Rotating the VAPID keys
+
+Generate a new pair (`npx web-push generate-vapid-keys`), set both env vars and redeploy (the public key is read at build time). Devices subscribed with the old key don't need turning on again:
+
+- The push service refuses sends signed with the new key (401/403), and `sendPush` forgets those devices like expired ones.
+- When someone opens `/settings`, `readDeviceState` sees the subscription was made with another key (`push-key.ts`), subscribes again with the current one and saves it for the signed-in user (`replacePushSubscription`).
+
+A device whose owner doesn't open `/settings` gets nothing until they do.
+
 ## Adding an event
 
 Follow the comment at the top of `events.ts`.

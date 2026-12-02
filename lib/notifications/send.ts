@@ -21,7 +21,10 @@ export function getVapidKeys() {
   return publicKey && privateKey ? { publicKey, privateKey } : null;
 }
 
-/** Sends to one device, forgetting it if the push service says it's gone. */
+/**
+ * Sends to one device, forgetting it if the push service says it's gone or was subscribed
+ * with older VAPID keys (401/403 after a rotation; it renews itself at /settings).
+ */
 export async function sendPush(
   { endpoint, p256dh, auth }: Recipient,
   message: PushMessage,
@@ -40,7 +43,7 @@ export async function sendPush(
     );
   } catch (error) {
     const status = error instanceof webpush.WebPushError && error.statusCode;
-    if (status === 404 || status === 410) {
+    if (status && [401, 403, 404, 410].includes(status)) {
       await sql`DELETE FROM push_subscriptions WHERE endpoint = ${endpoint}`;
       return;
     }
