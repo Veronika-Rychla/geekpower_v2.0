@@ -50,9 +50,9 @@ The service worker that shows them is `public/sw.js` (see [pwa](pwa.md)).
 Generate a new pair (`npx web-push generate-vapid-keys`), set both env vars and redeploy (the public key is read at build time). Devices subscribed with the old key don't need turning on again:
 
 - The push service refuses sends signed with the new key (401/403), and `sendPush` forgets those devices like expired ones.
-- When someone opens `/settings`, `readDeviceState` sees the subscription was made with another key (`push-key.ts`), subscribes again with the current one and saves it for the signed-in user (`replacePushSubscription`).
+- On any page a signed-in user opens, `KeepPushCurrent` (in the user menu) calls `renewIfRotated` (`renew.ts`): when this device's subscription was made with another key (`push-key.ts`), it subscribes again with the current one and saves it for the signed-in user (`replacePushSubscription`). `/settings` goes through the same call.
 
-A device whose owner doesn't open `/settings` gets nothing until they do.
+A device whose owner doesn't open the app gets nothing until they do.
 
 ## Adding an event
 

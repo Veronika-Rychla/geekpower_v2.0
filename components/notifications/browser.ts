@@ -4,36 +4,14 @@ import { isInstalled, mobilePlatform } from "@/components/install-app";
 import {
   deletePushSubscription,
   hasPushSubscription,
-  replacePushSubscription,
   savePushSubscription,
 } from "@/lib/actions";
-import { madeWith } from "./push-key";
+import { currentSubscription, renewIfRotated } from "./renew";
 
 const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
 export type DeviceState =
   "on" | "off" | "blocked" | "unsupported" | "iosInstall" | "unavailable";
-
-async function currentSubscription() {
-  const registration = await navigator.serviceWorker.getRegistration("/");
-  return (await registration?.pushManager?.getSubscription()) ?? null;
-}
-
-/**
- * After the VAPID keys are rotated, a subscription made with the old key gets nothing.
- * Swaps it for one with the current key, for whoever is signed in; permission is already
- * given, so nothing is asked.
- */
-async function renew(old: PushSubscription, key: string) {
-  const registration = await navigator.serviceWorker.ready;
-  await old.unsubscribe();
-  const fresh = await registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: key,
-  });
-  await replacePushSubscription(old.endpoint, fresh.toJSON());
-  return fresh;
-}
 
 export async function readDeviceState(): Promise<DeviceState> {
   // iPhones and iPads offer push only to the app added to the home screen.
@@ -46,10 +24,7 @@ export async function readDeviceState(): Promise<DeviceState> {
   if (!publicKey) return "unavailable";
   if (Notification.permission === "denied") return "blocked";
 
-  let subscription = await currentSubscription();
-  if (subscription && !madeWith(subscription, publicKey)) {
-    subscription = await renew(subscription, publicKey);
-  }
+  const subscription = await renewIfRotated();
   return subscription && (await hasPushSubscription(subscription.endpoint))
     ? "on"
     : "off";

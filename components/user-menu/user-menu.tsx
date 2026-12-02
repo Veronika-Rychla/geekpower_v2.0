@@ -13,6 +13,7 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { InstallAppDialog } from "@/components/install-app";
 import { LanguageButton } from "@/components/language-switch";
+import { KeepPushCurrent } from "@/components/notifications";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
 import type { UserMenuProps } from "./types";
 import { UserMenuItems } from "./user-menu-items";
@@ -43,6 +44,7 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
 
   return (
     <>
+      <KeepPushCurrent />
       <DropdownMenu
         onOpenChangeComplete={(open) => {
           if (!open) {
