@@ -34,6 +34,8 @@ The theme picker (`components/theme-picker/`) is opened from the user menu under
 
 An inline `<head>` script applies it before first paint and drops the `dark` class for a light background.
 
+The default is the "iris" preset; the previous default is kept as the "nocturne" preset. In production (`themePickerEnabled` in `lib/theme/constants.ts`) the picker and its menu item are hidden and the cookie is ignored (no `<head>` script, default `theme-color`), so everyone sees the defaults; the cookie is left in place because the website shares it. The website does the same.
+
 `lib/theme/` mirrors `geekpower_website/lib/theme.ts` (cookie format, presets, ramp math), so **change both together**.
 
 ### The admin color

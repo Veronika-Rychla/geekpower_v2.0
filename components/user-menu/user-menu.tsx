@@ -15,6 +15,7 @@ import { InstallAppDialog } from "@/components/install-app";
 import { LanguageButton } from "@/components/language-switch";
 import { KeepPushCurrent } from "@/components/notifications";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
+import { themePickerEnabled } from "@/lib/theme";
 import type { UserMenuProps } from "./types";
 import { UserMenuItems } from "./user-menu-items";
 
@@ -37,7 +38,7 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
     return (
       <div className="flex items-center gap-1">
         <LanguageButton />
-        <ThemePickerButton />
+        {themePickerEnabled && <ThemePickerButton />}
       </div>
     );
   }
@@ -84,11 +85,13 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <ThemePicker
-        open={themeOpen}
-        onOpenChange={setThemeOpen}
-        anchor={trigger}
-      />
+      {themePickerEnabled && (
+        <ThemePicker
+          open={themeOpen}
+          onOpenChange={setThemeOpen}
+          anchor={trigger}
+        />
+      )}
       <InstallAppDialog open={installOpen} onOpenChange={setInstallOpen} />
     </>
   );

@@ -51,40 +51,41 @@
 }
 
 /*
- * Colors: the public website's palette (geekpower_website/app/theme.css). These
- * are the defaults; a theme picked in the color picker, here or on the website,
+ * Colors: the public website's palette (geekpower_website/app/theme.css), which is
+ * the "iris" preset with its ramps as themeVars derives them. These are the
+ * defaults; a theme picked in the color picker, here or on the website,
  * overrides the --theme-* variables inline on <html> (see lib/theme/), and
  * every shadcn token below is derived from them. The `dark` class is set when
  * the picked background is dark, which is the default.
  */
 :root {
-  --theme-bg: #161826;
-  --theme-surface: #232532;
-  --theme-text: #e9e9ed;
-  --theme-accent: #9184d9;
-  --theme-section-glow: #353b80;
+  --theme-bg: #10121f;
+  --theme-surface: #1a1d30;
+  --theme-text: #e6e8f7;
+  --theme-accent: #8e88f0;
+  --theme-section-glow: #2b2f80;
 
   /* Tonal ramps: 700–900 for tinted fills on the ground, 500 base, 100–300
      for text on tints (flipped for a light ground). */
-  --theme-neutral-100: #f3f5fe;
-  --theme-neutral-200: #e4e7f5;
-  --theme-neutral-300: #cfd3e5;
-  --theme-neutral-400: #b2b6ca;
-  --theme-neutral-500: #9397ab;
-  --theme-neutral-600: #75798c;
-  --theme-neutral-700: #595d6c;
-  --theme-neutral-800: #3f424d;
-  --theme-neutral-900: #292b31;
+  --theme-neutral-100: #f6f6f8;
+  --theme-neutral-200: #e4e5eb;
+  --theme-neutral-300: #cfd1dc;
+  --theme-neutral-400: #b1b3c6;
+  --theme-neutral-500: #8f93ad;
+  --theme-neutral-600: #72768a;
+  --theme-neutral-700: #595b6b;
+  --theme-neutral-800: #3f414c;
+  --theme-neutral-900: #292b32;
 
-  --theme-accent-100: #f5f4ff;
-  --theme-accent-200: #e7e5fe;
-  --theme-accent-300: #d2cefd;
-  --theme-accent-400: #b5abfc;
-  --theme-accent-500: #968ae0;
-  --theme-accent-600: #796cbf;
-  --theme-accent-700: #5d5294;
-  --theme-accent-800: #423a6a;
-  --theme-accent-900: #2b2741;
+  --theme-accent-100: #f6f5fe;
+  --theme-accent-200: #e4e2fb;
+  --theme-accent-300: #ceccf9;
+  --theme-accent-400: #b0acf5;
+  --theme-accent-500: #8e88f0;
+  --theme-accent-600: #726dc0;
+  --theme-accent-700: #585495;
+  --theme-accent-800: #3e3c6a;
+  --theme-accent-900: #292746;
 
   --background: var(--theme-surface);
   --foreground: var(--theme-text);

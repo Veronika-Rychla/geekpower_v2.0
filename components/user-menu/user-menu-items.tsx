@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useDictionary } from "@/components/i18n-provider";
 import { InstallAppItem } from "@/components/install-app";
+import { themePickerEnabled } from "@/lib/theme";
 import { LanguageSubmenu } from "@/components/language-switch";
 import { removeThisDevice } from "@/components/notifications";
 import { OrganizationSubmenu } from "@/components/organization-switch";
@@ -69,10 +70,12 @@ export function UserMenuItems({
           <DropdownMenuSeparator />
         </>
       )}
-      <DropdownMenuItem onClick={onPickColors}>
-        <Palette />
-        {t.colors}
-      </DropdownMenuItem>
+      {themePickerEnabled && (
+        <DropdownMenuItem onClick={onPickColors}>
+          <Palette />
+          {t.colors}
+        </DropdownMenuItem>
+      )}
       <LanguageSubmenu />
       <DropdownMenuItem render={<Link href="/settings" />}>
         <Settings />

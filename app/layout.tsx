@@ -7,7 +7,13 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Providers } from "@/components/providers";
 import { getDictionary, getLocale } from "@/lib/dictionary";
-import { themeBackground, themeCookie, themeScript } from "@/lib/theme";
+import {
+  defaultBackground,
+  themeBackground,
+  themeCookie,
+  themePickerEnabled,
+  themeScript,
+} from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -31,6 +37,7 @@ export const metadata: Metadata = {
 
 /** Colors the browser and installed-app status bar like the picked theme. */
 export async function generateViewport(): Promise<Viewport> {
+  if (!themePickerEnabled) return { themeColor: defaultBackground };
   const theme = (await cookies()).get(themeCookie)?.value;
   return { themeColor: themeBackground(theme) };
 }
@@ -59,8 +66,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <head>
-        {/* Applies the theme picked here or on the website before first paint (see lib/theme/). */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Applies the theme picked here or on the website before first paint; off in production (see lib/theme/). */}
+        {themePickerEnabled && (
+          <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        )}
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <Providers session={session} locale={locale} dictionary={dictionary}>

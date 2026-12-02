@@ -148,6 +148,7 @@
     "reset": "Reset to default",
     "presetsLabel": "Presets",
     "presets": {
+      "nocturne": "Nocturne",
       "amethyst": "Amethyst",
       "violet": "Violet",
       "royal": "Royal",

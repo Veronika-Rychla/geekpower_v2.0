@@ -7,12 +7,16 @@
 // The cookie itself is written by lib/shared-cookie.ts. Preset and color
 // names are translated in messages/*.json (`theme`).
 //
+// In production the picker is hidden and the cookie is ignored (see
+// themePickerEnabled), on both sites.
+//
 // The defaults live in app/globals.css as `--theme-*` variables. A saved theme
 // overrides them inline on <html>, and the shadcn tokens are derived from them.
 
 export {
   themeCookie,
   themeColors,
+  themePickerEnabled,
   defaultBackground,
   type ThemeColor,
   type ThemeColors,

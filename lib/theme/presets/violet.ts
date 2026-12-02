@@ -2,6 +2,15 @@ import type { ThemeColors } from "../constants";
 
 /** Muted violets and blues. */
 export const violetPresets = {
+  // The default before Iris.
+  nocturne: {
+    bg: "#161826",
+    surface: "#232532",
+    text: "#e9e9ed",
+    accent: "#9184d9",
+    neutral: "#9397ab",
+    "section-glow": "#353b80",
+  },
   amethyst: {
     bg: "#17121f",
     surface: "#221a2e",
