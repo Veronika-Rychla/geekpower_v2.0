@@ -15,7 +15,9 @@ import { InstallAppDialog } from "@/components/install-app";
 import { LanguageButton } from "@/components/language-switch";
 import { KeepPushCurrent } from "@/components/notifications";
 import { ThemePicker, ThemePickerButton } from "@/components/theme-picker";
+import { ReportBugDialog } from "@/components/bug-reports/report-bug-dialog";
 import { themePickerEnabled } from "@/lib/theme";
+import { hasAdminAccess } from "@/lib/utils";
 import type { UserMenuProps } from "./types";
 import { UserMenuItems } from "./user-menu-items";
 
@@ -29,6 +31,7 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [themeOpen, setThemeOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   // What an item opens (the color picker, a dialog) waits until the menu has
   // finished closing, so the menu handing focus back to its trigger doesn't
   // close it again.
@@ -81,6 +84,13 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
             onShowInstallSteps={() => {
               afterClose.current = () => setInstallOpen(true);
             }}
+            onReportBug={
+              hasAdminAccess(session.user.role)
+                ? null
+                : () => {
+                    afterClose.current = () => setReportOpen(true);
+                  }
+            }
           />
         </DropdownMenuContent>
       </DropdownMenu>
@@ -93,6 +103,7 @@ export function UserMenu({ organization, organizations }: UserMenuProps) {
         />
       )}
       <InstallAppDialog open={installOpen} onOpenChange={setInstallOpen} />
+      <ReportBugDialog open={reportOpen} onOpenChange={setReportOpen} />
     </>
   );
 }

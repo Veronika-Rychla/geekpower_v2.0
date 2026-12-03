@@ -1,6 +1,8 @@
 import "server-only";
 
 import { sql } from "@/app/database";
+import type { Role } from "@/lib/types";
+import { hasAdminAccess } from "@/lib/utils";
 import { teacherEvents, type NotificationSetting } from "./events";
 
 /**
@@ -12,7 +14,7 @@ export async function getNotificationSettings(
 ): Promise<NotificationSetting[]> {
   const [[org], saved] = await Promise.all([
     sql`
-      SELECT o.is_main FROM users u
+      SELECT o.is_main, u.role FROM users u
       JOIN organizations o ON o.guid = u.organization_guid
       WHERE u.guid = ${userGuid}
     `,
@@ -21,7 +23,10 @@ export async function getNotificationSettings(
   const choices = new Map(
     saved.map((row) => [row.event as string, row.enabled as boolean]),
   );
-  return teacherEvents(org?.is_main === true).map((event) => ({
+  return teacherEvents(
+    org?.is_main === true,
+    hasAdminAccess(org?.role as Role | undefined),
+  ).map((event) => ({
     event,
     enabled: choices.get(event) ?? true,
   }));

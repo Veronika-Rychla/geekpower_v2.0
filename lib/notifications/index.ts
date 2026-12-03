@@ -4,6 +4,7 @@ export {
   type NotificationSetting,
   type TeacherNotificationEvent,
 } from "./events";
+export { notifyBugReported } from "./notify/bug-report";
 export { notifyLessonUnlocked } from "./notify/lesson-unlocked";
 export { notifySectionCompleted } from "./notify/section-completed";
 export { notifyBookingRequest, notifyContactMessage } from "./notify/website";

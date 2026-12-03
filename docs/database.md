@@ -7,7 +7,7 @@ code: [scripts/docs-db/, db/, lib/types/]
 
 # Database schema
 
-Generated from the Neon database on 2026-12-01 by `npm run docs:db` (`scripts/docs-db/`). Don't edit it by hand: run it again after changing the schema.
+Generated from the Neon database on 2026-12-03 by `npm run docs:db` (`scripts/docs-db/`). Don't edit it by hand: run it again after changing the schema.
 
 Each diagram shows one area's tables with their columns (PK primary key, FK foreign key, UK unique), plus the tables they point at. `}o--||` means many rows point at one; `o|` means the link may be empty. Almost every table also points at `organizations`; those links are drawn only in the first diagram (see [data-layer](data-layer.md) and [organizations](organizations.md)).
 
@@ -133,16 +133,16 @@ erDiagram
   content_lessons }o--|| content_courses : "course_guid, organization_guid"
   content_sublessons }o--o| users : "updated_by"
   content_sublessons }o--|| content_lessons : "lesson_guid"
-  content_sublesson_versions }o--|| content_sublessons : "sublesson_guid"
   content_sublesson_versions }o--o| users : "saved_by"
+  content_sublesson_versions }o--|| content_sublessons : "sublesson_guid"
   progress_courses }o--|| users : "user_guid"
-  progress_courses }o--|| content_courses : "course_guid"
   progress_courses }o--o| users : "unlocked_by"
-  progress_lessons }o--o| users : "unlocked_by"
+  progress_courses }o--|| content_courses : "course_guid"
   progress_lessons }o--|| users : "user_guid"
   progress_lessons }o--|| content_lessons : "lesson_guid"
-  progress_sublessons }o--|| content_sublessons : "sublesson_guid"
+  progress_lessons }o--o| users : "unlocked_by"
   progress_sublessons }o--|| users : "user_guid"
+  progress_sublessons }o--|| content_sublessons : "sublesson_guid"
   progress_interactions }o--|| users : "user_guid"
   progress_interactions }o--|| content_sublessons : "sublesson_guid"
 ```
@@ -185,8 +185,8 @@ erDiagram
   }
   content_extra_sections }o--|| content_extras : "extra_guid"
   content_extra_sections }o--o| users : "updated_by"
-  content_extra_section_versions }o--|| content_extra_sections : "section_guid"
   content_extra_section_versions }o--o| users : "saved_by"
+  content_extra_section_versions }o--|| content_extra_sections : "section_guid"
 ```
 
 ## Dictionary
@@ -211,8 +211,8 @@ erDiagram
     _text categories
     _text czech_alternatives
   }
-  content_words }o--o| content_lessons : "lesson_guid"
   content_words }o--o| users : "updated_by"
+  content_words }o--o| content_lessons : "lesson_guid"
   content_lessons["content.lessons"]
 ```
 
@@ -288,4 +288,27 @@ erDiagram
   }
   push_subscriptions }o--|| users : "user_guid"
   notification_preferences }o--|| users : "user_guid"
+```
+
+## Bug reports
+
+See [bug-reports](bug-reports.md).
+
+```mermaid
+erDiagram
+  bug_reports {
+    uuid guid PK
+    uuid reporter_guid FK "nullable"
+    uuid organization_guid FK
+    text title
+    text description
+    _text screenshots
+    text page_url "nullable"
+    text user_agent "nullable"
+    text status
+    text admin_note "nullable"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  bug_reports }o--o| users : "reporter_guid"
 ```

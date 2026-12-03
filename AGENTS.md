@@ -97,6 +97,7 @@ How each feature works is documented in `docs/`, one Markdown file per feature (
 | `docs/bookings.md`            | bookings, availability, the booking API                                        |
 | `docs/emails.md`              | anything in `lib/email/` (it has the table of every email)                     |
 | `docs/notifications.md`       | push notifications                                                             |
+| `docs/bug-reports.md`         | bug reports (`/bug-reports`, the "Report a bug" dialog)                        |
 | `docs/pwa.md`                 | manifest, icons, `public/sw.js`, "Install app"                                 |
 | `docs/blog.md`                | blog, the Markdown editor, Cloudinary uploads                                  |
 | `docs/public-api.md`          | `lib/public-api.ts`, `lib/rate-limit.ts`, any route the website calls          |

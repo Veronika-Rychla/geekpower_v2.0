@@ -14,7 +14,7 @@ export interface Recipient {
 /**
  * The devices of everyone who should get this event: active users in its audience who
  * haven't switched it off. `targetGuid` is the org for "orgTeachers", the student for
- * "student", and null for "mainTeachers".
+ * "student", and null for "mainTeachers" and "admins".
  */
 export async function getRecipients(
   event: NotificationEvent,
@@ -30,6 +30,7 @@ export async function getRecipients(
     WHERE u.status = 'Active' AND COALESCE(p.enabled, true)
       AND CASE ${audience}::text
         WHEN 'mainTeachers' THEN u.role IN ('Admin', 'Teacher') AND o.is_main
+        WHEN 'admins' THEN u.role = 'Admin'
         WHEN 'orgTeachers' THEN u.role IN ('Admin', 'Teacher') AND o.guid = ${targetGuid}::uuid
         ELSE u.role = 'User' AND u.guid = ${targetGuid}::uuid
       END

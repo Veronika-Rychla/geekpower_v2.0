@@ -34,6 +34,6 @@ The public JSON API in `app/api/blog/` serves the main org's posts to the separa
 
 ## Images
 
-Images (blog and lessons) are uploaded from the browser straight to Cloudinary, with parameters signed by the `createImageUpload(folder)` action (`lib/cloudinary.ts`). The Markdown stores the absolute Cloudinary URL.
+Images (blog and lessons) are uploaded from the browser straight to Cloudinary, with parameters signed by the `createImageUpload(folder)` action (`lib/cloudinary.ts`). The Markdown stores the absolute Cloudinary URL. Blog and lesson folders need a teacher; the `bug-reports` folder takes screenshots from any student or teacher (see [bug-reports](bug-reports.md)).
 
 Needs `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.

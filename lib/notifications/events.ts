@@ -6,9 +6,11 @@
  * "mainTeachers": teachers of the main org, which gets the website's forms.
  * "orgTeachers": teachers of the org it happened in.
  * "student": the one student it's about.
+ * "admins": every Admin, whichever org it happened in.
  * Admins count as teachers of their own org.
  */
-export type NotificationAudience = "mainTeachers" | "orgTeachers" | "student";
+export type NotificationAudience =
+  "mainTeachers" | "orgTeachers" | "student" | "admins";
 
 /** In the settings page's order. The keys are stored in the DB, so don't rename them. */
 export const NOTIFICATION_EVENTS = {
@@ -17,6 +19,7 @@ export const NOTIFICATION_EVENTS = {
   lesson_completed: "orgTeachers",
   sublesson_completed: "orgTeachers",
   lesson_unlocked: "student",
+  bug_reported: "admins",
 } as const satisfies Record<string, NotificationAudience>;
 
 export type NotificationEvent = keyof typeof NOTIFICATION_EVENTS;
@@ -33,16 +36,18 @@ export interface NotificationSetting {
   enabled: boolean;
 }
 
-/** The events a teacher of the main org, or of another one, can get. */
+/** The events a teacher (or Admin) of the main org, or of another one, can get. */
 export function teacherEvents(
   isMainOrganization: boolean,
+  isAdmin: boolean,
 ): TeacherNotificationEvent[] {
   const events = Object.keys(NOTIFICATION_EVENTS) as NotificationEvent[];
   return events.filter((event): event is TeacherNotificationEvent => {
     const audience = NOTIFICATION_EVENTS[event];
     return (
       audience === "orgTeachers" ||
-      (isMainOrganization && audience === "mainTeachers")
+      (isMainOrganization && audience === "mainTeachers") ||
+      (isAdmin && audience === "admins")
     );
   });
 }
