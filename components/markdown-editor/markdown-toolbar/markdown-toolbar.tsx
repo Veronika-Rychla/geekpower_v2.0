@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode, RefObject } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { ImageIcon, SquarePlay } from "lucide-react";
 
 import { Separator } from "@/components/ui/separator";
 import { useDictionary } from "@/components/i18n-provider";
+import { MdThemePicker } from "@/components/markdown-editor/md-theme-picker";
 import { FORMAT_ACTIONS, type ToolbarAction } from "./constants";
 import { ToolbarButton } from "./toolbar-button";
 import { useYoutubeInsert } from "./use-youtube-insert";
@@ -25,6 +26,8 @@ export function MarkdownToolbar({
   const dictionary = useDictionary();
   const t = dictionary.markdownEditor;
   const youtube = useYoutubeInsert(textareaRef);
+  // The color picker opens under the whole toolbar, over the text, not the preview
+  const toolbarRef = useRef<HTMLDivElement>(null);
 
   function run(action: ToolbarAction) {
     if (textareaRef.current) {
@@ -33,7 +36,10 @@ export function MarkdownToolbar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-input p-1">
+    <div
+      ref={toolbarRef}
+      className="flex flex-wrap items-center gap-0.5 border-b border-input p-1"
+    >
       {FORMAT_ACTIONS.map((group, i) => (
         <div key={i} className="flex items-center gap-0.5">
           {i > 0 && (
@@ -64,6 +70,9 @@ export function MarkdownToolbar({
         onClick={() => youtube.openYoutube(true)}
       />
       {children}
+      <span className="ml-auto">
+        <MdThemePicker anchor={toolbarRef} />
+      </span>
 
       <YoutubeDialog textareaRef={textareaRef} {...youtube} />
     </div>

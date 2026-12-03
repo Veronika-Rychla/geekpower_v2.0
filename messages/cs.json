@@ -512,6 +512,45 @@
       "insert": "Vložit"
     }
   },
+  "mdTheme": {
+    "button": "Barvy Markdownu",
+    "title": "Barvy Markdownu",
+    "intro": "Barvy nadpisů, odkazů a dalších značek v lekcích, Extras a článcích blogu. Hned se ukážou v náhledu a uloží se v tomto prohlížeči.",
+    "apply": "Použít",
+    "cancel": "Zrušit",
+    "reset": "Obnovit výchozí",
+    "presetsLabel": "Předvolby",
+    "presets": {
+      "spectrum": "Spektrum",
+      "neon": "Neon",
+      "aurora": "Polární záře",
+      "synthwave": "Synthwave",
+      "tonal": "Tónová",
+      "pastel": "Pastelová",
+      "moonlight": "Měsíční svit",
+      "amethyst": "Ametyst",
+      "ocean": "Oceán",
+      "sage": "Šalvěj",
+      "sakura": "Sakura",
+      "glacier": "Ledovec",
+      "candy": "Bonbón",
+      "terminal": "Terminál",
+      "golden": "Zlatá"
+    },
+    "colors": {
+      "h1": "Nadpis #",
+      "h2": "Nadpis ##",
+      "h3": "Nadpis ###",
+      "h4": "Nadpis ####",
+      "link": "Odkaz",
+      "strong": "Tučně",
+      "em": "Kurzíva",
+      "code": "Kód v textu",
+      "quote": "Citace",
+      "marker": "Odrážky a čára citace",
+      "highlight": "Zvýraznění =="
+    }
+  },
   "courses": {
     "title": "Kurzy",
     "none": "Zatím žádné kurzy.",

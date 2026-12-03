@@ -2,11 +2,11 @@
  * Styles for rendered Markdown (lessons and blog). Shared with the public
  * website together with components/blog/markdown/, so keep it self-contained:
  * it only relies on the shadcn theme variables (--primary, --border, --muted,
- * --radius-lg).
+ * --radius-lg) and the --md-* colors defined below.
  */
 @layer components {
   .flexible-marker {
-    background-color: color-mix(in oklch, var(--primary), transparent 80%);
+    background-color: color-mix(in oklch, var(--md-highlight), transparent 75%);
     color: inherit;
     border-radius: 0.2em;
     padding: 0 0.2em;
@@ -47,4 +47,69 @@
     border: 0;
     border-radius: var(--radius-lg);
   }
+}
+
+/*
+ * Markdown colors: each element gets its own color, tuned to the Iris theme
+ * ("spectrum" from lib/md-theme/presets/ on a dark ground, "daylight" on a
+ * light one). The picker in the Markdown editor overrides them inline on
+ * <html>, in production too. Unlayered, so they beat the typography
+ * plugin's `prose` colors; `.not-prose` (quiz cards…) keeps the UI colors.
+ */
+:root {
+  --md-h1: #4f46c8;
+  --md-h2: #b0306f;
+  --md-h3: #0f7a5f;
+  --md-h4: #2f5fb3;
+  --md-link: #0a77a8;
+  --md-strong: #7a5200;
+  --md-em: #5b3fa8;
+  --md-code: #3f7a12;
+  --md-quote: #5a5f7a;
+  --md-marker: #6a63d8;
+  --md-highlight: #8e88f0;
+}
+
+.dark {
+  --md-h1: #b3adff;
+  --md-h2: #f5a3d0;
+  --md-h3: #7fe0c4;
+  --md-h4: #9fc3ff;
+  --md-link: #67d4f5;
+  --md-strong: #f7d774;
+  --md-em: #d6c8ff;
+  --md-code: #b9e88a;
+  --md-quote: #b7bbd9;
+  --md-marker: #8e88f0;
+  --md-highlight: #8e88f0;
+}
+
+.prose {
+  --tw-prose-links: var(--md-link);
+  --tw-prose-bold: var(--md-strong);
+  --tw-prose-code: var(--md-code);
+  --tw-prose-quotes: var(--md-quote);
+  --tw-prose-quote-borders: var(--md-marker);
+  --tw-prose-bullets: var(--md-marker);
+  --tw-prose-counters: var(--md-marker);
+}
+
+.prose :where(h1):not(:where(.not-prose, .not-prose *)) {
+  color: var(--md-h1);
+}
+
+.prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+  color: var(--md-h2);
+}
+
+.prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+  color: var(--md-h3);
+}
+
+.prose :where(h4, h5, h6):not(:where(.not-prose, .not-prose *)) {
+  color: var(--md-h4);
+}
+
+.prose :where(em):not(:where(.not-prose, .not-prose *)) {
+  color: var(--md-em);
 }

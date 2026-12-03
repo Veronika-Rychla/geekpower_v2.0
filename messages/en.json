@@ -512,6 +512,45 @@
       "insert": "Insert"
     }
   },
+  "mdTheme": {
+    "button": "Markdown colors",
+    "title": "Markdown colors",
+    "intro": "Colors of headings, links and other marks in lessons, Extras and blog posts. They preview live and are saved in this browser.",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "reset": "Reset to default",
+    "presetsLabel": "Presets",
+    "presets": {
+      "spectrum": "Spectrum",
+      "neon": "Neon",
+      "aurora": "Aurora",
+      "synthwave": "Synthwave",
+      "tonal": "Tonal",
+      "pastel": "Pastel",
+      "moonlight": "Moonlight",
+      "amethyst": "Amethyst",
+      "ocean": "Ocean",
+      "sage": "Sage",
+      "sakura": "Sakura",
+      "glacier": "Glacier",
+      "candy": "Candy",
+      "terminal": "Terminal",
+      "golden": "Golden"
+    },
+    "colors": {
+      "h1": "Heading #",
+      "h2": "Heading ##",
+      "h3": "Heading ###",
+      "h4": "Heading ####",
+      "link": "Link",
+      "strong": "Bold",
+      "em": "Italic",
+      "code": "Inline code",
+      "quote": "Quote",
+      "marker": "Bullets & quote line",
+      "highlight": "Highlight =="
+    }
+  },
   "courses": {
     "title": "Courses",
     "none": "No courses yet.",

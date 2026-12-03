@@ -9,6 +9,7 @@ code:
     components/blog/editor/,
     components/blog/markdown/,
     components/markdown-editor/,
+    lib/md-theme/,
     lib/cloudinary.ts,
     lib/blog.ts,
     app/markdown.css,
@@ -31,6 +32,12 @@ The public JSON API in `app/api/blog/` serves the main org's posts to the separa
 ## Markdown editor
 
 `components/markdown-editor/` (toolbar, textarea with Cloudinary image upload, write/preview tabs) is shared by the blog and section (lesson and Extra) editors.
+
+## Markdown colors
+
+Rendered Markdown (lessons, Extras, blog, inside `.prose`) colors each element on its own: headings `#` to `####`, links, bold, italic, inline code, quotes, list bullets and `==highlight==`. The colors are `--md-*` variables in `app/markdown.css`: "spectrum" (hues picked around the Iris accent, none orange, which marks admin-only UI) on a dark ground and "daylight" on a light one. The rules there are unlayered so they beat the typography plugin's `prose` colors; anything under `.not-prose` keeps the UI colors.
+
+The palette button at the right end of the editor toolbar (`components/markdown-editor/md-theme-picker/`) opens a picker with 15 presets for the dark Iris ground (`lib/md-theme/presets/`) and a color per element. It opens under the toolbar, over the text, so the preview beside it stays visible and shows the colors live. Apply saves them in the `gp-md-theme` cookie (per browser) and an inline `<head>` script (`mdThemeScript`) applies them before first paint. Unlike the site theme picker it works in production too. The public website copies `app/markdown.css`, so it only gets the defaults.
 
 ## Images
 

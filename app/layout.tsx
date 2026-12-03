@@ -14,6 +14,7 @@ import {
   themePickerEnabled,
   themeScript,
 } from "@/lib/theme";
+import { mdThemeScript } from "@/lib/md-theme";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -70,6 +71,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {themePickerEnabled && (
           <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         )}
+        {/* Applies the picked Markdown colors before first paint, in production too (see lib/md-theme/). */}
+        <script dangerouslySetInnerHTML={{ __html: mdThemeScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <Providers session={session} locale={locale} dictionary={dictionary}>

@@ -130,3 +130,7 @@ No test framework is configured yet. Verify changes with `npm run lint` and `npm
 - The docs and diagrams in `docs/` match the change (see Architecture), or nothing they describe changed.
 
 <!-- `npm run lint && npm run typecheck && npm test` all pass. -->
+
+## General
+
+- answer concisely.
