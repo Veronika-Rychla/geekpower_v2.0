@@ -9,6 +9,7 @@ code:
     lib/actions/,
     lib/guards.ts,
     app/database/index.ts,
+    lib/db/,
     lib/email/,
     lib/notifications/,
     lib/public-api.ts,
@@ -66,7 +67,7 @@ flowchart TB
   guards["lib/guards.ts<br/>user, role and org, read from the DB"]
   reads["Reads<br/>lib/data.ts, lib/lessons/, lib/extras/, …"]
   mdx["lib/mdx/lesson-mdx.ts<br/>compiles and checks sections"]
-  db[("app/database: sql<br/>Neon")]
+  db[("app/database: db (Drizzle)<br/>lib/db/schema<br/>Neon")]
 
   after["after the response: after()"]
   email["lib/email<br/>catalog → builder → transport"]

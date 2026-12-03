@@ -51,7 +51,7 @@ const FRONTMATTER = `---
 title: Database schema
 summary: Diagrams of every table, column and foreign key, generated from the Neon database.
 related: [data-layer, organizations, courses-and-lessons, extras]
-code: [scripts/docs-db/, db/, lib/types/]
+code: [scripts/docs-db/, db/, lib/db/schema/]
 ---`;
 
 /** The whole docs/database.md. */

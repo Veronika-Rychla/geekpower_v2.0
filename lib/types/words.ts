@@ -34,26 +34,6 @@ export const WORD_DEFINITION_MAX_LENGTH = 2000;
 export const WORD_EXAMPLES_MAX_COUNT = 20;
 export const WORD_EXAMPLE_MAX_LENGTH = 500;
 
-// content.words: the org's dictionary of IT terms (/dictionary).
-// The values of categories and part_of_speech are checked by the server actions, not the DB, so the lists can grow in code.
-// INDEX (organization_guid, lower(english))
-export interface ContentWord {
-  guid: string; // default gen_random_uuid()
-  organization_guid: string; // FK organizations ON DELETE RESTRICT
-  english: string; // 1–200 chars
-  czech: string; // 1–200 chars; the main translation
-  czech_alternatives: string[]; // other Czech translations, up to 10 of 1–200 chars; default '{}'
-  pronunciation: string; // IPA transcript, up to 200 chars; default ''
-  definition: string; // plain text, up to 2000 chars; default ''
-  examples: string[]; // example sentences, up to 20 of up to 500 chars; default '{}'
-  lesson_guid: string | null; // FK content.lessons ON DELETE SET NULL; null = dictionary only
-  categories: WordCategory[]; // the fields of IT it belongs to, at least one
-  part_of_speech: PartOfSpeech;
-  created_at: Date; // timestamptz
-  updated_at: Date | null; // timestamptz
-  updated_by: string | null; // FK users ON DELETE SET NULL; who created or last edited it
-}
-
 /** A word as the page shows it. */
 export interface WordView {
   guid: string;

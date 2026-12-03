@@ -55,15 +55,13 @@ async function fetchWithRetry(
 // Every query goes over HTTP through this fetch (the body is a string, so it can be resent)
 neonConfig.fetchFunction = fetchWithRetry;
 
-export const sql = neon(process.env.DATABASE_URL);
-
 /**
  * Drizzle over the same Neon HTTP client. This driver has no interactive transactions
  * (`db.transaction` throws): write several statements atomically with `db.batch([...])`,
  * which runs them as one transaction (see docs/data-layer.md). Set DB_LOG=1 to print every query.
  */
 export const db = drizzle({
-  client: sql,
+  client: neon(process.env.DATABASE_URL),
   schema,
   logger: process.env.DB_LOG === "1",
 });

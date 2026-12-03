@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Stack
 
-React 19, TypeScript strict, Next.js 16 (App Router) as fullstack app connected to Neon DB. Auth via NextAuth v5 (credentials + JWT), email via Resend, styling with Tailwind v4 + shadcn (Base UI primitives).
+React 19, TypeScript strict, Next.js 16 (App Router) as fullstack app connected to Neon DB through Drizzle ORM. Auth via NextAuth v5 (credentials + JWT), email via Resend, styling with Tailwind v4 + shadcn (Base UI primitives).
 <!-- Vitest + Testing Library, -->
 
 ## Commands
@@ -23,6 +23,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as fullstack app connected 
 - `npx tsc --noEmit`: type check only
 - `npx prettier --write <path>`: format
 - `npm run docs:db`: regenerate `docs/database.md` from the Neon schema (read-only)
+- `npm run db:pull`: read the Neon schema into `.drizzle-pull/` (gitignored) to compare with `lib/db/schema/` (read-only)
 
 Required env (`.env`): `DATABASE_URL`, `AUTH_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (info@: accounts and passwords; the app can also send from any address on its domain), `RESEND_WEBSITE_FROM_EMAIL` (veronika@: sends what website visitors get from a person and receives new contact messages and bookings; without it those go from `RESEND_FROM_EMAIL` and nobody is emailed), `EMAIL_REDIRECT_TO` (optional, never in production: every email goes to this address instead, its real recipient in the subject), `APP_URL` (used to build links in emails), `WEBSITE_URL` (the public website, for the "pick another time" link in booking emails; defaults to https://geekpower.cz), `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (blog and lesson image uploads), `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (push notifications; none are sent without them, and the public key is read at build time), `PUBLIC_API_ALLOWED_ORIGINS` (comma-separated origins allowed to call the public API from a browser).
 
@@ -89,7 +90,7 @@ How each feature works is documented in `docs/`, one Markdown file per feature (
 | `docs/organizations.md`       | roles, orgs, the main org, `lib/guards.ts`, `/admin`                           |
 | `docs/auth.md`                | `auth.ts`, `proxy.ts`, accounts, invites, password flows                       |
 | `docs/i18n.md`                | locale, `messages/`, the language switch                                       |
-| `docs/data-layer.md`          | SQL, tables, `lib/types/`, `db/`, where reads and actions live                 |
+| `docs/data-layer.md`          | Drizzle, `lib/db/`, tables, `lib/types/`, `db/`, where reads and actions live  |
 | `docs/courses-and-lessons.md` | courses, lessons, sections, unlocking, versions, ordering, the lesson editor   |
 | `docs/extras.md`              | Extras                                                                         |
 | `docs/dictionary.md`          | `/dictionary`, words (`lib/words.ts`, `components/words/`)                     |
@@ -107,8 +108,8 @@ Rules that hold everywhere, even when you don't open a doc:
 
 - **Every query a teacher or student triggers filters by `user.organizationGuid`** from `getCurrentUser()`/`require*()` in `lib/guards.ts`; a row outside it is "Not found".
 - All mutations are server actions in `lib/actions/`, imported from `@/lib/actions`; each checks the session/role itself and calls `revalidatePath`.
-- **One user action is one atomic write.** When it changes several rows or tables, do it in one SQL statement (a CTE, `UPDATE … FROM`) or `sql.transaction([...])`, never as consecutive `await sql` calls, and never as two server actions the client calls one after the other: a failure between them leaves half a change. The Neon driver can't keep a transaction open across awaits, so do the work in between (hashing, compiling) before the write. Emails and push notifications can't be rolled back, so send them after it commits (`after()`). Put a check that guards a write into the write's `WHERE`, not a separate `SELECT` before it. See `docs/data-layer.md`.
-- The schema exists only in Neon (no migrations in the repo); `lib/types/` documents the tables.
+- **One user action is one atomic write.** When it changes several rows or tables, do it in one statement (a CTE, `UPDATE … FROM`) or `db.batch([...])`, never as consecutive `await db…` calls, and never as two server actions the client calls one after the other: a failure between them leaves half a change. The Neon driver can't keep a transaction open across awaits, so do the work in between (hashing, compiling) before the write. Emails and push notifications can't be rolled back, so send them after it commits (`after()`). Put a check that guards a write into the write's `WHERE`, not a separate `SELECT` before it. See `docs/data-layer.md`.
+- All queries go through Drizzle (`db` from `@/app/database`, tables from `@/lib/db/schema`). The schema exists only in Neon (no migrations in the repo): change it with SQL in `db/`, then update `lib/db/schema/` to match. Never run `drizzle-kit push` or `migrate`.
 - Extras are kept apart from lessons on purpose: never merge them into the lesson tables. A change to how sections are saved goes in both `lib/actions/lessons/` and `lib/actions/extras/`.
 - Anything that shows fetched data must handle all four states: loading, success, success with an empty dataset, and error. A failed fetch must never break the whole page; only the part that needs the data degrades (hidden, or a short message).
 - Every section compile goes through `lib/mdx/lesson-mdx.ts`.

@@ -32,7 +32,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 | [organizations](organizations.md)             | Roles, orgs, the main org, org scoping of every query           |
 | [auth](auth.md)                               | Sign-in, routing, invites, set/forgot/change password           |
 | [i18n](i18n.md)                               | Czech/English UI, where the locale comes from                   |
-| [data-layer](data-layer.md)                   | Neon, raw SQL, tables, where reads and actions live             |
+| [data-layer](data-layer.md)                   | Neon, Drizzle, tables, where reads and actions live             |
 | [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering       |
 | [extras](extras.md)                           | Topics outside courses, kept apart from lessons                 |
 | [dictionary](dictionary.md)                   | The IT vocabulary at /dictionary, search and filters            |

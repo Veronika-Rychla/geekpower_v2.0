@@ -1,7 +1,7 @@
 /**
  * A `timestamptz` value from the database as ISO 8601, or null for anything else (e.g. NULL).
- * Drizzle's columns give a `Date`. Raw queries give Postgres text ("2026-12-03 10:00:00.123+00"):
- * Drizzle's Neon driver makes the Neon client skip parsing dates for every query.
+ * Drizzle's columns give a `Date`; a `sql`` field without `.mapWith(column)` gives Postgres text
+ * ("2026-12-03 10:00:00.123+00"), since Drizzle's Neon driver turns off the client's date parsing.
  */
 export function toIsoOrNull(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString();
