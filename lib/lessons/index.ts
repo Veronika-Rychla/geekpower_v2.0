@@ -19,13 +19,11 @@ export type {
 } from "./types";
 export { getInteractions } from "./progress";
 export { getCourses, getCourse } from "./courses";
+export { getLessons, getLesson, getSublessonBody } from "./access";
 export {
-  getLessons,
-  getLesson,
-  getSublessonBody,
   type AccessibleSublesson,
   getAccessibleSublesson,
-} from "./access";
+} from "./accessible-sublesson";
 export {
   type LessonSummary,
   getLessonSummary,

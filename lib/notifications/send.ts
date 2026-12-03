@@ -1,7 +1,9 @@
 import "server-only";
 
 import webpush from "web-push";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { pushSubscriptions } from "@/lib/db/schema";
 import type { Recipient } from "./recipients";
 
 /** What public/sw.js shows. `url` is the page a tap opens. */
@@ -44,7 +46,9 @@ export async function sendPush(
   } catch (error) {
     const status = error instanceof webpush.WebPushError && error.statusCode;
     if (status && [401, 403, 404, 410].includes(status)) {
-      await sql`DELETE FROM push_subscriptions WHERE endpoint = ${endpoint}`;
+      await db
+        .delete(pushSubscriptions)
+        .where(eq(pushSubscriptions.endpoint, endpoint));
       return;
     }
     console.error("[notifications] push failed", error);

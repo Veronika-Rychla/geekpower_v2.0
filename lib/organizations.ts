@@ -1,6 +1,8 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { asc, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { organizations, users } from "@/lib/db/schema";
 import { isProtectedTeacher } from "@/lib/protected-teachers";
 
 /*
@@ -35,32 +37,32 @@ export interface TeacherSummary {
 
 /** Every org by name (the main one first), for pickers. */
 export async function getOrganizationOptions(): Promise<OrganizationOption[]> {
-  const rows =
-    await sql`SELECT guid, name FROM organizations ORDER BY is_main DESC, name`;
-  return rows.map((row) => ({
-    guid: row.guid as string,
-    name: row.name as string,
-  }));
+  return db
+    .select({ guid: organizations.guid, name: organizations.name })
+    .from(organizations)
+    .orderBy(desc(organizations.isMain), asc(organizations.name));
 }
+
+/** How many of the org's users have `role` (with the LEFT JOIN of users below). */
+const countRole = (role: "Teacher" | "User") =>
+  sql<number>`count(${users.guid}) FILTER (WHERE ${users.role} = ${role})`.mapWith(
+    Number,
+  );
 
 /** Every org with its teacher and student counts. */
 export async function getOrganizations(): Promise<OrganizationSummary[]> {
-  const rows = await sql`
-    SELECT o.guid, o.name, o.is_main,
-           COUNT(u.guid) FILTER (WHERE u.role = 'Teacher')::int AS teachers,
-           COUNT(u.guid) FILTER (WHERE u.role = 'User')::int AS students
-    FROM organizations o
-    LEFT JOIN users u ON u.organization_guid = o.guid
-    GROUP BY o.guid
-    ORDER BY o.is_main DESC, o.name
-  `;
-  return rows.map((row) => ({
-    guid: row.guid as string,
-    name: row.name as string,
-    isMain: row.is_main as boolean,
-    teacherCount: row.teachers as number,
-    studentCount: row.students as number,
-  }));
+  return db
+    .select({
+      guid: organizations.guid,
+      name: organizations.name,
+      isMain: organizations.isMain,
+      teacherCount: countRole("Teacher"),
+      studentCount: countRole("User"),
+    })
+    .from(organizations)
+    .leftJoin(users, eq(users.organizationGuid, organizations.guid))
+    .groupBy(organizations.guid)
+    .orderBy(desc(organizations.isMain), asc(organizations.name));
 }
 
 /** Orgs with no teacher (only students, or nobody), by name. */
@@ -75,23 +77,29 @@ export async function getOrganizationsWithoutTeacher(): Promise<
 
 /** Every teacher, in every org. */
 export async function getTeachers(): Promise<TeacherSummary[]> {
-  const rows = await sql`
-    SELECT u.guid, u.first_name, u.last_name, u.email, u.status, o.guid AS org_guid, o.name AS org_name,
-           u.password_hash IS NOT NULL AS has_password
-    FROM users u
-    JOIN organizations o ON o.guid = u.organization_guid
-    WHERE u.role = 'Teacher'
-    ORDER BY o.is_main DESC, o.name, u.first_name, u.last_name
-  `;
+  const rows = await db
+    .select({
+      guid: users.guid,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      email: users.email,
+      status: users.status,
+      hasPassword: isNotNull(users.passwordHash).mapWith(Boolean),
+      organizationGuid: organizations.guid,
+      organizationName: organizations.name,
+    })
+    .from(users)
+    .innerJoin(organizations, eq(organizations.guid, users.organizationGuid))
+    .where(eq(users.role, "Teacher"))
+    .orderBy(
+      desc(organizations.isMain),
+      asc(organizations.name),
+      asc(users.firstName),
+      asc(users.lastName),
+    );
   return rows.map((row) => ({
-    guid: row.guid as string,
-    firstName: row.first_name as string,
-    lastName: row.last_name as string,
-    email: row.email as string,
-    status: row.status as "Active" | "Inactive",
-    hasPassword: row.has_password as boolean,
-    organizationGuid: row.org_guid as string,
-    organizationName: row.org_name as string,
-    isProtected: isProtectedTeacher(row.guid as string),
+    ...row,
+    status: row.status as TeacherSummary["status"],
+    isProtected: isProtectedTeacher(row.guid),
   }));
 }

@@ -49,7 +49,7 @@ export async function requestPasswordReset(
     const token = await createPasswordResetToken(user.guid);
     await sendEmail("passwordReset", {
       to: user.email,
-      firstName: user.first_name,
+      firstName: user.firstName,
       token,
       locale: hasLocale(user.locale) ? user.locale : fallbackLocale,
     });

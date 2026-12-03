@@ -1,7 +1,9 @@
 import "server-only";
 
 import type { StudentCourseDetail } from "./types";
-import { sql } from "@/app/database";
+import { and, eq, isNotNull } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import {
   getUnlockedCourses,
   getUnlockedLessons,
@@ -25,12 +27,23 @@ export async function getStudentDetail(
   };
   courses: StudentCourseDetail[];
 } | null> {
-  const [student] = await sql`
-    SELECT guid, first_name, last_name, email, status,
-           password_hash IS NOT NULL AS has_password
-    FROM users
-    WHERE guid = ${studentGuid} AND role = 'User' AND organization_guid = ${organizationGuid}
-  `;
+  const [student] = await db
+    .select({
+      guid: users.guid,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      email: users.email,
+      status: users.status,
+      hasPassword: isNotNull(users.passwordHash).mapWith(Boolean),
+    })
+    .from(users)
+    .where(
+      and(
+        eq(users.guid, studentGuid),
+        eq(users.role, "User"),
+        eq(users.organizationGuid, organizationGuid),
+      ),
+    );
   if (!student) {
     return null;
   }
@@ -53,23 +66,8 @@ export async function getStudentDetail(
       })),
     }));
 
-  const row = student as {
-    guid: string;
-    first_name: string;
-    last_name: string;
-    email: string;
-    status: "Active" | "Inactive";
-    has_password: boolean;
-  };
   return {
-    student: {
-      guid: row.guid,
-      firstName: row.first_name,
-      lastName: row.last_name,
-      email: row.email,
-      status: row.status,
-      hasPassword: row.has_password,
-    },
+    student: { ...student, status: student.status as "Active" | "Inactive" },
     courses,
   };
 }

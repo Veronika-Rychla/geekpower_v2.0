@@ -1,6 +1,8 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { courses, lessons } from "@/lib/db/schema";
 import { deliver } from "../deliver";
 
 /** Tells a student about a lesson unlocked for them, if they can already open it. */
@@ -8,16 +10,22 @@ export async function notifyLessonUnlocked(
   studentGuid: string,
   lessonGuid: string,
 ) {
-  const [lesson] = await sql`
-    SELECT l.slug, l.title FROM content.lessons l
-    JOIN content.courses c ON c.guid = l.course_guid
-    WHERE l.guid = ${lessonGuid} AND NOT l.is_draft AND NOT c.is_draft
-  `;
+  const [lesson] = await db
+    .select({ slug: lessons.slug, title: lessons.title })
+    .from(lessons)
+    .innerJoin(courses, eq(courses.guid, lessons.courseGuid))
+    .where(
+      and(
+        eq(lessons.guid, lessonGuid),
+        eq(lessons.isDraft, false),
+        eq(courses.isDraft, false),
+      ),
+    );
   if (!lesson) return;
 
   await deliver("lesson_unlocked", studentGuid, (t) => ({
     title: t.lesson_unlocked.title,
-    body: lesson.title as string,
+    body: lesson.title,
     url: `/lessons/${lesson.slug}`,
   }));
 }

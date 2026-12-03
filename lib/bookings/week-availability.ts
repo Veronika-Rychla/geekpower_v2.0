@@ -1,7 +1,9 @@
 import "server-only";
 
-import type { Booking, BookingStatus } from "@/lib/types";
-import { sql } from "@/app/database";
+import { and, asc, eq, gt, gte, inArray, lt, sql } from "drizzle-orm";
+import type { Booking } from "@/lib/types";
+import { db } from "@/app/database";
+import { bookingAvailability, bookings } from "@/lib/db/schema";
 import { toIso } from "@/lib/dates";
 
 export interface WeekAvailability {
@@ -19,36 +21,55 @@ export async function getWeekAvailability(
   from: string,
   to: string,
 ): Promise<WeekAvailability> {
-  const [open, previous, bookings] = await Promise.all([
-    sql`
-      SELECT starts_at FROM booking_availability
-      WHERE organization_guid = ${organizationGuid} AND starts_at >= ${from}::timestamptz AND starts_at < ${to}::timestamptz
-      ORDER BY starts_at
-    `,
+  const cell = bookingAvailability;
+  const start = sql`${from}::timestamptz`;
+  const end = sql`${to}::timestamptz`;
+  const inOrg = eq(cell.organizationGuid, organizationGuid);
+  const [open, previous, active] = await Promise.all([
+    db
+      .select({ startsAt: cell.startsAt })
+      .from(cell)
+      .where(and(inOrg, gte(cell.startsAt, start), lt(cell.startsAt, end)))
+      .orderBy(asc(cell.startsAt)),
     // Shift by 7 calendar days in Prague time, so DST changes keep the wall-clock time
-    sql`
-      SELECT ((starts_at AT TIME ZONE 'Europe/Prague') + interval '7 days') AT TIME ZONE 'Europe/Prague' AS starts_at
-      FROM booking_availability
-      WHERE organization_guid = ${organizationGuid}
-        AND starts_at >= ${from}::timestamptz - interval '7 days' AND starts_at < ${to}::timestamptz - interval '7 days'
-      ORDER BY starts_at
-    `,
-    sql`
-      SELECT guid, starts_at, name, status FROM bookings
-      WHERE organization_guid = ${organizationGuid} AND status IN ('pending', 'confirmed')
-        AND starts_at > ${from}::timestamptz - interval '1 hour' AND starts_at < ${to}::timestamptz
-      ORDER BY starts_at
-    `,
+    db
+      .select({
+        startsAt:
+          sql`((${cell.startsAt} AT TIME ZONE 'Europe/Prague') + interval '7 days') AT TIME ZONE 'Europe/Prague'`.mapWith(
+            cell.startsAt,
+          ),
+      })
+      .from(cell)
+      .where(
+        and(
+          inOrg,
+          gte(cell.startsAt, sql`${start} - interval '7 days'`),
+          lt(cell.startsAt, sql`${end} - interval '7 days'`),
+        ),
+      )
+      .orderBy(asc(cell.startsAt)),
+    db
+      .select({
+        guid: bookings.guid,
+        startsAt: bookings.startsAt,
+        name: bookings.name,
+        status: bookings.status,
+      })
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.organizationGuid, organizationGuid),
+          inArray(bookings.status, ["pending", "confirmed"]),
+          gt(bookings.startsAt, sql`${start} - interval '1 hour'`),
+          lt(bookings.startsAt, end),
+        ),
+      )
+      .orderBy(asc(bookings.startsAt)),
   ]);
 
   return {
-    open: open.map((row) => toIso(row.starts_at)),
-    previousWeekOpen: previous.map((row) => toIso(row.starts_at)),
-    bookings: bookings.map((row) => ({
-      guid: row.guid as string,
-      startsAt: toIso(row.starts_at),
-      name: row.name as string,
-      status: row.status as BookingStatus,
-    })),
+    open: open.map((row) => toIso(row.startsAt)),
+    previousWeekOpen: previous.map((row) => toIso(row.startsAt)),
+    bookings: active.map((row) => ({ ...row, startsAt: toIso(row.startsAt) })),
   };
 }

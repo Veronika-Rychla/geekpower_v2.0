@@ -1,6 +1,9 @@
-import { sql } from "@/app/database";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { announcements, users } from "@/lib/db/schema";
+import { fullName } from "@/lib/db/queries";
 import { toIso, toIsoOrNull } from "@/lib/dates";
-import type { AnnouncementType, AnnouncementView } from "@/lib/types";
+import type { AnnouncementView } from "@/lib/types";
 
 const ANNOUNCEMENTS_LIMIT = 100;
 
@@ -8,22 +11,30 @@ const ANNOUNCEMENTS_LIMIT = 100;
 export async function getAnnouncements(
   organizationGuid: string,
 ): Promise<AnnouncementView[]> {
-  const rows = await sql`
-    SELECT a.guid, a.type, a.title, a.body, a.created_at, a.updated_at, u.first_name, u.last_name
-    FROM announcements a
-    JOIN users u ON u.guid = a.author_guid
-    WHERE a.organization_guid = ${organizationGuid}
-    ORDER BY a.created_at DESC
-    LIMIT ${ANNOUNCEMENTS_LIMIT}
-  `;
+  const rows = await db
+    .select({
+      guid: announcements.guid,
+      type: announcements.type,
+      title: announcements.title,
+      body: announcements.body,
+      createdAt: announcements.createdAt,
+      updatedAt: announcements.updatedAt,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    })
+    .from(announcements)
+    .innerJoin(users, eq(users.guid, announcements.authorGuid))
+    .where(eq(announcements.organizationGuid, organizationGuid))
+    .orderBy(desc(announcements.createdAt))
+    .limit(ANNOUNCEMENTS_LIMIT);
 
   return rows.map((row) => ({
-    guid: row.guid as string,
-    type: row.type as AnnouncementType,
-    title: row.title as string,
-    body: row.body as string,
-    authorName: `${row.first_name} ${row.last_name}`.trim(),
-    createdAt: toIso(row.created_at),
-    updatedAt: toIsoOrNull(row.updated_at),
+    guid: row.guid,
+    type: row.type,
+    title: row.title,
+    body: row.body,
+    authorName: fullName(row),
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIsoOrNull(row.updatedAt),
   }));
 }

@@ -22,7 +22,7 @@ function toSublessons(
     slug: row.slug,
     title: row.title,
     displayTitle: row.displayTitle,
-    isDraft: row.is_draft,
+    isDraft: row.isDraft,
     completedAt: completion.get(row.guid) ?? null,
   }));
 }
@@ -34,16 +34,16 @@ function toLessons(
   sublessonRows: SublessonRow[],
   completion: Completion,
 ): LessonMeta[] {
-  const own = rows.filter((row) => row.course_guid === course.guid);
+  const own = rows.filter((row) => row.courseGuid === course.guid);
   return withDisplayTitles(own).map((lesson) => ({
     course,
     guid: lesson.guid,
     slug: lesson.slug,
     title: lesson.title,
     displayTitle: lesson.displayTitle,
-    isDraft: lesson.is_draft,
+    isDraft: lesson.isDraft,
     sublessons: toSublessons(
-      sublessonRows.filter((row) => row.lesson_guid === lesson.guid),
+      sublessonRows.filter((row) => row.lessonGuid === lesson.guid),
       completion,
     ),
   }));
@@ -65,7 +65,7 @@ export async function loadCatalog(
     return {
       ...course,
       description: row.description,
-      isDraft: row.is_draft,
+      isDraft: row.isDraft,
       lessons: toLessons(course, lessonRows, sublessonRows, completion),
     };
   });

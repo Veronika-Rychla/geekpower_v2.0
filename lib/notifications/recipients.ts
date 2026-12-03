@@ -1,7 +1,18 @@
 import "server-only";
 
-import { sql } from "@/app/database";
-import { NOTIFICATION_EVENTS, type NotificationEvent } from "./events";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { db } from "@/app/database";
+import {
+  notificationPreferences,
+  organizations,
+  pushSubscriptions,
+  users,
+} from "@/lib/db/schema";
+import {
+  NOTIFICATION_EVENTS,
+  type NotificationAudience,
+  type NotificationEvent,
+} from "./events";
 
 export interface Recipient {
   userGuid: string;
@@ -9,6 +20,28 @@ export interface Recipient {
   endpoint: string;
   p256dh: string;
   auth: string;
+}
+
+/** Who is in the audience; `targetGuid` as in getRecipients. */
+function inAudience(
+  audience: NotificationAudience,
+  targetGuid: string | null,
+): SQL | undefined {
+  const teacher = inArray(users.role, ["Admin", "Teacher"]);
+  switch (audience) {
+    case "mainTeachers":
+      return and(teacher, eq(organizations.isMain, true));
+    case "admins":
+      return eq(users.role, "Admin");
+    case "orgTeachers":
+      return targetGuid === null
+        ? sql`false`
+        : and(teacher, eq(organizations.guid, targetGuid));
+    case "student":
+      return targetGuid === null
+        ? sql`false`
+        : and(eq(users.role, "User"), eq(users.guid, targetGuid));
+  }
 }
 
 /**
@@ -20,26 +53,29 @@ export async function getRecipients(
   event: NotificationEvent,
   targetGuid: string | null,
 ): Promise<Recipient[]> {
-  const audience = NOTIFICATION_EVENTS[event];
-  const rows = await sql`
-    SELECT u.guid, u.locale, s.endpoint, s.p256dh, s.auth
-    FROM push_subscriptions s
-    JOIN users u ON u.guid = s.user_guid
-    JOIN organizations o ON o.guid = u.organization_guid
-    LEFT JOIN notification_preferences p ON p.user_guid = u.guid AND p.event = ${event}
-    WHERE u.status = 'Active' AND COALESCE(p.enabled, true)
-      AND CASE ${audience}::text
-        WHEN 'mainTeachers' THEN u.role IN ('Admin', 'Teacher') AND o.is_main
-        WHEN 'admins' THEN u.role = 'Admin'
-        WHEN 'orgTeachers' THEN u.role IN ('Admin', 'Teacher') AND o.guid = ${targetGuid}::uuid
-        ELSE u.role = 'User' AND u.guid = ${targetGuid}::uuid
-      END
-  `;
-  return rows.map((row) => ({
-    userGuid: row.guid as string,
-    locale: row.locale as string | null,
-    endpoint: row.endpoint as string,
-    p256dh: row.p256dh as string,
-    auth: row.auth as string,
-  }));
+  return db
+    .select({
+      userGuid: users.guid,
+      locale: users.locale,
+      endpoint: pushSubscriptions.endpoint,
+      p256dh: pushSubscriptions.p256dh,
+      auth: pushSubscriptions.auth,
+    })
+    .from(pushSubscriptions)
+    .innerJoin(users, eq(users.guid, pushSubscriptions.userGuid))
+    .innerJoin(organizations, eq(organizations.guid, users.organizationGuid))
+    .leftJoin(
+      notificationPreferences,
+      and(
+        eq(notificationPreferences.userGuid, users.guid),
+        eq(notificationPreferences.event, event),
+      ),
+    )
+    .where(
+      and(
+        eq(users.status, "Active"),
+        sql`COALESCE(${notificationPreferences.enabled}, true)`,
+        inAudience(NOTIFICATION_EVENTS[event], targetGuid),
+      ),
+    );
 }

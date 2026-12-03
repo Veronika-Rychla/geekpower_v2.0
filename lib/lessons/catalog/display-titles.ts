@@ -7,7 +7,7 @@ export function withDisplayTitles<T extends ContentRow>(
   let number = 0;
   return rows.map((row) => ({
     ...row,
-    displayTitle: row.is_draft
+    displayTitle: row.isDraft
       ? row.title
       : `${String(++number).padStart(2, "0")} - ${row.title}`,
   }));
