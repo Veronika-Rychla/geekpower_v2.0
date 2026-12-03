@@ -3,6 +3,7 @@ import "server-only";
 import type { Booking } from "@/lib/types";
 import type { BookingFormInput } from "./form";
 import { sql } from "@/app/database";
+import { PG_EXCLUSION_VIOLATION, pgErrorCode } from "@/lib/db";
 import { BOOKING_MIN_NOTICE_HOURS } from "./constants";
 import { toBooking } from "./to-booking";
 
@@ -59,7 +60,7 @@ export async function createBooking(
       : { ok: false, error: "slot_taken" };
   } catch (error) {
     // exclusion_violation: an active booking overlaps this hour
-    if ((error as { code?: string }).code === "23P01") {
+    if (pgErrorCode(error) === PG_EXCLUSION_VIOLATION) {
       return { ok: false, error: "slot_taken" };
     }
     throw error;
