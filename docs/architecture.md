@@ -48,7 +48,7 @@ flowchart TB
 - People use the app in a browser or as the installed app ([pwa](pwa.md)). The service worker only shows push notifications.
 - The website has no database of its own: it reads and writes through the [public API](public-api.md). All of that data belongs to the main org ([organizations](organizations.md)).
 - The website sends no email: the app sends all of it through Resend ([emails](emails.md)).
-- Images go from the browser straight to Cloudinary. The app only signs the upload (`createImageUpload`), and the Markdown stores the Cloudinary URL ([blog](blog.md)).
+- Images go from the browser straight to Cloudinary. The app only signs the upload (`createImageUpload`), and the Markdown (or a bug report) stores the Cloudinary URL ([blog](blog.md), [bug-reports](bug-reports.md)).
 - The language and the color theme are cookies on the parent domain, so a choice on either site applies on both ([i18n](i18n.md), [design-system](design-system.md)).
 
 ## Inside the app

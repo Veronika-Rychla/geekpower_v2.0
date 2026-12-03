@@ -1,5 +1,6 @@
 import type {
   AnnouncementView,
+  BugReport,
   BlogMessage,
   ContactMessage,
 } from "@/lib/types";
@@ -13,6 +14,7 @@ import {
   BlogPostList,
   NewBlogPostLink,
 } from "@/components/blog/blog-post-list";
+import { BugReportsSection } from "@/components/bug-reports/bug-reports-section";
 import { ContactMessagesSection } from "@/components/contact/contact-messages-section";
 import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { NoTeacherSection } from "@/components/dashboard/no-teacher-section";
@@ -27,6 +29,8 @@ interface AdminDashboardProps {
   bookings: BookingsSectionProps | null;
   /** Orgs with no teacher; the warning section shows only when there are some. */
   organizationsWithoutTeacher: OrganizationOption[];
+  /** Open bug reports for their card; null when loading them failed. */
+  openBugs: { reports: BugReport[]; count: number } | null;
 }
 
 export async function AdminDashboard({
@@ -35,6 +39,7 @@ export async function AdminDashboard({
   contactMessages,
   bookings,
   organizationsWithoutTeacher,
+  openBugs,
 }: AdminDashboardProps) {
   const t = (await getDictionary()).dashboard;
 
@@ -56,6 +61,7 @@ export async function AdminDashboard({
         </DashboardSection>
         {bookings && <BookingsSection {...bookings} />}
         <ContactMessagesSection messages={contactMessages} canDelete />
+        <BugReportsSection openBugs={openBugs} />
       </div>
     </div>
   );

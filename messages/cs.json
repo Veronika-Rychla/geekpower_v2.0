@@ -42,7 +42,10 @@
     "settings": "Nastavení",
     "logOut": "Odhlásit se",
     "admin": "Administrace",
-    "docs": "Dokumentace"
+    "docs": "Dokumentace",
+    "reportBug": "Nahlásit chybu",
+    "myBugReports": "Moje nahlášené chyby",
+    "bugReports": "Nahlášené chyby"
   },
   "install": {
     "menuItem": "Nainstalovat aplikaci",
@@ -98,6 +101,10 @@
       "sublesson_completed": {
         "label": "Dokončené části",
         "description": "Student dokončí část lekce. Když tím dokončí celou lekci a máš zapnuté dokončené lekce, přijde ti jen oznámení o lekci."
+      },
+      "bug_reported": {
+        "label": "Nahlášené chyby",
+        "description": "Student nebo lektor nahlásí chybu."
       }
     },
     "push": {
@@ -119,6 +126,10 @@
       },
       "lesson_unlocked": {
         "title": "Máš odemčenou novou lekci"
+      },
+      "bug_reported": {
+        "title": "Nová nahlášená chyba",
+        "body": "{name}: {title}"
       }
     }
   },
@@ -796,7 +807,9 @@
     "categoryRequired": "Vyber aspoň jeden obor.",
     "alternativesTooMany": "Alternativ může být nejvýš {max}.",
     "protectedTeacher": "Tento učitel je chráněný: vždy zůstává aktivní v GeekPower.",
-    "unexpected": "Něco se pokazilo. Zkus to znovu."
+    "unexpected": "Něco se pokazilo. Zkus to znovu.",
+    "descriptionRequired": "Popis je povinný.",
+    "screenshotsTooMany": "Snímků obrazovky může být nejvýše {max}."
   },
   "admin": {
     "title": "Administrace",
@@ -898,5 +911,45 @@
     "related": "Související",
     "code": "Kód",
     "zoom": "Přiblížit nebo oddálit diagram"
+  },
+  "bugReports": {
+    "title": "Nahlášené chyby",
+    "myTitle": "Moje nahlášené chyby",
+    "dialogTitle": "Nahlásit chybu",
+    "dialogDescription": "Popište, co nefungovalo. Ke hlášení se přidá stránka, na které jste, a váš prohlížeč.",
+    "titleLabel": "Název",
+    "descriptionLabel": "Co se stalo?",
+    "descriptionPlaceholder": "Co jste udělali, co jste čekali a co se stalo místo toho?",
+    "screenshots": "Snímky obrazovky",
+    "addScreenshots": "Přidat snímky",
+    "screenshotsHint": "Až {max} obrázků (JPEG, PNG, WebP, GIF), každý nejvýše 10 MB.",
+    "removeScreenshot": "Odebrat snímek",
+    "screenshotAlt": "Snímek {number}",
+    "send": "Odeslat hlášení",
+    "sending": "Odesílám…",
+    "sentTitle": "Díky za nahlášení!",
+    "sentText": "Podíváme se na to. Stav můžete sledovat v Mých nahlášených chybách.",
+    "close": "Zavřít",
+    "empty": "Žádné nahlášené chyby.",
+    "emptyMine": "Zatím jste nenahlásili žádnou chybu.",
+    "emptyOpen": "Žádné otevřené chyby.",
+    "statuses": {
+      "Reported": "Nahlášeno",
+      "Rejected": "Zamítnuto",
+      "Fixed": "Opraveno"
+    },
+    "all": "Vše",
+    "reportedBy": "{name} · {organization}",
+    "deletedUser": "Smazaný uživatel",
+    "page": "Stránka",
+    "browser": "Prohlížeč",
+    "note": "Poznámka od administrátora",
+    "changeStatus": "Změnit stav",
+    "status": "Stav",
+    "noteLabel": "Poznámka (nepovinná)",
+    "notePlaceholder": "Proč byla zamítnuta, nebo co se opravilo. Uvidí ji ten, kdo ji nahlásil.",
+    "open": "Otevřené: {count}",
+    "showAll": "Zobrazit vše",
+    "loadFailed": "Nahlášené chyby se nepodařilo načíst."
   }
 }

@@ -10,7 +10,7 @@ export interface SignedImageUpload {
 }
 
 /** Cloudinary folders an upload may go to. The browser picks one, and the signature pins it. */
-export const IMAGE_FOLDERS = ["blog", "lessons"] as const;
+export const IMAGE_FOLDERS = ["blog", "lessons", "bug-reports"] as const;
 export type ImageFolder = (typeof IMAGE_FOLDERS)[number];
 
 /** Stored images are capped at this width/height (larger uploads are scaled down on Cloudinary). */
@@ -56,4 +56,18 @@ export function signImageUpload(folder: ImageFolder): SignedImageUpload | null {
     uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`,
     fields: { ...params, api_key: config.apiKey, signature },
   };
+}
+
+/** True if `url` is an image uploaded to our Cloudinary account, into `folder`. */
+export function isUploadedImageUrl(url: string, folder: ImageFolder): boolean {
+  const config = getConfig();
+  if (!config) {
+    return false;
+  }
+  const prefix = `https://res.cloudinary.com/${config.cloudName}/image/upload/`;
+  return (
+    url.startsWith(prefix) &&
+    url.includes(`/${folder}/`) &&
+    !/[\s"'<>]/.test(url)
+  );
 }

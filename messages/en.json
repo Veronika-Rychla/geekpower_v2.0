@@ -42,7 +42,10 @@
     "settings": "Settings",
     "logOut": "Log out",
     "admin": "Administration",
-    "docs": "Documentation"
+    "docs": "Documentation",
+    "reportBug": "Report a bug",
+    "myBugReports": "My bug reports",
+    "bugReports": "Reported bugs"
   },
   "install": {
     "menuItem": "Install app",
@@ -98,6 +101,10 @@
       "sublesson_completed": {
         "label": "Finished sections",
         "description": "A student finishes a section. If that finishes a lesson and finished lessons are on, you get only that notification."
+      },
+      "bug_reported": {
+        "label": "Bug reports",
+        "description": "A student or teacher reports a bug."
       }
     },
     "push": {
@@ -119,6 +126,10 @@
       },
       "lesson_unlocked": {
         "title": "New lesson unlocked"
+      },
+      "bug_reported": {
+        "title": "New bug report",
+        "body": "{name}: {title}"
       }
     }
   },
@@ -796,7 +807,9 @@
     "categoryRequired": "Pick at least one field.",
     "alternativesTooMany": "There can be at most {max} alternatives.",
     "protectedTeacher": "This teacher is protected: they always stay active in GeekPower.",
-    "unexpected": "Something went wrong. Try again."
+    "unexpected": "Something went wrong. Try again.",
+    "descriptionRequired": "Description is required.",
+    "screenshotsTooMany": "There can be at most {max} screenshots."
   },
   "admin": {
     "title": "Administration",
@@ -898,5 +911,45 @@
     "related": "Related",
     "code": "Code",
     "zoom": "Zoom the diagram in or out"
+  },
+  "bugReports": {
+    "title": "Reported bugs",
+    "myTitle": "My bug reports",
+    "dialogTitle": "Report a bug",
+    "dialogDescription": "Describe what went wrong. The page you're on and your browser are added to the report.",
+    "titleLabel": "Title",
+    "descriptionLabel": "What happened?",
+    "descriptionPlaceholder": "What did you do, what did you expect, and what happened instead?",
+    "screenshots": "Screenshots",
+    "addScreenshots": "Add screenshots",
+    "screenshotsHint": "Up to {max} images (JPEG, PNG, WebP, GIF), each at most 10 MB.",
+    "removeScreenshot": "Remove screenshot",
+    "screenshotAlt": "Screenshot {number}",
+    "send": "Send report",
+    "sending": "Sending…",
+    "sentTitle": "Thanks for the report!",
+    "sentText": "We'll look into it. You can follow its status in My bug reports.",
+    "close": "Close",
+    "empty": "No bug reports here.",
+    "emptyMine": "You haven't reported any bugs yet.",
+    "emptyOpen": "No open bugs.",
+    "statuses": {
+      "Reported": "Reported",
+      "Rejected": "Rejected",
+      "Fixed": "Fixed"
+    },
+    "all": "All",
+    "reportedBy": "{name} · {organization}",
+    "deletedUser": "Deleted user",
+    "page": "Page",
+    "browser": "Browser",
+    "note": "Note from the admin",
+    "changeStatus": "Change status",
+    "status": "Status",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Why it was rejected, or what was fixed. The reporter sees it.",
+    "open": "{count} open",
+    "showAll": "Show all",
+    "loadFailed": "Couldn't load bug reports."
   }
 }

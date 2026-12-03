@@ -13,7 +13,7 @@ export async function setNotificationPreference(
   enabledInput: boolean,
 ) {
   const teacher = await requireTeacher();
-  const event = parseOrThrow(z.enum(teacherEvents(true)), eventInput);
+  const event = parseOrThrow(z.enum(teacherEvents(true, true)), eventInput);
   const enabled = parseOrThrow(z.boolean(), enabledInput);
 
   await sql`

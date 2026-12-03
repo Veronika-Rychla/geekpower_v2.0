@@ -20,6 +20,12 @@ export {
   deleteAnnouncement,
   updateAnnouncement,
 } from "./announcements";
+export {
+  createBugReport,
+  updateBugReport,
+  type BugReportInput,
+  type BugStatusInput,
+} from "./bug-reports";
 export { createBlogPost, deleteBlogPost, updateBlogPost } from "./blog";
 export {
   getBookingEmailDraft,

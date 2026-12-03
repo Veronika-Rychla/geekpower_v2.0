@@ -56,6 +56,11 @@ export const GROUPS = [
     docs: ["notifications"],
     tables: ["push_subscriptions", "notification_preferences"],
   },
+  {
+    title: "Bug reports",
+    docs: ["bug-reports"],
+    tables: ["bug_reports"],
+  },
 ];
 
 /** Links to this table are drawn only in its own diagram: almost every table has one. */

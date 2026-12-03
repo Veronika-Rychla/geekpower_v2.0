@@ -1,7 +1,7 @@
 ---
 title: Dashboard, announcements and contact messages
 summary: The home page after sign-in, which sections each role sees, org announcements, and the website's contact messages.
-related: [organizations, blog, bookings, public-api]
+related: [organizations, blog, bookings, public-api, bug-reports]
 code:
   [
     app/dashboard/page.tsx,
@@ -28,10 +28,11 @@ code:
 | Pending bookings       | –                         | main org only                 | main org only            |
 | Contact messages       | –                         | read, mark resolved           | also delete              |
 | Orgs without a teacher | –                         | –                             | only while there are any |
+| Reported bugs          | –                         | –                             | open ones, newest five   |
 
 - Students never load contact messages, because they hold visitors' personal data.
 - The bookings section is `null`, so hidden, unless `canManageBookings(user)` (see [bookings](bookings.md)).
-- The admin layout differs from the teacher's in the title, the delete button on contact messages and the "Organizations without a teacher" section (`NoTeacherSection`, see [organizations](organizations.md)). Both are drawn in the admin color.
+- The admin layout differs from the teacher's in the title, the delete button on contact messages, the "Organizations without a teacher" section (`NoTeacherSection`, see [organizations](organizations.md)) and the "Reported bugs" card (`BugReportsSection`, see [bug-reports](bug-reports.md)). Those are drawn in the admin color. If the bug reports fail to load, only their card says so.
 
 ## Announcements
 

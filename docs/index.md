@@ -40,6 +40,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 | [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations       |
 | [emails](emails.md)                           | Every email the app sends, from where, and how                  |
 | [notifications](notifications.md)             | Web Push events and preferences                                 |
+| [bug-reports](bug-reports.md)                 | Bug reports from the user menu, handled by the Admin            |
 | [pwa](pwa.md)                                 | The installable app and its service worker                      |
 | [blog](blog.md)                               | Blog posts, the Markdown editor, image uploads                  |
 | [public-api](public-api.md)                   | The website's JSON endpoints, CORS, caching, rate limits        |

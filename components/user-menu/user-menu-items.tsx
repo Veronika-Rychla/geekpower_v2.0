@@ -16,6 +16,7 @@ import { removeThisDevice } from "@/components/notifications";
 import { OrganizationSubmenu } from "@/components/organization-switch";
 import { adminMenuItemClassName } from "@/components/admin/constants";
 import type { UserMenuProps } from "./types";
+import { ReportBugItems, ReportedBugsItem } from "./bug-report-items";
 
 /** Logs out, after stopping this device's notifications: the next user mustn't get them. */
 async function logOut() {
@@ -29,9 +30,12 @@ export function UserMenuItems({
   organizations,
   onPickColors,
   onShowInstallSteps,
+  onReportBug,
 }: UserMenuProps & {
   onPickColors: () => void;
   onShowInstallSteps: () => void;
+  /** Null for the Admin, who doesn't report bugs but reads them. */
+  onReportBug: (() => void) | null;
 }) {
   const t = useDictionary().userMenu;
   return (
@@ -67,6 +71,7 @@ export function UserMenuItems({
               {t.docs}
             </DropdownMenuItem>
           )}
+          {!onReportBug && <ReportedBugsItem />}
           <DropdownMenuSeparator />
         </>
       )}
@@ -81,6 +86,7 @@ export function UserMenuItems({
         <Settings />
         {t.settings}
       </DropdownMenuItem>
+      {onReportBug && <ReportBugItems onReportBug={onReportBug} />}
       <InstallAppItem onShowSteps={onShowInstallSteps} />
       <DropdownMenuSeparator />
       <DropdownMenuItem variant="destructive" onClick={logOut}>

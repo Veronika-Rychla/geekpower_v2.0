@@ -1,7 +1,7 @@
 ---
 title: Push notifications
 summary: Web Push events, who receives each one, and how users turn devices and events on or off.
-related: [pwa, bookings, courses-and-lessons, i18n]
+related: [pwa, bookings, courses-and-lessons, i18n, bug-reports]
 code:
   [
     lib/notifications/events.ts,
@@ -24,6 +24,7 @@ Web Push via `web-push`; schema in `db/2026-12-notifications.sql`. Nothing is se
 - a contact message or booking request → the main org's teachers
 - a student finishing a section or lesson → their org's teachers
 - an unlocked lesson → the student
+- a bug report → every Admin, whichever org it came from (see [bug-reports](bug-reports.md))
 
 Admins count as teachers of their own org (not the one they've switched to).
 
@@ -41,7 +42,7 @@ Each event is sent from `after()` through `deliver`, which:
 
 - A notification is turned on per device (`push_subscriptions`; `components/notifications/`) and off again on log out.
 - Everyone turns a device on at `/settings` (linked from the user menu).
-- Teachers also choose events there, for all their devices (`notification_preferences`; no row means on).
+- Teachers also choose events there, for all their devices (`notification_preferences`; no row means on). Bug reports are listed only to Admins (`teacherEvents(isMain, isAdmin)`).
 
 The service worker that shows them is `public/sw.js` (see [pwa](pwa.md)).
 
