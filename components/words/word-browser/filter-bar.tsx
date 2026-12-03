@@ -8,6 +8,7 @@ import { useDictionary } from "@/components/i18n-provider";
 import { MultiSelect } from "@/components/multi-select";
 import type { LessonOption } from "@/components/words/types";
 import { PARTS_OF_SPEECH, WORD_CATEGORIES } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { hasFilters, NO_FILTERS, NO_LESSON, type WordFilters } from "./lib";
 
 /** The search box and the field, part of speech and lesson multi-selects. */
@@ -18,7 +19,8 @@ export function FilterBar({
 }: {
   filters: WordFilters;
   onChange: (filters: WordFilters) => void;
-  lessons: LessonOption[];
+  /** Omit to leave out the lesson multi-select. */
+  lessons?: LessonOption[];
 }) {
   const t = useDictionary().words;
   const set = (patch: Partial<WordFilters>) =>
@@ -37,7 +39,14 @@ export function FilterBar({
           className="pl-8"
         />
       </div>
-      <div className="grid items-start gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+      <div
+        className={cn(
+          "grid items-start gap-2",
+          lessons
+            ? "sm:grid-cols-[1fr_1fr_1fr_auto]"
+            : "sm:grid-cols-[1fr_1fr_auto]",
+        )}
+      >
         <MultiSelect
           ariaLabel={t.category}
           placeholder={t.allCategories}
@@ -58,20 +67,22 @@ export function FilterBar({
           value={filters.partsOfSpeech}
           onValueChange={(partsOfSpeech) => set({ partsOfSpeech })}
         />
-        <MultiSelect
-          ariaLabel={t.lesson}
-          placeholder={t.allLessons}
-          options={[
-            { value: NO_LESSON, label: t.noLessonFilter },
-            ...lessons.map((lesson) => ({
-              value: lesson.guid,
-              label: lesson.title,
-              group: lesson.courseTitle,
-            })),
-          ]}
-          value={filters.lessons}
-          onValueChange={(lessons) => set({ lessons })}
-        />
+        {lessons && (
+          <MultiSelect
+            ariaLabel={t.lesson}
+            placeholder={t.allLessons}
+            options={[
+              { value: NO_LESSON, label: t.noLessonFilter },
+              ...lessons.map((lesson) => ({
+                value: lesson.guid,
+                label: lesson.title,
+                group: lesson.courseTitle,
+              })),
+            ]}
+            value={filters.lessons}
+            onValueChange={(lessons) => set({ lessons })}
+          />
+        )}
         <Button
           type="button"
           variant="ghost"

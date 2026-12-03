@@ -721,6 +721,9 @@
     "categoryPlaceholder": "Pick the fields",
     "partOfSpeech": "Part of speech",
     "listen": "Play pronunciation",
+    "lessonDictionary": "Lesson dictionary",
+    "lessonDictionaryTitle": "Dictionary: {lesson}",
+    "lessonEmpty": "This lesson has no words yet.",
     "categories": {
       "general": "General",
       "frontend": "Frontend",

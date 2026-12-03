@@ -721,6 +721,9 @@
     "categoryPlaceholder": "Vyber obory",
     "partOfSpeech": "Slovní druh",
     "listen": "Přehrát výslovnost",
+    "lessonDictionary": "Slovník lekce",
+    "lessonDictionaryTitle": "Slovník: {lesson}",
+    "lessonEmpty": "K této lekci zatím nejsou žádná slova.",
     "categories": {
       "general": "Obecné",
       "frontend": "Frontend",
