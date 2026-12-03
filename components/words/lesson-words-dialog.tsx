@@ -15,6 +15,14 @@ import { WordResults } from "@/components/words/word-browser";
 import { fill } from "@/lib/i18n";
 import type { WordView } from "@/lib/types";
 
+/**
+ * Keeps the dialog as tall as it opened (all the lesson's words), so it
+ * doesn't jump while filtering shortens the list. It opens fresh each time.
+ */
+function keepOpeningHeight(popup: HTMLDivElement | null) {
+  if (popup) popup.style.minHeight = `${popup.offsetHeight}px`;
+}
+
 /** A button on a lesson's card that opens the dictionary of just that lesson, read-only. */
 export function LessonWordsDialog({
   lessonTitle,
@@ -35,7 +43,10 @@ export function LessonWordsDialog({
         <BookA className="size-3.5" />
         {t.lessonDictionary}
       </DialogTrigger>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-4 overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        ref={keepOpeningHeight}
+        className="flex max-h-[90dvh] flex-col gap-4 overflow-y-auto sm:max-w-2xl"
+      >
         <DialogHeader>
           <DialogTitle>
             {fill(t.lessonDictionaryTitle, { lesson: lessonTitle })}

@@ -39,6 +39,60 @@ export function withGroupValues<T extends string>(
   return [...value, ...ticked.map((group) => groupValue(group.label!))];
 }
 
+export interface Chip {
+  key: string;
+  label: string;
+}
+
+/** One chip per picked option, except that a group with all its options picked is one chip. */
+export function pickedChips<T extends string>(
+  groups: OptionGroup<T>[],
+  value: T[],
+): Chip[] {
+  return groups.flatMap((group) =>
+    group.label !== undefined && allPicked(group, value)
+      ? [{ key: groupValue(group.label), label: group.label }]
+      : group.options
+          .filter((option) => value.includes(option.value))
+          .map((option) => ({ key: option.value, label: option.label })),
+  );
+}
+
+/** The groups with only their picked options, leaving out groups with none. */
+export function pickedGroups<T extends string>(
+  groups: OptionGroup<T>[],
+  value: T[],
+): OptionGroup<T>[] {
+  return groups
+    .map((group) => ({
+      label: group.label,
+      options: group.options.filter((option) => value.includes(option.value)),
+    }))
+    .filter((group) => group.options.length > 0);
+}
+
+/**
+ * How many chips of these widths fit in one line of `available` pixels,
+ * leaving room for the "+N" chip when not all of them fit. At least one.
+ */
+export function fitCount(
+  widths: number[],
+  moreWidth: number,
+  available: number,
+  gap: number,
+): number {
+  const total = widths.reduce((sum, width) => sum + width + gap, -gap);
+  if (total <= available) return widths.length;
+  let used = moreWidth;
+  let count = 0;
+  for (const width of widths) {
+    if (used + gap + width > available) break;
+    used += gap + width;
+    count++;
+  }
+  return Math.max(1, count);
+}
+
 /**
  * Turns the select's new value back into picked options: ticking a group
  * picks all its options, unticking it drops them all.

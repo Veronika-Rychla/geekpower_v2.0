@@ -43,11 +43,12 @@ export function FilterBar({
         className={cn(
           "grid items-start gap-2",
           lessons
-            ? "sm:grid-cols-[1fr_1fr_1fr_auto]"
-            : "sm:grid-cols-[1fr_1fr_auto]",
+            ? "sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
+            : "sm:grid-cols-[repeat(2,minmax(0,1fr))_auto]",
         )}
       >
         <MultiSelect
+          singleLine
           ariaLabel={t.category}
           placeholder={t.allCategories}
           options={WORD_CATEGORIES.map((category) => ({
@@ -58,6 +59,7 @@ export function FilterBar({
           onValueChange={(categories) => set({ categories })}
         />
         <MultiSelect
+          singleLine
           ariaLabel={t.partOfSpeech}
           placeholder={t.allPartsOfSpeech}
           options={PARTS_OF_SPEECH.map((part) => ({
@@ -69,6 +71,7 @@ export function FilterBar({
         />
         {lessons && (
           <MultiSelect
+            singleLine
             ariaLabel={t.lesson}
             placeholder={t.allLessons}
             options={[
