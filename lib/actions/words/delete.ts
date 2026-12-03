@@ -17,5 +17,6 @@ export async function deleteWord(
   `;
 
   revalidatePath("/dictionary");
+  revalidatePath("/courses", "layout");
   return { success: true };
 }

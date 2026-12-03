@@ -16,6 +16,8 @@ interface ManageCardProps {
   editing: boolean;
   /** The edit and delete buttons, shown in edit mode. */
   actions: ReactNode;
+  /** Buttons shown in and out of edit mode, before the actions. */
+  tools?: ReactNode;
   /** The new-section editor. */
   addSectionHref: string;
   /** The `SectionList`. */
@@ -40,9 +42,10 @@ export function ManageCard(props: ManageCardProps) {
             </CardTitle>
             {props.isDraft && <DraftBadge />}
           </div>
-          {props.editing && (
-            <div className="relative z-10 flex shrink-0 items-center">
-              {props.actions}
+          {(props.tools || props.editing) && (
+            <div className="relative z-10 flex shrink-0 items-center gap-1">
+              {props.tools}
+              {props.editing && props.actions}
             </div>
           )}
         </div>

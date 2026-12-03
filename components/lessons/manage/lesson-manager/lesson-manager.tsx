@@ -9,6 +9,7 @@ import { LessonDialog } from "@/components/lessons/manage/lesson-dialog";
 import { SortableItem, SortableList } from "@/components/sortable";
 import { reorderLessons } from "@/lib/actions";
 import type { CourseMeta, CourseRef } from "@/lib/lessons";
+import type { WordView } from "@/lib/types";
 import { LessonCard } from "./lesson-card";
 
 /**
@@ -19,10 +20,13 @@ import { LessonCard } from "./lesson-card";
 export function LessonManager({
   course,
   courses,
+  wordsByLesson,
 }: {
   course: CourseMeta;
   /** The org's courses, to move a lesson between. */
   courses: CourseRef[];
+  /** Each lesson's words by its guid; null when they couldn't be loaded. */
+  wordsByLesson: Record<string, WordView[]> | null;
 }) {
   const [editing, setEditing] = useState(false);
   const t = useDictionary().lessons;
@@ -61,7 +65,12 @@ export function LessonManager({
               disabled={!editing}
               className="gap-2"
             >
-              <LessonCard lesson={lesson} courses={courses} editing={editing} />
+              <LessonCard
+                lesson={lesson}
+                courses={courses}
+                editing={editing}
+                words={wordsByLesson?.[lesson.guid]}
+              />
             </SortableItem>
           )}
         </SortableList>

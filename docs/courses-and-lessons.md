@@ -54,6 +54,7 @@ Display numbering ("01 - …") is computed in `lib/lessons/` over published item
 ## Pages
 
 - `/courses` lists the courses; `/courses/[courseSlug]` a course's lessons. `/lessons` redirects to `/courses`.
+- Each lesson's card on the course page has a "Lesson dictionary" button (`LessonWordsDialog`) that opens that lesson's words, searchable and filterable but read-only (see [dictionary](dictionary.md)). The page loads them with `getWordsByLesson` for the lessons this user can open; if that fails, the buttons are left out.
 - Teachers manage everything from those two pages: create, edit and delete courses, lessons and sections. New ones are added at the end; editing a lesson can move it to another course. Only empty courses can be deleted.
 - Courses, lessons and sections are reordered by drag-and-drop: lessons only within their course and sections only within their lesson, via `reorderCourses` / `reorderLessons` / `reorderSublessons`, which renumber `position` in one transaction.
 

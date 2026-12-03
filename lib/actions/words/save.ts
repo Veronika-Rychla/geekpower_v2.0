@@ -35,6 +35,7 @@ export async function createWord(input: WordInput): Promise<SaveResult> {
   `;
 
   revalidatePath("/dictionary");
+  revalidatePath("/courses", "layout");
   return { success: true };
 }
 
@@ -60,5 +61,6 @@ export async function updateWord(
   `;
 
   revalidatePath("/dictionary");
+  revalidatePath("/courses", "layout");
   return { success: true };
 }
