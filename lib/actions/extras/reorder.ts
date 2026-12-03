@@ -1,6 +1,9 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { extraSections, extras } from "@/lib/db/schema";
+import { reorderStatements } from "@/lib/actions/reorder-statements";
 import { requireTeacher } from "@/lib/guards";
 import { getExtraSummary } from "@/lib/extras";
 import { guidSchema, errorMessages, parseOrThrow } from "@/lib/actions/input";
@@ -11,8 +14,6 @@ import {
 } from "@/lib/actions/ordering";
 import { revalidateExtras } from "@/lib/actions/extras/revalidate";
 
-// Shift above the maximum first, then number 1..n (see lessons/reorder.ts).
-
 /** Sets the display order of the org's Extras to `guidsInput` (every Extra's guid, drafts included). */
 export async function reorderExtras(
   guidsInput: string[],
@@ -21,25 +22,16 @@ export async function reorderExtras(
   const guids = parseOrThrow(orderSchema, guidsInput);
   const org = teacher.organizationGuid;
 
-  const current =
-    await sql`SELECT guid::text AS guid FROM content.extras WHERE organization_guid = ${org}`;
-  const currentGuids = current.map((row) => row.guid as string);
+  const inOrg = eq(extras.organizationGuid, org);
+  const current = await db
+    .select({ guid: extras.guid })
+    .from(extras)
+    .where(inOrg);
+  const currentGuids = current.map((row) => row.guid);
   if (!isSameSet(guids, currentGuids))
     return { error: (await errorMessages()).reorderConflict };
 
-  await sql.transaction([
-    sql`
-      UPDATE content.extras
-      SET position = position + (SELECT MAX(position) FROM content.extras WHERE organization_guid = ${org})
-      WHERE organization_guid = ${org}
-    `,
-    sql`
-      UPDATE content.extras e
-      SET position = o.position
-      FROM unnest(${guids}::text[]) WITH ORDINALITY AS o(guid, position)
-      WHERE e.guid::text = o.guid AND e.organization_guid = ${org}
-    `,
-  ]);
+  await db.batch(reorderStatements(extras, inOrg, guids));
 
   revalidateExtras();
   return { success: true };
@@ -58,25 +50,16 @@ export async function reorderExtraSections(
     throw new Error("Not found");
   }
 
-  const current =
-    await sql`SELECT guid::text AS guid FROM content.extra_sections WHERE extra_guid = ${extraGuid}`;
-  const currentGuids = current.map((row) => row.guid as string);
+  const inExtra = eq(extraSections.extraGuid, extraGuid);
+  const current = await db
+    .select({ guid: extraSections.guid })
+    .from(extraSections)
+    .where(inExtra);
+  const currentGuids = current.map((row) => row.guid);
   if (!isSameSet(guids, currentGuids))
     return { error: (await errorMessages()).reorderConflict };
 
-  await sql.transaction([
-    sql`
-      UPDATE content.extra_sections
-      SET position = position + (SELECT MAX(position) FROM content.extra_sections WHERE extra_guid = ${extraGuid})
-      WHERE extra_guid = ${extraGuid}
-    `,
-    sql`
-      UPDATE content.extra_sections s
-      SET position = o.position
-      FROM unnest(${guids}::text[]) WITH ORDINALITY AS o(guid, position)
-      WHERE s.extra_guid = ${extraGuid} AND s.guid::text = o.guid
-    `,
-  ]);
+  await db.batch(reorderStatements(extraSections, inExtra, guids));
 
   revalidateExtras();
   return { success: true };

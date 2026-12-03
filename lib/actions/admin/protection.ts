@@ -1,4 +1,6 @@
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { organizations } from "@/lib/db/schema";
 import { errorMessages } from "@/lib/actions/input";
 import { isProtectedTeacher } from "@/lib/protected-teachers";
 
@@ -15,10 +17,11 @@ export async function protectedTeacherError(
 
   let allowed = change.status === undefined || change.status === "Active";
   if (allowed && change.organizationGuid !== undefined) {
-    const [org] = await sql`
-      SELECT is_main FROM organizations WHERE guid = ${change.organizationGuid}
-    `;
-    allowed = org?.is_main === true;
+    const [org] = await db
+      .select({ isMain: organizations.isMain })
+      .from(organizations)
+      .where(eq(organizations.guid, change.organizationGuid));
+    allowed = org?.isMain === true;
   }
   return allowed ? null : (await errorMessages()).protectedTeacher;
 }

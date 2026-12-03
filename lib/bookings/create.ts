@@ -6,6 +6,7 @@ import type { BookingFormInput } from "./form";
 import { db } from "@/app/database";
 import { bookingAvailability, bookings, organizations } from "@/lib/db/schema";
 import { PG_EXCLUSION_VIOLATION, pgErrorCode } from "@/lib/db";
+import { field } from "@/lib/db/queries";
 import { BOOKING_MIN_NOTICE_HOURS } from "./constants";
 import { toBooking } from "./to-booking";
 
@@ -57,21 +58,19 @@ export async function createBooking(
         .select(
           db
             .select({
-              guid: sql<string>`gen_random_uuid()`.as("guid"),
+              guid: field(sql`gen_random_uuid()`, "guid"),
               organizationGuid: organizations.guid,
-              startsAt: sql<Date>`${startsAt}`.as("starts_at"),
-              endsAt: sql<Date>`${startsAt} + interval '1 hour'`.as("ends_at"),
-              name: sql<string>`${input.name}`.as("name"),
-              email: sql<string>`${input.email}`.as("email"),
-              course: sql<string>`${input.course}`.as("course"),
-              level: sql<string | null>`${input.level}`.as("level"),
-              goals: sql<string[]>`${input.goals}::text[]`.as("goals"),
-              message: sql<string | null>`${input.message || null}`.as(
-                "message",
-              ),
-              locale: sql<string>`${input.locale}`.as("locale"),
-              status: sql<string>`'pending'`.as("status"),
-              createdAt: sql<Date>`now()`.as("created_at"),
+              startsAt: field(startsAt, "starts_at"),
+              endsAt: field(sql`${startsAt} + interval '1 hour'`, "ends_at"),
+              name: field(input.name, "name"),
+              email: field(input.email, "email"),
+              course: field(input.course, "course"),
+              level: field(input.level, "level"),
+              goals: field(sql`${sql.param(input.goals)}::text[]`, "goals"),
+              message: field(input.message || null, "message"),
+              locale: field(input.locale, "locale"),
+              status: field("pending", "status"),
+              createdAt: field(sql`now()`, "created_at"),
             })
             .from(organizations)
             .where(

@@ -2,7 +2,9 @@
 
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { passwordResetTokens, users } from "@/lib/db/schema";
 import { requireUser } from "@/lib/guards";
 import { errorMessages, parseForForm, parseOrThrow } from "@/lib/actions/input";
 import { PASSWORD_MAX_LENGTH } from "@/lib/actions/constants";
@@ -25,20 +27,23 @@ export async function changePassword(
   const password = parseForForm(newPasswordSchema(e), newInput);
   if ("error" in password) return password;
 
-  const [row] = (await sql`
-    SELECT password_hash FROM users WHERE guid = ${user.guid}
-  `) as { password_hash: string | null }[];
+  const [row] = await db
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.guid, user.guid));
   const matches =
-    !!row?.password_hash && (await bcrypt.compare(current, row.password_hash));
+    !!row?.passwordHash && (await bcrypt.compare(current, row.passwordHash));
   if (!matches) {
     return { error: e.currentPasswordWrong, field: "currentPassword" };
   }
 
   const passwordHash = await bcrypt.hash(password.data, 10);
-  await sql.transaction([
-    sql`UPDATE users SET password_hash = ${passwordHash} WHERE guid = ${user.guid}`,
+  await db.batch([
+    db.update(users).set({ passwordHash }).where(eq(users.guid, user.guid)),
     // An emailed set-password link must not undo the change.
-    sql`DELETE FROM password_reset_tokens WHERE user_guid = ${user.guid}`,
+    db
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.userGuid, user.guid)),
   ]);
 
   return { success: true };

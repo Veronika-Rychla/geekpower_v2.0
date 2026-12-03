@@ -2,7 +2,9 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { blogPosts } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { BLOG_POSTS_CACHE_TAG } from "@/lib/blog";
 import { estimateReadTime } from "@/components/blog/markdown/read-time";
@@ -14,6 +16,13 @@ import {
 } from "@/lib/actions/input";
 import { blogPostSchema, type BlogPostInput } from "@/lib/actions/blog-schema";
 
+/** The post `guid`, if it's in the org. */
+const inOrg = (guid: string, organizationGuid: string) =>
+  and(
+    eq(blogPosts.guid, guid),
+    eq(blogPosts.organizationGuid, organizationGuid),
+  );
+
 export async function createBlogPost(
   input: BlogPostInput,
 ): Promise<{ error: string } | { success: true; guid: string }> {
@@ -22,17 +31,24 @@ export async function createBlogPost(
   if ("error" in parsed) return parsed;
   const { title, summary, message, type, isDraft } = parsed.data;
 
-  const [row] = await sql`
-    INSERT INTO blog_posts (title, summary, message, type, is_draft, read_time, author_guid, organization_guid)
-    VALUES (${title}, ${summary}, ${message}, ${type}, ${isDraft}, ${estimateReadTime(message)}, ${teacher.guid},
-            ${teacher.organizationGuid})
-    RETURNING guid
-  `;
+  const [row] = await db
+    .insert(blogPosts)
+    .values({
+      title,
+      summary,
+      message,
+      type,
+      isDraft,
+      readTime: estimateReadTime(message),
+      authorGuid: teacher.guid,
+      organizationGuid: teacher.organizationGuid,
+    })
+    .returning({ guid: blogPosts.guid });
 
   revalidatePath("/dashboard");
   revalidatePath("/blog", "layout");
   revalidateTag(BLOG_POSTS_CACHE_TAG, "max");
-  return { success: true, guid: row.guid as string };
+  return { success: true, guid: row.guid };
 }
 
 export async function updateBlogPost(
@@ -45,13 +61,19 @@ export async function updateBlogPost(
   if ("error" in parsed) return parsed;
   const { title, summary, message, type, isDraft } = parsed.data;
 
-  const updated = await sql`
-    UPDATE blog_posts
-    SET title = ${title}, summary = ${summary}, message = ${message}, type = ${type},
-        is_draft = ${isDraft}, read_time = ${estimateReadTime(message)}, updated_at = now()
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-    RETURNING guid
-  `;
+  const updated = await db
+    .update(blogPosts)
+    .set({
+      title,
+      summary,
+      message,
+      type,
+      isDraft,
+      readTime: estimateReadTime(message),
+      updatedAt: sql`now()`,
+    })
+    .where(inOrg(guid, teacher.organizationGuid))
+    .returning({ guid: blogPosts.guid });
   if (updated.length === 0) {
     throw new Error("Not found");
   }
@@ -70,10 +92,7 @@ export async function deleteBlogPost(
   const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM blog_posts
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db.delete(blogPosts).where(inOrg(guid, teacher.organizationGuid));
 
   revalidatePath("/dashboard");
   revalidatePath("/blog", "layout");

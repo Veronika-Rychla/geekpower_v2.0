@@ -1,5 +1,7 @@
 import { revalidatePath } from "next/cache";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { organizations } from "@/lib/db/schema";
 
 export function revalidateAdministration() {
   revalidatePath("/admin", "layout");
@@ -7,7 +9,10 @@ export function revalidateAdministration() {
 }
 
 export async function requireOrganization(guid: string): Promise<void> {
-  const [row] = await sql`SELECT 1 FROM organizations WHERE guid = ${guid}`;
+  const [row] = await db
+    .select({ guid: organizations.guid })
+    .from(organizations)
+    .where(eq(organizations.guid, guid));
   if (!row) {
     throw new Error("Not found");
   }

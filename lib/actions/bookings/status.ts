@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { sql } from "@/app/database";
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bookings } from "@/lib/db/schema";
 import { requireBookingManager } from "@/lib/guards";
 import { sendEmail } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
@@ -49,11 +51,23 @@ export async function setBookingStatus(
       ? await getMeetingUrl(teacher.organizationGuid)
       : null;
 
-  const [row] = await sql`
-    UPDATE bookings SET status = ${status}
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid} AND status = ANY(${from}::text[])
-    RETURNING guid, starts_at, name, email, locale
-  `;
+  const [row] = await db
+    .update(bookings)
+    .set({ status })
+    .where(
+      and(
+        eq(bookings.guid, guid),
+        eq(bookings.organizationGuid, teacher.organizationGuid),
+        inArray(bookings.status, from),
+      ),
+    )
+    .returning({
+      guid: bookings.guid,
+      startsAt: bookings.startsAt,
+      name: bookings.name,
+      email: bookings.email,
+      locale: bookings.locale,
+    });
   if (!row) {
     return {
       success: false,

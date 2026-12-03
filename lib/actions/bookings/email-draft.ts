@@ -1,6 +1,8 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bookings } from "@/lib/db/schema";
 import { requireBookingManager } from "@/lib/guards";
 import { bookingStatusDraft } from "@/lib/email";
 import { getDictionary } from "@/lib/dictionary";
@@ -26,10 +28,22 @@ export async function getBookingEmailDraft(
   const status = parseOrThrow(bookingEmailStatusSchema, statusInput);
   const from = BOOKING_TRANSITIONS[status];
 
-  const [row] = await sql`
-    SELECT guid, starts_at, name, email, locale FROM bookings
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid} AND status = ANY(${from}::text[])
-  `;
+  const [row] = await db
+    .select({
+      guid: bookings.guid,
+      startsAt: bookings.startsAt,
+      name: bookings.name,
+      email: bookings.email,
+      locale: bookings.locale,
+    })
+    .from(bookings)
+    .where(
+      and(
+        eq(bookings.guid, guid),
+        eq(bookings.organizationGuid, teacher.organizationGuid),
+        inArray(bookings.status, from),
+      ),
+    );
   if (!row) {
     return {
       success: false,

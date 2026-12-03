@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { sql } from "@/app/database";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { getUserByEmail } from "@/lib/data";
 import { errorMessages, parseForForm } from "@/lib/actions/input";
 import {
@@ -29,10 +30,16 @@ export async function createAccount(
 
   const guid = randomUUID();
 
-  await sql`
-    INSERT INTO users (guid, first_name, last_name, email, role, status, password_hash, organization_guid)
-    VALUES (${guid}, ${data.firstName}, ${data.lastName}, ${data.email}, ${role}, ${data.status}, NULL, ${organizationGuid})
-  `;
+  await db.insert(users).values({
+    guid,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    role,
+    status: data.status,
+    passwordHash: null,
+    organizationGuid,
+  });
 
   return { guid };
 }

@@ -1,6 +1,5 @@
 "use server";
 
-import { sql } from "@/app/database";
 import { requireTeacher } from "@/lib/guards";
 import { getDictionary } from "@/lib/dictionary";
 import { getEditableExtraSection } from "@/lib/extras";
@@ -14,15 +13,9 @@ import {
   isUniqueViolation,
 } from "@/lib/actions/lessons/content";
 import { revalidateExtras } from "@/lib/actions/extras/revalidate";
+import { saveExtraSection } from "@/lib/actions/extras/save-section";
 
-/** How many earlier versions of each section content.extra_section_versions keeps. */
-const VERSIONS_KEPT = 10;
-
-/**
- * Saves a section. When the title or body changes, the content being replaced is
- * first copied to content.extra_section_versions (the CTE sees the row as it was
- * before the UPDATE), then versions beyond the newest VERSIONS_KEPT are dropped.
- */
+/** Saves a section, keeping the content it replaces as a version (see `saveExtraSection`). */
 export async function updateExtraSection(
   guidInput: string,
   input: SublessonInput,
@@ -32,52 +25,22 @@ export async function updateExtraSection(
   const dictionary = await getDictionary();
   const parsed = await parseSublessonInput(input, dictionary);
   if ("error" in parsed) return parsed;
-  const { title, slug, isDraft, body } = parsed.data;
-  const org = teacher.organizationGuid;
+  const { slug } = parsed.data;
 
-  // Check the org up front: the snapshot CTE below would otherwise run even when the UPDATE matches nothing.
-  if (!(await getEditableExtraSection(org, guid))) {
+  // Check the org up front, for a "Not found" rather than nothing saved.
+  if (!(await getEditableExtraSection(teacher.organizationGuid, guid))) {
     throw new Error("Not found");
   }
 
-  let extraSlug: string;
+  let extraSlug: string | null;
   try {
-    const [updated] = await sql.transaction([
-      sql`
-        WITH snapshot AS (
-          INSERT INTO content.extra_section_versions (section_guid, title, body, saved_at, saved_by)
-          SELECT s.guid, s.title, s.body, COALESCE(s.updated_at, s.created_at), s.updated_by
-          FROM content.extra_sections s
-          JOIN content.extras e ON e.guid = s.extra_guid
-          WHERE s.guid = ${guid} AND e.organization_guid = ${org}
-            AND (s.title, s.body) IS DISTINCT FROM (${title}::text, ${body}::text)
-        )
-        UPDATE content.extra_sections s
-        SET slug = ${slug}, title = ${title}, body = ${body}, is_draft = ${isDraft},
-            updated_at = now(), updated_by = ${teacher.guid}
-        FROM content.extras e
-        WHERE s.guid = ${guid} AND e.guid = s.extra_guid AND e.organization_guid = ${org}
-        RETURNING e.slug AS extra_slug
-      `,
-      sql`
-        DELETE FROM content.extra_section_versions
-        WHERE section_guid = ${guid}
-          AND guid NOT IN (
-            SELECT guid FROM content.extra_section_versions
-            WHERE section_guid = ${guid}
-            ORDER BY saved_at DESC
-            LIMIT ${VERSIONS_KEPT}
-          )
-      `,
-    ]);
-    const [row] = updated;
-    if (!row) throw new Error("Not found");
-    extraSlug = row.extra_slug as string;
+    extraSlug = await saveExtraSection(guid, teacher, parsed.data);
   } catch (error) {
     if (isUniqueViolation(error))
       return { error: dictionary.errors.extraSectionSlugTaken };
     throw error;
   }
+  if (!extraSlug) throw new Error("Not found");
 
   revalidateExtras();
   return { success: true, href: `/extra/${extraSlug}/${slug}` };

@@ -1,6 +1,9 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { extras } from "@/lib/db/schema";
+import { nextPosition } from "@/lib/db/queries";
 import { requireTeacher } from "@/lib/guards";
 import {
   guidSchema,
@@ -15,6 +18,10 @@ import {
 } from "@/lib/actions/lessons/content";
 import { revalidateExtras } from "@/lib/actions/extras/revalidate";
 
+/** The Extra `guid`, if it's in the org. */
+const inOrg = (guid: string, organizationGuid: string) =>
+  and(eq(extras.guid, guid), eq(extras.organizationGuid, organizationGuid));
+
 /** Adds an Extra at the end of the org's Extras. Its fields are a lesson's: title, name in URL, draft. */
 export async function createExtra(input: LessonInput): Promise<ContentResult> {
   const teacher = await requireTeacher();
@@ -25,11 +32,17 @@ export async function createExtra(input: LessonInput): Promise<ContentResult> {
   const org = teacher.organizationGuid;
 
   try {
-    await sql`
-      INSERT INTO content.extras (organization_guid, slug, title, is_draft, position)
-      VALUES (${org}, ${slug}, ${title}, ${isDraft},
-              (SELECT COALESCE(MAX(position), 0) + 1 FROM content.extras WHERE organization_guid = ${org}))
-    `;
+    await db.insert(extras).values({
+      organizationGuid: org,
+      slug,
+      title,
+      isDraft,
+      position: nextPosition(
+        extras,
+        extras.position,
+        eq(extras.organizationGuid, org),
+      ),
+    });
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.extraSlugTaken };
     throw error;
@@ -51,12 +64,11 @@ export async function updateExtra(
   const { title, slug, isDraft } = parsed.data;
 
   try {
-    const updated = await sql`
-      UPDATE content.extras
-      SET slug = ${slug}, title = ${title}, is_draft = ${isDraft}, updated_at = now()
-      WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-      RETURNING guid
-    `;
+    const updated = await db
+      .update(extras)
+      .set({ slug, title, isDraft, updatedAt: sql`now()` })
+      .where(inOrg(guid, teacher.organizationGuid))
+      .returning({ guid: extras.guid });
     if (updated.length === 0) throw new Error("Not found");
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.extraSlugTaken };
@@ -74,10 +86,7 @@ export async function deleteExtra(
   const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM content.extras
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db.delete(extras).where(inOrg(guid, teacher.organizationGuid));
 
   revalidateExtras();
   return { success: true };

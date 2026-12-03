@@ -1,6 +1,10 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/app/database";
+import { courses, lessons } from "@/lib/db/schema";
+import { nextPosition } from "@/lib/db/queries";
 import { requireTeacher } from "@/lib/guards";
 import {
   guidSchema,
@@ -35,19 +39,29 @@ export async function updateLesson(
   const org = teacher.organizationGuid;
 
   try {
-    const updated = await sql`
-      UPDATE content.lessons l
-      SET slug = ${slug}, title = ${title}, is_draft = ${isDraft}, updated_at = now(),
-          course_guid = c.guid,
-          position = CASE
-            WHEN l.course_guid = c.guid THEN l.position
-            ELSE (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons WHERE course_guid = c.guid)
-          END
-      FROM content.courses c
-      WHERE l.guid = ${guid} AND l.organization_guid = ${org}
-        AND c.guid = ${courseGuid} AND c.organization_guid = ${org}
-      RETURNING l.guid
-    `;
+    // The target course's lessons, apart from the lesson being updated.
+    const others = alias(lessons, "others");
+    const updated = await db
+      .update(lessons)
+      .set({
+        slug,
+        title,
+        isDraft,
+        updatedAt: sql`now()`,
+        courseGuid: sql`${courses.guid}`,
+        position: sql`CASE WHEN ${lessons.courseGuid} = ${courses.guid} THEN ${lessons.position}
+          ELSE ${nextPosition(others, others.position, eq(others.courseGuid, courses.guid))} END`,
+      })
+      .from(courses)
+      .where(
+        and(
+          eq(lessons.guid, guid),
+          eq(lessons.organizationGuid, org),
+          eq(courses.guid, courseGuid),
+          eq(courses.organizationGuid, org),
+        ),
+      )
+      .returning({ guid: lessons.guid });
     if (updated.length === 0) throw new Error("Not found");
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.lessonSlugTaken };

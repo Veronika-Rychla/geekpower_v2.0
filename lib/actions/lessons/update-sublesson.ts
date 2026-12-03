@@ -1,6 +1,5 @@
 "use server";
 
-import { sql } from "@/app/database";
 import { requireTeacher } from "@/lib/guards";
 import { getDictionary } from "@/lib/dictionary";
 import { getEditableSublesson } from "@/lib/lessons";
@@ -14,15 +13,9 @@ import {
   revalidateLessonContent,
   isUniqueViolation,
 } from "@/lib/actions/lessons/content";
+import { saveSublesson } from "@/lib/actions/lessons/save-sublesson";
 
-/** How many earlier versions of each section content.sublesson_versions keeps. */
-const SUBLESSON_VERSIONS_KEPT = 10;
-
-/**
- * Saves a section. When the title or body changes, the content being replaced is
- * first copied to content.sublesson_versions (the CTE sees the row as it was before
- * the UPDATE), then versions beyond the newest SUBLESSON_VERSIONS_KEPT are dropped.
- */
+/** Saves a section, keeping the content it replaces as a version (see `saveSublesson`). */
 export async function updateSublesson(
   guidInput: string,
   input: SublessonInput,
@@ -32,51 +25,22 @@ export async function updateSublesson(
   const dictionary = await getDictionary();
   const parsed = await parseSublessonInput(input, dictionary);
   if ("error" in parsed) return parsed;
-  const { title, slug, isDraft, body } = parsed.data;
+  const { slug } = parsed.data;
 
-  // Check the org up front: the snapshot CTE below would otherwise run even when the UPDATE matches nothing.
+  // Check the org up front, for a "Not found" rather than nothing saved.
   if (!(await getEditableSublesson(teacher.organizationGuid, guid))) {
     throw new Error("Not found");
   }
 
-  let lessonSlug: string;
+  let lessonSlug: string | null;
   try {
-    const [updated] = await sql.transaction([
-      sql`
-        WITH snapshot AS (
-          INSERT INTO content.sublesson_versions (sublesson_guid, title, body, saved_at, saved_by)
-          SELECT s.guid, s.title, s.body, COALESCE(s.updated_at, s.created_at), s.updated_by
-          FROM content.sublessons s
-          JOIN content.lessons l ON l.guid = s.lesson_guid
-          WHERE s.guid = ${guid} AND l.organization_guid = ${teacher.organizationGuid}
-            AND (s.title, s.body) IS DISTINCT FROM (${title}::text, ${body}::text)
-        )
-        UPDATE content.sublessons s
-        SET slug = ${slug}, title = ${title}, body = ${body}, is_draft = ${isDraft},
-            updated_at = now(), updated_by = ${teacher.guid}
-        FROM content.lessons l
-        WHERE s.guid = ${guid} AND l.guid = s.lesson_guid AND l.organization_guid = ${teacher.organizationGuid}
-        RETURNING l.slug AS lesson_slug
-      `,
-      sql`
-        DELETE FROM content.sublesson_versions
-        WHERE sublesson_guid = ${guid}
-          AND guid NOT IN (
-            SELECT guid FROM content.sublesson_versions
-            WHERE sublesson_guid = ${guid}
-            ORDER BY saved_at DESC
-            LIMIT ${SUBLESSON_VERSIONS_KEPT}
-          )
-      `,
-    ]);
-    const [row] = updated;
-    if (!row) throw new Error("Not found");
-    lessonSlug = row.lesson_slug as string;
+    lessonSlug = await saveSublesson(guid, teacher, parsed.data);
   } catch (error) {
     if (isUniqueViolation(error))
       return { error: dictionary.errors.sectionSlugTaken };
     throw error;
   }
+  if (!lessonSlug) throw new Error("Not found");
 
   revalidateLessonContent();
   return { success: true, href: `/lessons/${lessonSlug}/${slug}` };

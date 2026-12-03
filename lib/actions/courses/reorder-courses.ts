@@ -1,6 +1,9 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { courses } from "@/lib/db/schema";
+import { reorderStatements } from "@/lib/actions/reorder-statements";
 import { requireTeacher } from "@/lib/guards";
 import { errorMessages, parseOrThrow } from "@/lib/actions/input";
 import {
@@ -18,30 +21,20 @@ export async function reorderCourses(
   const guids = parseOrThrow(orderSchema, guidsInput);
   const org = teacher.organizationGuid;
 
-  const current =
-    await sql`SELECT guid::text AS guid FROM content.courses WHERE organization_guid = ${org}`;
+  const inOrg = eq(courses.organizationGuid, org);
+  const current = await db
+    .select({ guid: courses.guid })
+    .from(courses)
+    .where(inOrg);
   if (
     !isSameSet(
       guids,
-      current.map((row) => row.guid as string),
+      current.map((row) => row.guid),
     )
   )
     return { error: (await errorMessages()).reorderConflict };
 
-  // Shift above the maximum first, then number 1..n (see lessons/reorder.ts).
-  await sql.transaction([
-    sql`
-      UPDATE content.courses
-      SET position = position + (SELECT MAX(position) FROM content.courses WHERE organization_guid = ${org})
-      WHERE organization_guid = ${org}
-    `,
-    sql`
-      UPDATE content.courses c
-      SET position = o.position
-      FROM unnest(${guids}::text[]) WITH ORDINALITY AS o(guid, position)
-      WHERE c.guid::text = o.guid AND c.organization_guid = ${org}
-    `,
-  ]);
+  await db.batch(reorderStatements(courses, inOrg, guids));
 
   revalidateLessonContent();
   return { success: true };

@@ -1,4 +1,7 @@
-import { sql } from "@/app/database";
+import { and, eq, isNull, or } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { hasAdminAccess } from "@/lib/utils";
@@ -11,29 +14,45 @@ export async function findInvitee(guidInput: string) {
   const sender = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  const [row] = await sql`
-    SELECT u.guid, u.first_name, u.email, u.role,
-           s.first_name AS sender_first_name, s.last_name AS sender_last_name,
-           s.email AS sender_email
-    FROM users u
-    JOIN users s ON s.guid = ${sender.guid}
-    WHERE u.guid = ${guid} AND u.password_hash IS NULL
-      AND (
-        (u.role = 'User' AND u.organization_guid = ${sender.organizationGuid})
-        OR (u.role = 'Teacher' AND ${hasAdminAccess(sender.role)}::boolean)
-      )
-  `;
+  const author = alias(users, "author");
+  const [row] = await db
+    .select({
+      guid: users.guid,
+      firstName: users.firstName,
+      email: users.email,
+      role: users.role,
+      author: {
+        firstName: author.firstName,
+        lastName: author.lastName,
+        email: author.email,
+      },
+    })
+    .from(users)
+    .innerJoin(author, eq(author.guid, sender.guid))
+    .where(
+      and(
+        eq(users.guid, guid),
+        isNull(users.passwordHash),
+        or(
+          and(
+            eq(users.role, "User"),
+            eq(users.organizationGuid, sender.organizationGuid),
+          ),
+          hasAdminAccess(sender.role) ? eq(users.role, "Teacher") : undefined,
+        ),
+      ),
+    );
   if (!row) return null;
 
   return {
-    guid: row.guid as string,
-    firstName: row.first_name as string,
-    email: row.email as string,
+    guid: row.guid,
+    firstName: row.firstName,
+    email: row.email,
     role: row.role as "Teacher" | "User",
     author: {
-      firstName: row.sender_first_name as string,
-      name: `${row.sender_first_name} ${row.sender_last_name}`,
-      email: row.sender_email as string,
+      firstName: row.author.firstName,
+      name: `${row.author.firstName} ${row.author.lastName}`,
+      email: row.author.email,
     },
   };
 }

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { organizations } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/guards";
 import { fill } from "@/lib/i18n";
 import { CONTENT_TITLE_MAX_LENGTH } from "@/lib/actions/constants";
@@ -35,7 +37,7 @@ export async function createOrganization(input: {
   const parsed = parseForForm(organizationSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
 
-  await sql`INSERT INTO organizations (name) VALUES (${parsed.data.name})`;
+  await db.insert(organizations).values({ name: parsed.data.name });
 
   revalidateAdministration();
   return { success: true };
@@ -50,9 +52,11 @@ export async function renameOrganization(
   const parsed = parseForForm(organizationSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
 
-  const updated = await sql`
-    UPDATE organizations SET name = ${parsed.data.name} WHERE guid = ${guid} RETURNING guid
-  `;
+  const updated = await db
+    .update(organizations)
+    .set({ name: parsed.data.name })
+    .where(eq(organizations.guid, guid))
+    .returning({ guid: organizations.guid });
   if (updated.length === 0) {
     throw new Error("Not found");
   }

@@ -1,4 +1,6 @@
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { getUserByEmail } from "@/lib/data";
 import { errorMessages, parseForForm } from "@/lib/actions/input";
 import {
@@ -29,13 +31,25 @@ export async function updateAccount(
     return { error: e.emailTaken };
   }
 
-  const updated = await sql`
-    UPDATE users SET first_name = ${data.firstName}, last_name = ${data.lastName}, email = ${data.email}, status = ${data.status},
-      organization_guid = COALESCE(${moveTo}::uuid, organization_guid)
-    WHERE guid = ${guid} AND role = ${role}
-      AND (${organizationGuid}::uuid IS NULL OR organization_guid = ${organizationGuid}::uuid)
-    RETURNING guid
-  `;
+  const updated = await db
+    .update(users)
+    .set({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      status: data.status,
+      ...(moveTo === null ? {} : { organizationGuid: moveTo }),
+    })
+    .where(
+      and(
+        eq(users.guid, guid),
+        eq(users.role, role),
+        organizationGuid === null
+          ? undefined
+          : eq(users.organizationGuid, organizationGuid),
+      ),
+    )
+    .returning({ guid: users.guid });
   if (updated.length === 0) {
     throw new Error("Not found");
   }

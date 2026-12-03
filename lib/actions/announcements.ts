@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { announcements } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { fill } from "@/lib/i18n";
 import { ANNOUNCEMENT_TYPES, type AnnouncementType } from "@/lib/types";
@@ -39,10 +41,11 @@ export async function createAnnouncement(input: {
   const parsed = parseForForm(announcementSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
 
-  await sql`
-    INSERT INTO announcements (type, title, body, author_guid, organization_guid)
-    VALUES (${parsed.data.type}, ${parsed.data.title}, ${parsed.data.body}, ${teacher.guid}, ${teacher.organizationGuid})
-  `;
+  await db.insert(announcements).values({
+    ...parsed.data,
+    authorGuid: teacher.guid,
+    organizationGuid: teacher.organizationGuid,
+  });
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -57,11 +60,15 @@ export async function updateAnnouncement(
   const parsed = parseForForm(announcementSchema(await errorMessages()), input);
   if ("error" in parsed) return parsed;
 
-  await sql`
-    UPDATE announcements
-    SET type = ${parsed.data.type}, title = ${parsed.data.title}, body = ${parsed.data.body}, updated_at = now()
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .update(announcements)
+    .set({ ...parsed.data, updatedAt: sql`now()` })
+    .where(
+      and(
+        eq(announcements.guid, guid),
+        eq(announcements.organizationGuid, teacher.organizationGuid),
+      ),
+    );
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -73,10 +80,14 @@ export async function deleteAnnouncement(
   const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM announcements
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .delete(announcements)
+    .where(
+      and(
+        eq(announcements.guid, guid),
+        eq(announcements.organizationGuid, teacher.organizationGuid),
+      ),
+    );
 
   revalidatePath("/dashboard");
   return { success: true };

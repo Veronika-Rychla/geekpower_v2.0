@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { words } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import type { WordInput } from "@/lib/types";
 import {
@@ -15,6 +17,21 @@ import { wordSchema } from "./schema";
 
 type SaveResult = { error: string } | { success: true };
 
+/** A validated word as `content.words` columns. */
+function wordColumns(word: WordInput) {
+  return {
+    english: word.english,
+    czech: word.czech,
+    czechAlternatives: word.czechAlternatives,
+    pronunciation: word.pronunciation,
+    definition: word.definition,
+    examples: word.examples,
+    lessonGuid: word.lessonGuid,
+    categories: word.categories,
+    partOfSpeech: word.partOfSpeech,
+  };
+}
+
 export async function createWord(input: WordInput): Promise<SaveResult> {
   const teacher = await requireTeacher();
   const parsed = parseForForm(wordSchema(await errorMessages()), input);
@@ -22,17 +39,11 @@ export async function createWord(input: WordInput): Promise<SaveResult> {
   const word = parsed.data;
   await assertLessonInOrg(word.lessonGuid, teacher.organizationGuid);
 
-  await sql`
-    INSERT INTO content.words (
-      organization_guid, english, czech, czech_alternatives, pronunciation, definition, examples,
-      lesson_guid, categories, part_of_speech, updated_by
-    )
-    VALUES (
-      ${teacher.organizationGuid}, ${word.english}, ${word.czech}, ${word.czechAlternatives}, ${word.pronunciation},
-      ${word.definition}, ${word.examples}, ${word.lessonGuid}, ${word.categories},
-      ${word.partOfSpeech}, ${teacher.guid}
-    )
-  `;
+  await db.insert(words).values({
+    ...wordColumns(word),
+    organizationGuid: teacher.organizationGuid,
+    updatedBy: teacher.guid,
+  });
 
   revalidatePath("/dictionary");
   revalidatePath("/courses", "layout");
@@ -50,15 +61,19 @@ export async function updateWord(
   const word = parsed.data;
   await assertLessonInOrg(word.lessonGuid, teacher.organizationGuid);
 
-  await sql`
-    UPDATE content.words
-    SET english = ${word.english}, czech = ${word.czech}, czech_alternatives = ${word.czechAlternatives},
-      pronunciation = ${word.pronunciation},
-      definition = ${word.definition}, examples = ${word.examples}, lesson_guid = ${word.lessonGuid},
-      categories = ${word.categories}, part_of_speech = ${word.partOfSpeech},
-      updated_at = now(), updated_by = ${teacher.guid}
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .update(words)
+    .set({
+      ...wordColumns(word),
+      updatedAt: sql`now()`,
+      updatedBy: teacher.guid,
+    })
+    .where(
+      and(
+        eq(words.guid, guid),
+        eq(words.organizationGuid, teacher.organizationGuid),
+      ),
+    );
 
   revalidatePath("/dictionary");
   revalidatePath("/courses", "layout");

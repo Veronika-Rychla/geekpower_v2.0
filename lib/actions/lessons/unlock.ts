@@ -2,7 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import {
+  courseProgress,
+  courses,
+  lessonProgress,
+  lessons,
+} from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { notifyLessonUnlocked } from "@/lib/notifications";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
@@ -18,19 +25,23 @@ export async function unlockCourse(
   const courseGuid = parseOrThrow(guidSchema, courseGuidInput);
   await requireStudentInOrganization(studentGuid, teacher.organizationGuid);
 
-  const [course] = await sql`
-    SELECT 1 FROM content.courses
-    WHERE guid = ${courseGuid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  const [course] = await db
+    .select({ guid: courses.guid })
+    .from(courses)
+    .where(
+      and(
+        eq(courses.guid, courseGuid),
+        eq(courses.organizationGuid, teacher.organizationGuid),
+      ),
+    );
   if (!course) {
     throw new Error("Not found");
   }
 
-  await sql`
-    INSERT INTO progress.courses (user_guid, course_guid, unlocked_by, unlocked_at)
-    VALUES (${studentGuid}, ${courseGuid}, ${teacher.guid}, now())
-    ON CONFLICT (user_guid, course_guid) DO NOTHING
-  `;
+  await db
+    .insert(courseProgress)
+    .values({ userGuid: studentGuid, courseGuid, unlockedBy: teacher.guid })
+    .onConflictDoNothing();
 
   revalidatePath(`/students/${studentGuid}`);
   revalidatePath("/students");
@@ -47,21 +58,31 @@ export async function unlockLesson(
   await requireStudentInOrganization(studentGuid, teacher.organizationGuid);
 
   // In the teacher's org, in a course unlocked for the student.
-  const [lesson] = await sql`
-    SELECT 1 FROM content.lessons l
-    JOIN progress.courses pc ON pc.course_guid = l.course_guid AND pc.user_guid = ${studentGuid}
-    WHERE l.guid = ${lessonGuid} AND l.organization_guid = ${teacher.organizationGuid}
-  `;
+  const [lesson] = await db
+    .select({ guid: lessons.guid })
+    .from(lessons)
+    .innerJoin(
+      courseProgress,
+      and(
+        eq(courseProgress.courseGuid, lessons.courseGuid),
+        eq(courseProgress.userGuid, studentGuid),
+      ),
+    )
+    .where(
+      and(
+        eq(lessons.guid, lessonGuid),
+        eq(lessons.organizationGuid, teacher.organizationGuid),
+      ),
+    );
   if (!lesson) {
     throw new Error("Not found");
   }
 
-  const unlocked = await sql`
-    INSERT INTO progress.lessons (user_guid, lesson_guid, unlocked_by, unlocked_at)
-    VALUES (${studentGuid}, ${lessonGuid}, ${teacher.guid}, now())
-    ON CONFLICT (user_guid, lesson_guid) DO NOTHING
-    RETURNING 1
-  `;
+  const unlocked = await db
+    .insert(lessonProgress)
+    .values({ userGuid: studentGuid, lessonGuid, unlockedBy: teacher.guid })
+    .onConflictDoNothing()
+    .returning({ lessonGuid: lessonProgress.lessonGuid });
   // Nothing returned: it was unlocked already, and the student told then.
   if (unlocked.length > 0) {
     after(() => notifyLessonUnlocked(studentGuid, lessonGuid));

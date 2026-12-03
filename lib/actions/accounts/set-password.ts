@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { and, eq, gt, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { passwordResetTokens, users } from "@/lib/db/schema";
 import bcrypt from "bcryptjs";
 import { errorMessages, parseOrThrow, parseForForm } from "@/lib/actions/input";
 import { newPasswordSchema } from "@/lib/actions/accounts/password-schema";
@@ -21,16 +23,24 @@ export async function setPassword(
   // Hashing first lets one statement check the token, consume it and save the password:
   // the token can only be used once, and a failure can't consume it without a new password.
   const passwordHash = await bcrypt.hash(password.data, 10);
-  const [row] = await sql`
-    WITH token AS (
-      DELETE FROM password_reset_tokens
-      WHERE token = ${hashResetToken(token)} AND expires_at > now()
-      RETURNING user_guid
-    )
-    UPDATE users SET password_hash = ${passwordHash}
-    FROM token WHERE users.guid = token.user_guid
-    RETURNING users.guid
-  `;
+  const consumed = db.$with("consumed").as(
+    db
+      .delete(passwordResetTokens)
+      .where(
+        and(
+          eq(passwordResetTokens.token, hashResetToken(token)),
+          gt(passwordResetTokens.expiresAt, sql`now()`),
+        ),
+      )
+      .returning({ userGuid: passwordResetTokens.userGuid }),
+  );
+  const [row] = await db
+    .with(consumed)
+    .update(users)
+    .set({ passwordHash })
+    .from(consumed)
+    .where(eq(users.guid, consumed.userGuid))
+    .returning({ guid: users.guid });
   if (!row) {
     return { error: (await errorMessages()).linkExpired };
   }

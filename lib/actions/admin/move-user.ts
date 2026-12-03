@@ -1,6 +1,8 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/guards";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import {
@@ -8,6 +10,7 @@ import {
   requireOrganization,
 } from "@/lib/actions/admin/shared";
 import { protectedTeacherError } from "@/lib/actions/admin/protection";
+import { deleteProgress } from "@/lib/actions/admin/delete-progress";
 
 /**
  * Moves a teacher or student to another org. A teacher's content stays with the old
@@ -24,48 +27,31 @@ export async function moveUserToOrganization(
   const organizationGuid = parseOrThrow(guidSchema, organizationGuidInput);
   await requireOrganization(organizationGuid);
 
-  const [user] = await sql`
-    SELECT role, organization_guid FROM users WHERE guid = ${userGuid} AND role IN ('User', 'Teacher')
-  `;
+  const [user] = await db
+    .select({ role: users.role, organizationGuid: users.organizationGuid })
+    .from(users)
+    .where(
+      and(eq(users.guid, userGuid), inArray(users.role, ["User", "Teacher"])),
+    );
   if (!user) {
     throw new Error("Not found");
   }
   const blocked = await protectedTeacherError(userGuid, { organizationGuid });
   if (blocked) return { error: blocked };
 
-  const oldOrg = user.organization_guid as string;
+  const oldOrg = user.organizationGuid;
   if (oldOrg === organizationGuid) {
     return { success: true };
   }
 
+  const move = db
+    .update(users)
+    .set({ organizationGuid })
+    .where(eq(users.guid, userGuid));
   if (user.role === "User") {
-    await sql.transaction([
-      sql`
-        DELETE FROM progress.interactions p
-        USING content.sublessons s, content.lessons l
-        WHERE p.user_guid = ${userGuid} AND s.guid = p.sublesson_guid
-          AND l.guid = s.lesson_guid AND l.organization_guid = ${oldOrg}
-      `,
-      sql`
-        DELETE FROM progress.sublessons p
-        USING content.sublessons s, content.lessons l
-        WHERE p.user_guid = ${userGuid} AND s.guid = p.sublesson_guid
-          AND l.guid = s.lesson_guid AND l.organization_guid = ${oldOrg}
-      `,
-      sql`
-        DELETE FROM progress.lessons p
-        USING content.lessons l
-        WHERE p.user_guid = ${userGuid} AND l.guid = p.lesson_guid AND l.organization_guid = ${oldOrg}
-      `,
-      sql`
-        DELETE FROM progress.courses p
-        USING content.courses c
-        WHERE p.user_guid = ${userGuid} AND c.guid = p.course_guid AND c.organization_guid = ${oldOrg}
-      `,
-      sql`UPDATE users SET organization_guid = ${organizationGuid} WHERE guid = ${userGuid}`,
-    ]);
+    await db.batch([...deleteProgress(userGuid, oldOrg), move]);
   } else {
-    await sql`UPDATE users SET organization_guid = ${organizationGuid} WHERE guid = ${userGuid}`;
+    await move;
   }
 
   revalidateAdministration();
