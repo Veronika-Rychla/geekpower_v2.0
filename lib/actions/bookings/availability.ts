@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { and, eq, gte, inArray, lt, notExists, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bookingAvailability, bookings } from "@/lib/db/schema";
 import { requireBookingManager } from "@/lib/guards";
 import { addDays, isDateString, pragueTimeToIso, weekStart } from "@/lib/dates";
 import { AVAILABILITY_CELL_MINUTES } from "@/lib/types";
@@ -43,23 +45,44 @@ export async function setWeekAvailability(
   }
   const org = teacher.organizationGuid;
 
-  await sql.transaction([
-    sql`
-      DELETE FROM booking_availability a
-      WHERE a.organization_guid = ${org}
-        AND a.starts_at >= ${from}::timestamptz AND a.starts_at < ${to}::timestamptz
-        AND NOT EXISTS (
-          SELECT 1 FROM bookings b
-          WHERE b.organization_guid = a.organization_guid AND b.status IN ('pending', 'confirmed')
-            AND a.starts_at >= b.starts_at AND a.starts_at < b.starts_at + interval '1 hour'
-        )
-    `,
-    sql`
-      INSERT INTO booking_availability (organization_guid, starts_at, created_by)
-      SELECT ${org}, cell, ${teacher.guid} FROM unnest(${normalized}::timestamptz[]) AS cell
-      ON CONFLICT DO NOTHING
-    `,
-  ]);
+  const cell = bookingAvailability;
+  // Every cell of the week, except those under an active booking
+  const clear = db.delete(cell).where(
+    and(
+      eq(cell.organizationGuid, org),
+      gte(cell.startsAt, sql`${from}::timestamptz`),
+      lt(cell.startsAt, sql`${to}::timestamptz`),
+      notExists(
+        db
+          .select()
+          .from(bookings)
+          .where(
+            and(
+              eq(bookings.organizationGuid, cell.organizationGuid),
+              inArray(bookings.status, ["pending", "confirmed"]),
+              gte(cell.startsAt, bookings.startsAt),
+              lt(cell.startsAt, sql`${bookings.startsAt} + interval '1 hour'`),
+            ),
+          ),
+      ),
+    ),
+  );
+  // Drizzle can't insert no rows: a week with no open hours only clears.
+  await (normalized.length === 0
+    ? clear
+    : db.batch([
+        clear,
+        db
+          .insert(cell)
+          .values(
+            normalized.map((startsAt) => ({
+              organizationGuid: org,
+              startsAt: sql<Date>`${startsAt}::timestamptz`,
+              createdBy: teacher.guid,
+            })),
+          )
+          .onConflictDoNothing(),
+      ]));
 
   revalidatePath("/bookings", "layout");
   return { success: true };

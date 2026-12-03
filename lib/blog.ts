@@ -1,32 +1,60 @@
 import { unstable_cache } from "next/cache";
+import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
-import { sql } from "@/app/database";
+import { db } from "@/app/database";
+import { blogPosts, users } from "@/lib/db/schema";
+import { fullName, mainOrganizationGuid } from "@/lib/db/queries";
 import { toIso, toIsoOrNull } from "@/lib/dates";
 import type { BlogMessage, BlogPostType } from "@/lib/types";
 
 const BLOG_POSTS_LIMIT = 100;
-
-function toBlogMessage(row: Record<string, unknown>): BlogMessage {
-  return {
-    guid: row.guid as string,
-    title: row.title as string,
-    summary: row.summary as string,
-    message: row.message as string,
-    type: row.type as BlogPostType[],
-    isDraft: row.is_draft as boolean,
-    readTime: row.read_time as number,
-    authorName: `${row.first_name} ${row.last_name}`.trim(),
-    createdAt: toIso(row.created_at),
-    updatedAt: toIsoOrNull(row.updated_at),
-  };
-}
 
 /**
  * An org's posts, or `null` for the main org's (the public website's blog): the
  * same fallback when a signed-out visitor opens /blog.
  */
 type BlogOrg = string | null;
+
+/** The org's posts (drafts only when `includeDrafts`) matching `where`, newest first, with the author's current name. */
+async function selectBlogPosts(
+  organizationGuid: BlogOrg,
+  includeDrafts: boolean,
+  where?: SQL,
+): Promise<BlogMessage[]> {
+  const rows = await db
+    .select({
+      post: blogPosts,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    })
+    .from(blogPosts)
+    .innerJoin(users, eq(users.guid, blogPosts.authorGuid))
+    .where(
+      and(
+        organizationGuid
+          ? eq(blogPosts.organizationGuid, organizationGuid)
+          : inArray(blogPosts.organizationGuid, mainOrganizationGuid()),
+        includeDrafts ? undefined : eq(blogPosts.isDraft, false),
+        where,
+      ),
+    )
+    .orderBy(desc(blogPosts.createdAt))
+    .limit(BLOG_POSTS_LIMIT);
+
+  return rows.map(({ post, ...author }) => ({
+    guid: post.guid,
+    title: post.title,
+    summary: post.summary,
+    message: post.message,
+    type: post.type as BlogPostType[],
+    isDraft: post.isDraft,
+    readTime: post.readTime,
+    authorName: fullName(author),
+    createdAt: toIso(post.createdAt),
+    updatedAt: toIsoOrNull(post.updatedAt),
+  }));
+}
 
 /** Newest first, with the author's current name joined from users. Drafts only when `includeDrafts`. */
 export async function getBlogPosts({
@@ -36,18 +64,7 @@ export async function getBlogPosts({
   includeDrafts: boolean;
   organizationGuid: BlogOrg;
 }): Promise<BlogMessage[]> {
-  const rows = await sql`
-    SELECT b.guid, b.title, b.summary, b.message, b.type, b.is_draft, b.read_time,
-           b.created_at, b.updated_at, u.first_name, u.last_name
-    FROM blog_posts b
-    JOIN users u ON u.guid = b.author_guid
-    WHERE b.organization_guid = COALESCE(${organizationGuid}::uuid, (SELECT guid FROM organizations WHERE is_main))
-      AND (${includeDrafts} OR NOT b.is_draft)
-    ORDER BY b.created_at DESC
-    LIMIT ${BLOG_POSTS_LIMIT}
-  `;
-
-  return rows.map(toBlogMessage);
+  return selectBlogPosts(organizationGuid, includeDrafts);
 }
 
 export const BLOG_POSTS_CACHE_TAG = "blog-posts";
@@ -76,15 +93,10 @@ export async function getBlogPost(
     return null;
   }
 
-  const [row] = await sql`
-    SELECT b.guid, b.title, b.summary, b.message, b.type, b.is_draft, b.read_time,
-           b.created_at, b.updated_at, u.first_name, u.last_name
-    FROM blog_posts b
-    JOIN users u ON u.guid = b.author_guid
-    WHERE b.guid = ${guid}
-      AND b.organization_guid = COALESCE(${organizationGuid}::uuid, (SELECT guid FROM organizations WHERE is_main))
-      AND (${includeDrafts} OR NOT b.is_draft)
-  `;
-
-  return row ? toBlogMessage(row) : null;
+  const [post] = await selectBlogPosts(
+    organizationGuid,
+    includeDrafts,
+    eq(blogPosts.guid, guid),
+  );
+  return post ?? null;
 }

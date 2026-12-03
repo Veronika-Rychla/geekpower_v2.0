@@ -1,32 +1,41 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { db } from "@/app/database";
+import { words } from "@/lib/db/schema";
 import type { PartOfSpeech, WordCategory, WordView } from "@/lib/types";
 
-function toWordView(row: Record<string, unknown>): WordView {
-  return {
-    guid: row.guid as string,
-    english: row.english as string,
-    czech: row.czech as string,
-    czechAlternatives: row.czech_alternatives as string[],
-    pronunciation: row.pronunciation as string,
-    definition: row.definition as string,
-    examples: row.examples as string[],
-    lessonGuid: row.lesson_guid as string | null,
+/** The org's words matching `where`, alphabetically by the English term. */
+async function selectWords(
+  organizationGuid: string,
+  where?: SQL,
+): Promise<WordView[]> {
+  const rows = await db
+    .select({
+      guid: words.guid,
+      english: words.english,
+      czech: words.czech,
+      czechAlternatives: words.czechAlternatives,
+      pronunciation: words.pronunciation,
+      definition: words.definition,
+      examples: words.examples,
+      lessonGuid: words.lessonGuid,
+      categories: words.categories,
+      partOfSpeech: words.partOfSpeech,
+    })
+    .from(words)
+    .where(and(eq(words.organizationGuid, organizationGuid), where))
+    .orderBy(sql`lower(${words.english})`, sql`lower(${words.czech})`);
+  return rows.map((row) => ({
+    ...row,
     categories: row.categories as WordCategory[],
-    partOfSpeech: row.part_of_speech as PartOfSpeech,
-  };
+    partOfSpeech: row.partOfSpeech as PartOfSpeech,
+  }));
 }
 
 /** The org's dictionary, alphabetically by the English term. */
 export async function getWords(organizationGuid: string): Promise<WordView[]> {
-  const rows = await sql`
-    SELECT guid, english, czech, czech_alternatives, pronunciation, definition, examples, lesson_guid, categories, part_of_speech
-    FROM content.words
-    WHERE organization_guid = ${organizationGuid}
-    ORDER BY lower(english), lower(czech)
-  `;
-  return rows.map(toWordView);
+  return selectWords(organizationGuid);
 }
 
 /**
@@ -37,17 +46,15 @@ export async function getWordsByLesson(
   organizationGuid: string,
   lessonGuids: string[],
 ): Promise<Record<string, WordView[]>> {
-  const rows = await sql`
-    SELECT guid, english, czech, czech_alternatives, pronunciation, definition, examples, lesson_guid, categories, part_of_speech
-    FROM content.words
-    WHERE organization_guid = ${organizationGuid}
-      AND lesson_guid = ANY(${lessonGuids})
-    ORDER BY lower(english), lower(czech)
-  `;
   const byLesson: Record<string, WordView[]> = Object.fromEntries(
     lessonGuids.map((guid) => [guid, []]),
   );
-  for (const word of rows.map(toWordView)) {
+  if (lessonGuids.length === 0) return byLesson;
+  const rows = await selectWords(
+    organizationGuid,
+    inArray(words.lessonGuid, lessonGuids),
+  );
+  for (const word of rows) {
     byLesson[word.lessonGuid!].push(word);
   }
   return byLesson;

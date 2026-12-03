@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { pushSubscriptions } from "@/lib/db/schema";
 import { requireUser } from "@/lib/guards";
 import { parseOrThrow } from "@/lib/actions/input";
 
@@ -22,17 +24,31 @@ const subscriptionSchema = z.object({
   }),
 });
 
+/** Saves this device for `userGuid`, taking it over from whoever had it. */
+function upsertSubscription(
+  userGuid: string,
+  { endpoint, keys }: z.infer<typeof subscriptionSchema>,
+) {
+  const device = { userGuid, p256dh: keys.p256dh, auth: keys.auth };
+  return db
+    .insert(pushSubscriptions)
+    .values({ endpoint, ...device })
+    .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: device });
+}
+
+/** This user's subscription for `endpoint`. */
+const ownSubscription = (endpoint: string, userGuid: string) =>
+  and(
+    eq(pushSubscriptions.endpoint, endpoint),
+    eq(pushSubscriptions.userGuid, userGuid),
+  );
+
 /** Sends the signed-in user's notifications to this device, taking it over from anyone else. */
 export async function savePushSubscription(input: unknown) {
   const user = await requireUser();
-  const { endpoint, keys } = parseOrThrow(subscriptionSchema, input);
+  const subscription = parseOrThrow(subscriptionSchema, input);
 
-  await sql`
-    INSERT INTO push_subscriptions (endpoint, user_guid, p256dh, auth)
-    VALUES (${endpoint}, ${user.guid}, ${keys.p256dh}, ${keys.auth})
-    ON CONFLICT (endpoint)
-    DO UPDATE SET user_guid = EXCLUDED.user_guid, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
-  `;
+  await upsertSubscription(user.guid, subscription);
 }
 
 /** Swaps this device's subscription made with old VAPID keys for a new one, in one write. */
@@ -42,16 +58,11 @@ export async function replacePushSubscription(
 ) {
   const user = await requireUser();
   const oldEndpoint = parseOrThrow(endpointSchema, oldEndpointInput);
-  const { endpoint, keys } = parseOrThrow(subscriptionSchema, input);
+  const subscription = parseOrThrow(subscriptionSchema, input);
 
-  await sql.transaction([
-    sql`DELETE FROM push_subscriptions WHERE endpoint = ${oldEndpoint} AND user_guid = ${user.guid}`,
-    sql`
-      INSERT INTO push_subscriptions (endpoint, user_guid, p256dh, auth)
-      VALUES (${endpoint}, ${user.guid}, ${keys.p256dh}, ${keys.auth})
-      ON CONFLICT (endpoint)
-      DO UPDATE SET user_guid = EXCLUDED.user_guid, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
-    `,
+  await db.batch([
+    db.delete(pushSubscriptions).where(ownSubscription(oldEndpoint, user.guid)),
+    upsertSubscription(user.guid, subscription),
   ]);
 }
 
@@ -59,9 +70,9 @@ export async function deletePushSubscription(endpointInput: string) {
   const user = await requireUser();
   const endpoint = parseOrThrow(endpointSchema, endpointInput);
 
-  await sql`
-    DELETE FROM push_subscriptions WHERE endpoint = ${endpoint} AND user_guid = ${user.guid}
-  `;
+  await db
+    .delete(pushSubscriptions)
+    .where(ownSubscription(endpoint, user.guid));
 }
 
 /** Whether this device gets the signed-in user's notifications. */
@@ -71,8 +82,9 @@ export async function hasPushSubscription(
   const user = await requireUser();
   const endpoint = parseOrThrow(endpointSchema, endpointInput);
 
-  const rows = await sql`
-    SELECT 1 FROM push_subscriptions WHERE endpoint = ${endpoint} AND user_guid = ${user.guid}
-  `;
+  const rows = await db
+    .select({ endpoint: pushSubscriptions.endpoint })
+    .from(pushSubscriptions)
+    .where(ownSubscription(endpoint, user.guid));
   return rows.length > 0;
 }

@@ -1,6 +1,9 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { courses } from "@/lib/db/schema";
+import { nextPosition } from "@/lib/db/queries";
 import { requireTeacher } from "@/lib/guards";
 import {
   guidSchema,
@@ -25,11 +28,18 @@ export async function createCourse(input: CourseInput): Promise<ContentResult> {
   const org = teacher.organizationGuid;
 
   try {
-    await sql`
-      INSERT INTO content.courses (organization_guid, slug, title, description, is_draft, position)
-      VALUES (${org}, ${slug}, ${title}, ${description}, ${isDraft},
-              (SELECT COALESCE(MAX(position), 0) + 1 FROM content.courses WHERE organization_guid = ${org}))
-    `;
+    await db.insert(courses).values({
+      organizationGuid: org,
+      slug,
+      title,
+      description,
+      isDraft,
+      position: nextPosition(
+        courses,
+        courses.position,
+        eq(courses.organizationGuid, org),
+      ),
+    });
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.courseSlugTaken };
     throw error;
@@ -51,13 +61,16 @@ export async function updateCourse(
   const { title, slug, description, isDraft } = parsed.data;
 
   try {
-    const updated = await sql`
-      UPDATE content.courses
-      SET slug = ${slug}, title = ${title}, description = ${description},
-          is_draft = ${isDraft}, updated_at = now()
-      WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-      RETURNING guid
-    `;
+    const updated = await db
+      .update(courses)
+      .set({ slug, title, description, isDraft, updatedAt: sql`now()` })
+      .where(
+        and(
+          eq(courses.guid, guid),
+          eq(courses.organizationGuid, teacher.organizationGuid),
+        ),
+      )
+      .returning({ guid: courses.guid });
     if (updated.length === 0) throw new Error("Not found");
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.courseSlugTaken };

@@ -1,6 +1,13 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { and, desc, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import {
+  extraSectionVersions,
+  extraSections,
+  extras,
+  users,
+} from "@/lib/db/schema";
 import { toIso } from "@/lib/dates";
 import type { SublessonVersionSummary } from "@/lib/lessons";
 import { savedByName } from "@/lib/lessons/versions";
@@ -10,18 +17,30 @@ export async function getExtraSectionVersions(
   organizationGuid: string,
   sectionGuid: string,
 ): Promise<SublessonVersionSummary[]> {
-  const rows = await sql`
-    SELECT v.guid, v.saved_at, u.first_name, u.last_name
-    FROM content.extra_section_versions v
-    JOIN content.extra_sections s ON s.guid = v.section_guid
-    JOIN content.extras e ON e.guid = s.extra_guid
-    LEFT JOIN users u ON u.guid = v.saved_by
-    WHERE v.section_guid = ${sectionGuid} AND e.organization_guid = ${organizationGuid}
-    ORDER BY v.saved_at DESC
-  `;
+  const rows = await db
+    .select({
+      guid: extraSectionVersions.guid,
+      savedAt: extraSectionVersions.savedAt,
+      firstName: users.firstName,
+      lastName: users.lastName,
+    })
+    .from(extraSectionVersions)
+    .innerJoin(
+      extraSections,
+      eq(extraSections.guid, extraSectionVersions.sectionGuid),
+    )
+    .innerJoin(extras, eq(extras.guid, extraSections.extraGuid))
+    .leftJoin(users, eq(users.guid, extraSectionVersions.savedBy))
+    .where(
+      and(
+        eq(extraSectionVersions.sectionGuid, sectionGuid),
+        eq(extras.organizationGuid, organizationGuid),
+      ),
+    )
+    .orderBy(desc(extraSectionVersions.savedAt));
   return rows.map((row) => ({
-    guid: row.guid as string,
-    savedAt: toIso(row.saved_at),
+    guid: row.guid,
+    savedAt: toIso(row.savedAt),
     savedBy: savedByName(row),
   }));
 }

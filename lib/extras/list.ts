@@ -1,18 +1,13 @@
 import "server-only";
 
 import { cache } from "react";
-import { sql } from "@/app/database";
+import { and, asc, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { extraSections, extras } from "@/lib/db/schema";
 import type { AccessUser } from "@/lib/lessons/types";
 import { withDisplayTitles } from "@/lib/lessons/catalog/display-titles";
 import { hasTeacherAccess } from "@/lib/utils";
 import type { ExtraMeta } from "./types";
-
-interface Row {
-  guid: string;
-  slug: string;
-  title: string;
-  is_draft: boolean;
-}
 
 /**
  * The org's Extras visible to this user, in display order. Teachers get all of
@@ -23,39 +18,59 @@ export const getExtras = cache(
   async (user: AccessUser): Promise<ExtraMeta[]> => {
     const includeDrafts = hasTeacherAccess(user.role);
     const org = user.organizationGuid;
-    const [extraRows, sectionRows] = (await Promise.all([
-      sql`
-        SELECT guid, slug, title, is_draft FROM content.extras
-        WHERE organization_guid = ${org} AND (${includeDrafts} OR NOT is_draft)
-        ORDER BY position
-      `,
-      sql`
-        SELECT s.guid, s.extra_guid, s.slug, s.title, s.is_draft
-        FROM content.extra_sections s
-        JOIN content.extras e ON e.guid = s.extra_guid
-        WHERE e.organization_guid = ${org} AND (${includeDrafts} OR NOT s.is_draft)
-        ORDER BY s.position
-      `,
-    ])) as [Row[], (Row & { extra_guid: string })[]];
+    const [extraRows, sectionRows] = await Promise.all([
+      db
+        .select({
+          guid: extras.guid,
+          slug: extras.slug,
+          title: extras.title,
+          isDraft: extras.isDraft,
+        })
+        .from(extras)
+        .where(
+          and(
+            eq(extras.organizationGuid, org),
+            includeDrafts ? undefined : eq(extras.isDraft, false),
+          ),
+        )
+        .orderBy(asc(extras.position)),
+      db
+        .select({
+          guid: extraSections.guid,
+          extraGuid: extraSections.extraGuid,
+          slug: extraSections.slug,
+          title: extraSections.title,
+          isDraft: extraSections.isDraft,
+        })
+        .from(extraSections)
+        .innerJoin(extras, eq(extras.guid, extraSections.extraGuid))
+        .where(
+          and(
+            eq(extras.organizationGuid, org),
+            includeDrafts ? undefined : eq(extraSections.isDraft, false),
+          ),
+        )
+        .orderBy(asc(extraSections.position)),
+    ]);
 
-    const extras = extraRows.map((row) => ({
+    const visible = extraRows.map((row) => ({
       guid: row.guid,
       slug: row.slug,
       title: row.title,
-      isDraft: row.is_draft,
+      isDraft: row.isDraft,
       sections: withDisplayTitles(
-        sectionRows.filter((section) => section.extra_guid === row.guid),
+        sectionRows.filter((section) => section.extraGuid === row.guid),
       ).map((section) => ({
         guid: section.guid,
         slug: section.slug,
         title: section.title,
         displayTitle: section.displayTitle,
-        isDraft: section.is_draft,
+        isDraft: section.isDraft,
       })),
     }));
     return includeDrafts
-      ? extras
-      : extras.filter((extra) => extra.sections.length > 0);
+      ? visible
+      : visible.filter((extra) => extra.sections.length > 0);
   },
 );
 

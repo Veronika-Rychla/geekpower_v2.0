@@ -1,6 +1,8 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, notExists } from "drizzle-orm";
+import { db } from "@/app/database";
+import { courses, lessons } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { revalidateLessonContent } from "@/lib/actions/lessons/content";
@@ -15,11 +17,17 @@ export async function deleteCourse(
   const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM content.courses c
-    WHERE c.guid = ${guid} AND c.organization_guid = ${teacher.organizationGuid}
-      AND NOT EXISTS (SELECT 1 FROM content.lessons l WHERE l.course_guid = c.guid)
-  `;
+  await db
+    .delete(courses)
+    .where(
+      and(
+        eq(courses.guid, guid),
+        eq(courses.organizationGuid, teacher.organizationGuid),
+        notExists(
+          db.select().from(lessons).where(eq(lessons.courseGuid, courses.guid)),
+        ),
+      ),
+    );
 
   revalidateLessonContent();
   return { success: true };

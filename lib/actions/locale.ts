@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/guards";
 import { hasLocale, type Locale } from "@/lib/i18n";
 
@@ -16,7 +18,10 @@ export async function saveLocale(localeInput: Locale): Promise<void> {
   }
   const user = await getCurrentUser();
   if (user) {
-    await sql`UPDATE users SET locale = ${localeInput} WHERE guid = ${user.guid}`;
+    await db
+      .update(users)
+      .set({ locale: localeInput })
+      .where(eq(users.guid, user.guid));
   }
   revalidatePath("/", "layout");
 }

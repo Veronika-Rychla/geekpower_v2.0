@@ -3,7 +3,9 @@
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 
-import { sql } from "@/app/database";
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bugReports, users } from "@/lib/db/schema";
 import { requireUser } from "@/lib/guards";
 import { notifyBugReported } from "@/lib/notifications";
 import { hasAdminAccess } from "@/lib/utils";
@@ -24,22 +26,26 @@ export async function createBugReport(
   }
   const { title, description, screenshots, pageUrl, userAgent } = parsed.data;
 
-  const [row] = await sql`
-    WITH reporter AS (
-      SELECT guid, organization_guid, concat_ws(' ', first_name, last_name) AS name
-      FROM users WHERE guid = ${user.guid}
-    ), inserted AS (
-      INSERT INTO bug_reports
-        (reporter_guid, organization_guid, title, description, screenshots, page_url, user_agent)
-      SELECT guid, organization_guid, ${title}, ${description}, ${screenshots}::text[],
-        ${pageUrl}, ${userAgent}
-      FROM reporter
-      RETURNING guid
-    )
-    SELECT inserted.guid, reporter.name FROM inserted, reporter
-  `;
+  // Not the Admin (checked above), so the user's org is their own.
+  const [, [reporter]] = await db.batch([
+    db.insert(bugReports).values({
+      reporterGuid: user.guid,
+      organizationGuid: user.organizationGuid,
+      title,
+      description,
+      screenshots,
+      pageUrl,
+      userAgent,
+    }),
+    db
+      .select({
+        name: sql<string>`concat_ws(' ', ${users.firstName}, ${users.lastName})`,
+      })
+      .from(users)
+      .where(eq(users.guid, user.guid)),
+  ]);
 
-  after(() => notifyBugReported({ title, reporterName: row.name as string }));
+  after(() => notifyBugReported({ title, reporterName: reporter.name }));
   revalidatePath("/bug-reports");
   revalidatePath("/dashboard");
   return { success: true };

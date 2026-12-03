@@ -31,7 +31,7 @@ The user menu has **Report a bug** and **My bug reports** for students and teach
 
 Screenshots upload as soon as they're picked, straight from the browser to Cloudinary's `bug-reports` folder (`useScreenshots`, which reuses the Markdown editor's `uploadImage`). Students may sign uploads only to that folder (`createImageUpload` in `lib/actions/images.ts`), and `createBugReport` accepts only URLs on our Cloudinary account in that folder (`isUploadedImageUrl`). The form can't be sent while an upload is still running.
 
-`createBugReport` (`lib/actions/bug-reports/create.ts`) refuses Admins. It stores the report with status **Reported** and the reporter's org in one `INSERT`, then notifies the Admins from `after()`. The dialog then thanks the user and links to **My bug reports**.
+`createBugReport` (`lib/actions/bug-reports/create.ts`) refuses Admins. It stores the report with status **Reported** and the reporter's org (their own: Admins are refused, so `getCurrentUser`'s org is theirs), reading the reporter's name in the same `db.batch`, then notifies the Admins from `after()`. The dialog then thanks the user and links to **My bug reports**.
 
 ## Statuses
 

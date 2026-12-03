@@ -1,34 +1,14 @@
-// DB types, one file per topic.
+// The app's data types, one file per topic, as they cross from server to client (dates as
+// ISO strings). The tables themselves are in lib/db/schema/.
 
-export type { Role, Organization, User, PasswordResetToken } from "./users";
-export type { ContentCourse } from "./courses";
-export type {
-  ContentLesson,
-  ContentSublesson,
-  ContentSublessonVersion,
-} from "./lessons";
-export type {
-  ContentExtra,
-  ContentExtraSection,
-  ContentExtraSectionVersion,
-} from "./extras";
+export type { Role } from "./users";
 export type { SectionMeta } from "./sections";
-export type {
-  ProgressLesson,
-  ProgressSublesson,
-  ProgressInteraction,
-} from "./progress";
 export {
   ANNOUNCEMENT_TYPES,
   type AnnouncementType,
-  type Announcement,
   type AnnouncementView,
 } from "./announcements";
-export type { ContactFormMessage, ContactMessage } from "./contact";
-export type {
-  PushSubscriptionRow,
-  NotificationPreferenceRow,
-} from "./notifications";
+export type { ContactMessage } from "./contact";
 export {
   BOOKING_COURSES,
   BOOKING_LEVELS,
@@ -54,16 +34,9 @@ export {
 export type {
   BookingEmailStatus,
   BookingEmailDraft,
-  BookingAvailabilityCell,
-  BookingRow,
   Booking,
 } from "./bookings";
-export {
-  BLOG_POST_TYPES,
-  type BlogPostType,
-  type BlogPost,
-  type BlogMessage,
-} from "./blog";
+export { BLOG_POST_TYPES, type BlogPostType, type BlogMessage } from "./blog";
 export {
   WORD_CATEGORIES,
   PARTS_OF_SPEECH,
@@ -74,7 +47,6 @@ export {
   WORD_EXAMPLE_MAX_LENGTH,
   type WordCategory,
   type PartOfSpeech,
-  type ContentWord,
   type WordView,
   type WordInput,
 } from "./words";

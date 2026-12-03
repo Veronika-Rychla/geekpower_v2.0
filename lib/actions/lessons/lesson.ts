@@ -1,6 +1,9 @@
 "use server";
 
-import { sql } from "@/app/database";
+import { and, eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { courses, lessons } from "@/lib/db/schema";
+import { field, nextPosition } from "@/lib/db/queries";
 import { requireTeacher } from "@/lib/guards";
 import {
   guidSchema,
@@ -29,14 +32,38 @@ export async function createLesson(
   const { title, slug, isDraft, courseGuid } = parsed.data;
 
   try {
-    const created = await sql`
-      INSERT INTO content.lessons (organization_guid, course_guid, slug, title, is_draft, position)
-      SELECT c.organization_guid, c.guid, ${slug}, ${title}, ${isDraft},
-             (SELECT COALESCE(MAX(position), 0) + 1 FROM content.lessons WHERE course_guid = c.guid)
-      FROM content.courses c
-      WHERE c.guid = ${courseGuid} AND c.organization_guid = ${teacher.organizationGuid}
-      RETURNING guid
-    `;
+    // INSERT … SELECT from the course, so a course outside the org inserts nothing.
+    const created = await db
+      .insert(lessons)
+      .select(
+        db
+          .select({
+            guid: field(sql`gen_random_uuid()`, "guid"),
+            organizationGuid: courses.organizationGuid,
+            courseGuid: courses.guid,
+            slug: field(slug, "slug"),
+            title: field(title, "title"),
+            position: field(
+              nextPosition(
+                lessons,
+                lessons.position,
+                eq(lessons.courseGuid, courses.guid),
+              ),
+              "position",
+            ),
+            isDraft: field(isDraft, "is_draft"),
+            createdAt: field(sql`now()`, "created_at"),
+            updatedAt: field(null, "updated_at"),
+          })
+          .from(courses)
+          .where(
+            and(
+              eq(courses.guid, courseGuid),
+              eq(courses.organizationGuid, teacher.organizationGuid),
+            ),
+          ),
+      )
+      .returning({ guid: lessons.guid });
     if (created.length === 0) throw new Error("Not found");
   } catch (error) {
     if (isUniqueViolation(error)) return { error: e.lessonSlugTaken };
@@ -54,10 +81,14 @@ export async function deleteLesson(
   const teacher = await requireTeacher();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM content.lessons
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .delete(lessons)
+    .where(
+      and(
+        eq(lessons.guid, guid),
+        eq(lessons.organizationGuid, teacher.organizationGuid),
+      ),
+    );
 
   revalidateLessonContent();
   return { success: true };

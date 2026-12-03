@@ -1,26 +1,50 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { count, desc, eq, sql, type SQL } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bugReports, organizations, users } from "@/lib/db/schema";
 import { toIso } from "@/lib/dates";
 import type { BugReport, BugReportStatus } from "@/lib/types";
 
-type Row = Record<string, unknown>;
-
-function toBugReport(row: Row): BugReport {
-  return {
-    guid: row.guid as string,
-    title: row.title as string,
-    description: row.description as string,
-    screenshots: (row.screenshots as string[] | null) ?? [],
-    pageUrl: row.page_url as string | null,
-    userAgent: row.user_agent as string | null,
-    status: row.status as BugReportStatus,
-    adminNote: row.admin_note as string | null,
-    createdAt: toIso(row.created_at),
-    updatedAt: toIso(row.updated_at),
-    reporterName: row.reporter_name as string | null,
-    organizationName: row.organization_name as string,
-  };
+/** Reports matching `where`, newest first, with their org's name and (if `withReporter`) the reporter's. */
+async function selectBugReports(
+  where: SQL | undefined,
+  { withReporter, limit }: { withReporter: boolean; limit?: number },
+): Promise<BugReport[]> {
+  const reporterName = withReporter
+    ? sql<
+        string | null
+      >`NULLIF(trim(concat_ws(' ', ${users.firstName}, ${users.lastName})), '')`
+    : sql<null>`NULL`;
+  const query = db
+    .select({
+      report: bugReports,
+      organizationName: organizations.name,
+      reporterName,
+    })
+    .from(bugReports)
+    .innerJoin(
+      organizations,
+      eq(organizations.guid, bugReports.organizationGuid),
+    )
+    .leftJoin(users, eq(users.guid, bugReports.reporterGuid))
+    .where(where)
+    .orderBy(desc(bugReports.createdAt));
+  const rows = await (limit === undefined ? query : query.limit(limit));
+  return rows.map(({ report, organizationName, reporterName }) => ({
+    guid: report.guid,
+    title: report.title,
+    description: report.description,
+    screenshots: report.screenshots ?? [],
+    pageUrl: report.pageUrl,
+    userAgent: report.userAgent,
+    status: report.status,
+    adminNote: report.adminNote,
+    createdAt: toIso(report.createdAt),
+    updatedAt: toIso(report.updatedAt),
+    reporterName,
+    organizationName,
+  }));
 }
 
 /**
@@ -31,29 +55,17 @@ export async function getBugReports(
   status: BugReportStatus | null,
   limit = 500,
 ): Promise<BugReport[]> {
-  const rows = await sql`
-    SELECT b.*, o.name AS organization_name,
-      NULLIF(trim(concat_ws(' ', u.first_name, u.last_name)), '') AS reporter_name
-    FROM bug_reports b
-    JOIN organizations o ON o.guid = b.organization_guid
-    LEFT JOIN users u ON u.guid = b.reporter_guid
-    WHERE ${status}::text IS NULL OR b.status = ${status}
-    ORDER BY b.created_at DESC
-    LIMIT ${limit}
-  `;
-  return rows.map(toBugReport);
+  return selectBugReports(
+    status === null ? undefined : eq(bugReports.status, status),
+    { withReporter: true, limit },
+  );
 }
 
 /** The reports this user sent, newest first. */
 export async function getMyBugReports(userGuid: string): Promise<BugReport[]> {
-  const rows = await sql`
-    SELECT b.*, o.name AS organization_name, NULL AS reporter_name
-    FROM bug_reports b
-    JOIN organizations o ON o.guid = b.organization_guid
-    WHERE b.reporter_guid = ${userGuid}
-    ORDER BY b.created_at DESC
-  `;
-  return rows.map(toBugReport);
+  return selectBugReports(eq(bugReports.reporterGuid, userGuid), {
+    withReporter: false,
+  });
 }
 
 /** The newest open reports and how many are open in all. Admin only. */
@@ -62,7 +74,10 @@ export async function getOpenBugReports(
 ): Promise<{ reports: BugReport[]; count: number }> {
   const [reports, [row]] = await Promise.all([
     getBugReports("Reported", limit),
-    sql`SELECT count(*)::int AS count FROM bug_reports WHERE status = 'Reported'`,
+    db
+      .select({ count: count() })
+      .from(bugReports)
+      .where(eq(bugReports.status, "Reported")),
   ]);
-  return { reports, count: row.count as number };
+  return { reports, count: row.count };
 }

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 
-import { sql } from "@/app/database";
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { bugReports } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/guards";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
 import { bugStatusSchema, type BugStatusInput } from "./schema";
@@ -16,11 +18,10 @@ export async function updateBugReport(
   const guid = parseOrThrow(guidSchema, guidInput);
   const { status, adminNote } = parseOrThrow(bugStatusSchema, input);
 
-  await sql`
-    UPDATE bug_reports
-    SET status = ${status}, admin_note = ${adminNote}, updated_at = now()
-    WHERE guid = ${guid}
-  `;
+  await db
+    .update(bugReports)
+    .set({ status, adminNote, updatedAt: sql`now()` })
+    .where(eq(bugReports.guid, guid));
 
   revalidatePath("/bug-reports");
   revalidatePath("/dashboard");

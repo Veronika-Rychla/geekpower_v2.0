@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // drizzle-kit pull output (drizzle.config.ts)
+    ".drizzle-pull/**",
   ]),
 ]);
 

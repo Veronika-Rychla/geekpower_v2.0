@@ -7,6 +7,7 @@ code:
     app/students/,
     components/students/,
     lib/lessons/students.ts,
+    lib/lessons/student-counts.ts,
     lib/lessons/student-detail.ts,
     lib/actions/accounts/students.ts,
     components/admin/move-student-dialog.tsx,

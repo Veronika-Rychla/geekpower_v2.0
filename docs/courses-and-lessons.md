@@ -64,7 +64,7 @@ Teachers edit a section in the full-page editor at `/lesson-editor/[sublessonGui
 
 ## Version history
 
-Saving a section whose title or body changed first copies the replaced content to `content.sublesson_versions`. The newest 10 are kept, trimmed in `updateSublesson`. The editor's History menu loads a version into the form, and saving it restores it.
+Saving a section whose title or body changed first copies the replaced content to `content.sublesson_versions`. The newest 10 are kept: `updateSublesson` saves through `saveSublesson` (`lib/actions/lessons/save-sublesson.ts`), which copies, updates and trims in one `db.batch`. The editor's History menu loads a version into the form, and saving it restores it.
 
 Extras sections work the same way, so a change to how sections are saved goes in both `lib/actions/lessons/` and `lib/actions/extras/` (see [extras](extras.md)).
 

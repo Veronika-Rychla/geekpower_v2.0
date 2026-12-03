@@ -2,9 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { contactMessages } from "@/lib/db/schema";
 import { requireAdmin, requireTeacher } from "@/lib/guards";
 import { guidSchema, parseOrThrow } from "@/lib/actions/input";
+
+/** The message `guid`, if it's in the org. */
+const inOrg = (guid: string, organizationGuid: string) =>
+  and(
+    eq(contactMessages.guid, guid),
+    eq(contactMessages.organizationGuid, organizationGuid),
+  );
 
 export async function setContactMessageResolved(
   guidInput: string,
@@ -14,10 +23,10 @@ export async function setContactMessageResolved(
   const guid = parseOrThrow(guidSchema, guidInput);
   const resolved = parseOrThrow(z.boolean(), resolvedInput);
 
-  await sql`
-    UPDATE contact_messages SET resolved = ${resolved}
-    WHERE guid = ${guid} AND organization_guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .update(contactMessages)
+    .set({ resolved })
+    .where(inOrg(guid, teacher.organizationGuid));
 
   revalidatePath("/dashboard");
   return { success: true };
@@ -29,10 +38,7 @@ export async function deleteContactMessage(
   const admin = await requireAdmin();
   const guid = parseOrThrow(guidSchema, guidInput);
 
-  await sql`
-    DELETE FROM contact_messages
-    WHERE guid = ${guid} AND organization_guid = ${admin.organizationGuid}
-  `;
+  await db.delete(contactMessages).where(inOrg(guid, admin.organizationGuid));
 
   revalidatePath("/dashboard");
   return { success: true };

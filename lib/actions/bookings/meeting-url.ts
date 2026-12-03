@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { organizations } from "@/lib/db/schema";
 import { requireBookingManager } from "@/lib/guards";
 import { getDictionary } from "@/lib/dictionary";
 import { MEETING_URL_MAX_LENGTH } from "@/lib/types";
@@ -35,10 +37,10 @@ export async function setMeetingUrl(
     };
   }
 
-  await sql`
-    UPDATE organizations SET meeting_url = ${parsed.data || null}
-    WHERE guid = ${teacher.organizationGuid}
-  `;
+  await db
+    .update(organizations)
+    .set({ meetingUrl: parsed.data || null })
+    .where(eq(organizations.guid, teacher.organizationGuid));
 
   revalidatePath("/bookings");
   return { success: true };

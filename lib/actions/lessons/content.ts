@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { PG_UNIQUE_VIOLATION, pgErrorCode } from "@/lib/db";
 
 export type ContentResult = { error: string } | { success: true; href: string };
 
@@ -11,5 +12,5 @@ export function revalidateLessonContent() {
 
 /** Postgres unique_violation, raised here by a slug that's already taken. */
 export function isUniqueViolation(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === "23505";
+  return pgErrorCode(error) === PG_UNIQUE_VIOLATION;
 }

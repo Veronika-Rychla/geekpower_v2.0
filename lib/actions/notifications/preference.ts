@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { sql } from "@/app/database";
+import { db } from "@/app/database";
+import { notificationPreferences } from "@/lib/db/schema";
 import { requireTeacher } from "@/lib/guards";
 import { teacherEvents } from "@/lib/notifications";
 import { parseOrThrow } from "@/lib/actions/input";
@@ -16,11 +17,13 @@ export async function setNotificationPreference(
   const event = parseOrThrow(z.enum(teacherEvents(true, true)), eventInput);
   const enabled = parseOrThrow(z.boolean(), enabledInput);
 
-  await sql`
-    INSERT INTO notification_preferences (user_guid, event, enabled)
-    VALUES (${teacher.guid}, ${event}, ${enabled})
-    ON CONFLICT (user_guid, event) DO UPDATE SET enabled = EXCLUDED.enabled
-  `;
+  await db
+    .insert(notificationPreferences)
+    .values({ userGuid: teacher.guid, event, enabled })
+    .onConflictDoUpdate({
+      target: [notificationPreferences.userGuid, notificationPreferences.event],
+      set: { enabled },
+    });
 
   revalidatePath("/settings");
 }

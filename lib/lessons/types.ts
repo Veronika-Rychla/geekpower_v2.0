@@ -65,7 +65,7 @@ export interface ContentRow {
   guid: string;
   slug: string;
   title: string;
-  is_draft: boolean;
+  isDraft: boolean;
 }
 
 export interface CourseRow extends ContentRow {
@@ -73,9 +73,9 @@ export interface CourseRow extends ContentRow {
 }
 
 export interface LessonRow extends ContentRow {
-  course_guid: string;
+  courseGuid: string;
 }
 
 export interface SublessonRow extends ContentRow {
-  lesson_guid: string;
+  lessonGuid: string;
 }

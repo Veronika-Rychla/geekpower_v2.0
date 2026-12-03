@@ -24,13 +24,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         const user = await getUserByEmail(email);
 
-        if (!user || !user.password_hash || user.status !== "Active") {
+        if (!user || !user.passwordHash || user.status !== "Active") {
           return null;
         }
 
         const passwordMatches = await bcrypt.compare(
           password,
-          user.password_hash,
+          user.passwordHash,
         );
 
         if (!passwordMatches) {
@@ -39,9 +39,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         return {
           id: user.guid,
-          name: `${user.first_name} ${user.last_name}`.trim(),
+          name: `${user.firstName} ${user.lastName}`.trim(),
           email: user.email,
-          role: user.role,
+          role: user.role ?? undefined,
           locale: user.locale,
         };
       },

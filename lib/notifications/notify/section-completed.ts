@@ -1,6 +1,10 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { and, eq, notExists } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/app/database";
+import { lessons, sublessonProgress, sublessons, users } from "@/lib/db/schema";
+import { fullName } from "@/lib/db/queries";
 import { fill } from "@/lib/i18n";
 import { deliver } from "../deliver";
 
@@ -13,31 +17,60 @@ export async function notifySectionCompleted(
   userGuid: string,
   sublessonGuid: string,
 ) {
-  const [row] = await sql`
-    SELECT u.organization_guid, u.first_name, u.last_name, s.title AS section, l.title AS lesson,
-      NOT EXISTS (
-        SELECT 1 FROM content.sublessons other
-        WHERE other.lesson_guid = l.guid AND NOT other.is_draft AND NOT EXISTS (
-          SELECT 1 FROM progress.sublessons p
-          WHERE p.user_guid = u.guid AND p.sublesson_guid = other.guid
-        )
-      ) AS lesson_done
-    FROM users u, content.sublessons s
-    JOIN content.lessons l ON l.guid = s.lesson_guid
-    WHERE u.guid = ${userGuid} AND u.role = 'User'
-      AND s.guid = ${sublessonGuid} AND l.organization_guid = u.organization_guid
-  `;
+  // Aliased: progress.sublessons and content.sublessons share a name.
+  const other = alias(sublessons, "other");
+  const done = alias(sublessonProgress, "done");
+  const [row] = await db
+    .select({
+      organizationGuid: users.organizationGuid,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      section: sublessons.title,
+      lesson: lessons.title,
+      lessonDone: notExists(
+        db
+          .select()
+          .from(other)
+          .where(
+            and(
+              eq(other.lessonGuid, lessons.guid),
+              eq(other.isDraft, false),
+              notExists(
+                db
+                  .select()
+                  .from(done)
+                  .where(
+                    and(
+                      eq(done.userGuid, users.guid),
+                      eq(done.sublessonGuid, other.guid),
+                    ),
+                  ),
+              ),
+            ),
+          ),
+      ).mapWith(Boolean),
+    })
+    .from(users)
+    .innerJoin(sublessons, eq(sublessons.guid, sublessonGuid))
+    .innerJoin(
+      lessons,
+      and(
+        eq(lessons.guid, sublessons.lessonGuid),
+        eq(lessons.organizationGuid, users.organizationGuid),
+      ),
+    )
+    .where(and(eq(users.guid, userGuid), eq(users.role, "User")));
   if (!row) return;
 
-  const org = row.organization_guid as string;
+  const org = row.organizationGuid;
   const values = {
-    student: `${row.first_name} ${row.last_name}`.trim(),
-    lesson: row.lesson as string,
-    section: row.section as string,
+    student: fullName(row),
+    lesson: row.lesson,
+    section: row.section,
   };
   const url = `/students/${userGuid}`;
 
-  const toldAboutLesson = row.lesson_done
+  const toldAboutLesson = row.lessonDone
     ? await deliver("lesson_completed", org, (t) => ({
         title: t.lesson_completed.title,
         body: fill(t.lesson_completed.body, values),

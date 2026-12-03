@@ -1,18 +1,15 @@
 import "server-only";
 
-import { sql } from "@/app/database";
-import { User } from "./types";
-
-export async function getUsers() {
-  const users = await sql`SELECT * FROM users`;
-
-  return users as User[];
-}
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 
 /** Case-insensitive, so "Jan@Example.com" finds the account stored as "jan@example.com". */
 export async function getUserByEmail(email: string) {
-  const [user] =
-    await sql`SELECT * FROM users WHERE lower(email) = lower(${email.trim()})`;
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(sql`lower(${users.email})`, sql`lower(${email.trim()})`));
 
-  return (user as User) ?? null;
+  return user ?? null;
 }

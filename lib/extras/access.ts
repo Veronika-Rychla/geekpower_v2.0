@@ -1,6 +1,8 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { extraSections, extras } from "@/lib/db/schema";
 import type { AccessUser } from "@/lib/lessons/types";
 import { hasTeacherAccess } from "@/lib/utils";
 
@@ -12,13 +14,18 @@ export async function getExtraSectionBody(
   user: AccessUser,
   sectionGuid: string,
 ): Promise<string | null> {
-  const isTeacher = hasTeacherAccess(user.role);
-  const [row] = await sql`
-    SELECT s.body FROM content.extra_sections s
-    JOIN content.extras e ON e.guid = s.extra_guid
-    WHERE s.guid = ${sectionGuid}
-      AND e.organization_guid = ${user.organizationGuid}
-      AND (${isTeacher} OR (NOT s.is_draft AND NOT e.is_draft))
-  `;
-  return row ? (row.body as string) : null;
+  const [row] = await db
+    .select({ body: extraSections.body })
+    .from(extraSections)
+    .innerJoin(extras, eq(extras.guid, extraSections.extraGuid))
+    .where(
+      and(
+        eq(extraSections.guid, sectionGuid),
+        eq(extras.organizationGuid, user.organizationGuid),
+        hasTeacherAccess(user.role)
+          ? undefined
+          : and(eq(extraSections.isDraft, false), eq(extras.isDraft, false)),
+      ),
+    );
+  return row?.body ?? null;
 }

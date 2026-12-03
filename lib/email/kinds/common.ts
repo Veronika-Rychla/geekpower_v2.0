@@ -1,6 +1,8 @@
 import "server-only";
 
-import { sql } from "@/app/database";
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { users } from "@/lib/db/schema";
 import { dictionaryFor } from "@/lib/dictionary";
 import { formatLongDate, formatTimeRange } from "@/lib/dates";
 import { defaultLocale, fill, hasLocale, type Locale } from "@/lib/i18n";
@@ -26,8 +28,10 @@ export function lessonTime(startsAt: string, locale: Locale) {
 
 /** The language of the user with this address, else Czech (the inbox may not be a user). */
 export async function localeOf(email: string): Promise<Locale> {
-  const [row] = await sql`
-    SELECT locale FROM users WHERE lower(email) = ${email.toLowerCase()} LIMIT 1
-  `;
+  const [row] = await db
+    .select({ locale: users.locale })
+    .from(users)
+    .where(eq(sql`lower(${users.email})`, email.toLowerCase()))
+    .limit(1);
   return hasLocale(row?.locale) ? row.locale : defaultLocale;
 }

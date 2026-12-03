@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 
 import { auth } from "@/auth";
-import { sql } from "@/app/database";
+import { eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { db } from "@/app/database";
+import { organizations, users } from "@/lib/db/schema";
 import type { Role } from "@/lib/types";
 import { hasAdminAccess, hasTeacherAccess, isGuid } from "@/lib/utils";
 
@@ -46,15 +49,22 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const pickedOrg = isGuid(activeOrg) ? activeOrg : null;
 
   // The picked org if it still exists, else the user's own one.
-  const [row] = await sql`
-    SELECT o.guid, o.name, o.is_main
-    FROM users u
-    JOIN organizations o ON o.guid = COALESCE(
-      (SELECT guid FROM organizations WHERE guid = ${pickedOrg}::uuid),
-      u.organization_guid
-    )
-    WHERE u.guid = ${guid}
-  `;
+  const picked = alias(organizations, "picked");
+  const orgGuid = pickedOrg
+    ? sql`COALESCE((${db
+        .select({ guid: picked.guid })
+        .from(picked)
+        .where(eq(picked.guid, pickedOrg))}), ${users.organizationGuid})`
+    : users.organizationGuid;
+  const [row] = await db
+    .select({
+      guid: organizations.guid,
+      name: organizations.name,
+      isMain: organizations.isMain,
+    })
+    .from(users)
+    .innerJoin(organizations, eq(organizations.guid, orgGuid))
+    .where(eq(users.guid, guid));
   if (!row) {
     return null;
   }
@@ -62,9 +72,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   return {
     guid,
     role,
-    organizationGuid: row.guid as string,
-    organizationName: row.name as string,
-    isMainOrganization: row.is_main as boolean,
+    organizationGuid: row.guid,
+    organizationName: row.name,
+    isMainOrganization: row.isMain,
   };
 });
 

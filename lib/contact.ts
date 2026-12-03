@@ -1,8 +1,11 @@
 import "server-only";
 
+import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { sql } from "@/app/database";
+import { db } from "@/app/database";
+import { contactMessages } from "@/lib/db/schema";
+import { mainOrganizationGuid } from "@/lib/db/queries";
 import { toIso } from "@/lib/dates";
 import { locales } from "@/lib/i18n";
 import type { ContactMessage } from "@/lib/types";
@@ -24,21 +27,20 @@ export type ContactFormInput = z.infer<typeof contactFormSchema>;
 export async function getContactMessages(
   organizationGuid: string,
 ): Promise<ContactMessage[]> {
-  const rows = await sql`
-    SELECT guid, name, email, message, created_at, resolved
-    FROM contact_messages
-    WHERE organization_guid = ${organizationGuid}
-    ORDER BY created_at DESC
-  `;
+  const rows = await db
+    .select({
+      guid: contactMessages.guid,
+      name: contactMessages.name,
+      email: contactMessages.email,
+      message: contactMessages.message,
+      createdAt: contactMessages.createdAt,
+      resolved: contactMessages.resolved,
+    })
+    .from(contactMessages)
+    .where(eq(contactMessages.organizationGuid, organizationGuid))
+    .orderBy(desc(contactMessages.createdAt));
 
-  return rows.map((row) => ({
-    guid: row.guid as string,
-    name: row.name as string,
-    email: row.email as string,
-    message: row.message as string,
-    createdAt: toIso(row.created_at),
-    resolved: row.resolved as boolean,
-  }));
+  return rows.map((row) => ({ ...row, createdAt: toIso(row.createdAt) }));
 }
 
 /** Stores a contact form submission for the main org; the DB assigns guid and created_at. */
@@ -47,18 +49,25 @@ export async function createContactMessage({
   email,
   message,
 }: ContactFormInput): Promise<ContactMessage> {
-  const [row] = await sql`
-    INSERT INTO contact_messages (name, email, message, organization_guid)
-    VALUES (${name}, ${email}, ${message}, (SELECT guid FROM organizations WHERE is_main))
-    RETURNING guid, created_at
-  `;
+  const [row] = await db
+    .insert(contactMessages)
+    .values({
+      name,
+      email,
+      message,
+      organizationGuid: sql`(${mainOrganizationGuid()})`,
+    })
+    .returning({
+      guid: contactMessages.guid,
+      createdAt: contactMessages.createdAt,
+    });
 
   return {
-    guid: row.guid as string,
+    guid: row.guid,
     name,
     email,
     message,
-    createdAt: toIso(row.created_at),
+    createdAt: toIso(row.createdAt),
     resolved: false,
   };
 }

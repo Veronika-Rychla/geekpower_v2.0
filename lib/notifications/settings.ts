@@ -1,7 +1,8 @@
 import "server-only";
 
-import { sql } from "@/app/database";
-import type { Role } from "@/lib/types";
+import { eq } from "drizzle-orm";
+import { db } from "@/app/database";
+import { notificationPreferences, organizations, users } from "@/lib/db/schema";
 import { hasAdminAccess } from "@/lib/utils";
 import { teacherEvents, type NotificationSetting } from "./events";
 
@@ -13,19 +14,23 @@ export async function getNotificationSettings(
   userGuid: string,
 ): Promise<NotificationSetting[]> {
   const [[org], saved] = await Promise.all([
-    sql`
-      SELECT o.is_main, u.role FROM users u
-      JOIN organizations o ON o.guid = u.organization_guid
-      WHERE u.guid = ${userGuid}
-    `,
-    sql`SELECT event, enabled FROM notification_preferences WHERE user_guid = ${userGuid}`,
+    db
+      .select({ isMain: organizations.isMain, role: users.role })
+      .from(users)
+      .innerJoin(organizations, eq(organizations.guid, users.organizationGuid))
+      .where(eq(users.guid, userGuid)),
+    db
+      .select({
+        event: notificationPreferences.event,
+        enabled: notificationPreferences.enabled,
+      })
+      .from(notificationPreferences)
+      .where(eq(notificationPreferences.userGuid, userGuid)),
   ]);
-  const choices = new Map(
-    saved.map((row) => [row.event as string, row.enabled as boolean]),
-  );
+  const choices = new Map(saved.map((row) => [row.event, row.enabled]));
   return teacherEvents(
-    org?.is_main === true,
-    hasAdminAccess(org?.role as Role | undefined),
+    org?.isMain === true,
+    hasAdminAccess(org?.role ?? undefined),
   ).map((event) => ({
     event,
     enabled: choices.get(event) ?? true,

@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { sql } from "@/app/database";
+import { eq, lte, or, sql } from "drizzle-orm";
+import { db } from "@/app/database";
+import { passwordResetTokens } from "@/lib/db/schema";
 
 const RESET_TOKEN_TTL_HOURS = 24;
 
@@ -17,12 +19,20 @@ export async function createPasswordResetToken(
 ): Promise<string> {
   const token = randomBytes(32).toString("hex");
 
-  await sql.transaction([
-    sql`DELETE FROM password_reset_tokens WHERE user_guid = ${userGuid} OR expires_at <= now()`,
-    sql`
-      INSERT INTO password_reset_tokens (token, user_guid, expires_at)
-      VALUES (${hashResetToken(token)}, ${userGuid}, now() + make_interval(hours => ${RESET_TOKEN_TTL_HOURS}))
-    `,
+  await db.batch([
+    db
+      .delete(passwordResetTokens)
+      .where(
+        or(
+          eq(passwordResetTokens.userGuid, userGuid),
+          lte(passwordResetTokens.expiresAt, sql`now()`),
+        ),
+      ),
+    db.insert(passwordResetTokens).values({
+      token: hashResetToken(token),
+      userGuid,
+      expiresAt: sql`now() + make_interval(hours => ${RESET_TOKEN_TTL_HOURS})`,
+    }),
   ]);
 
   return token;
