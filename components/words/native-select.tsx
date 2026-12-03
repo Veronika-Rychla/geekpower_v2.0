@@ -19,3 +19,8 @@ export function NativeSelect({
 export function SelectOption(props: React.ComponentProps<"option">) {
   return <option className="bg-popover text-popover-foreground" {...props} />;
 }
+
+/** A heading over its options; the heading itself can't be picked. */
+export function SelectOptionGroup(props: React.ComponentProps<"optgroup">) {
+  return <optgroup className="bg-popover text-popover-foreground" {...props} />;
+}

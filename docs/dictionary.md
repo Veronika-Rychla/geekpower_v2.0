@@ -29,7 +29,7 @@ code:
 | `pronunciation`      | An IPA transcript such as `/ˈdiː.bʌɡ/`, optional                                                                                                                                                  |
 | `definition`         | Plain text, optional                                                                                                                                                                              |
 | `examples`           | Example sentences (`text[]`), entered one per line in the form                                                                                                                                    |
-| `lesson_guid`        | The lesson it belongs to, or null for a dictionary-only word                                                                                                                                      |
+| `lesson_guid`        | The lesson it belongs to, or null for a dictionary-only word. The form lists the lessons under their course's title, which can't be picked itself                                                 |
 | `categories`         | The fields of IT (`text[]`, at least one): `WORD_CATEGORIES` (general, frontend, backend, QA, security…), picked in a multi-select (`MultiSelect`) in the form                                    |
 | `part_of_speech`     | `PARTS_OF_SPEECH` (noun, verb, adjective, …, phrase, abbreviation)                                                                                                                                |
 
@@ -49,7 +49,7 @@ Everyone in the org sees every word of the org; nothing is unlocked and nothing 
 All words come to the browser once; `WordBrowser` filters them there (`components/words/word-browser/lib.ts`):
 
 - the search matches the English term, the Czech term or its alternatives, or the definition, ignoring case and diacritics ("zavislost" finds "závislost")
-- the field, part of speech and lesson multi-selects (`MultiSelect`; the lesson one also has "No lesson"). Nothing picked means any; otherwise a word must match one of the picked values in each, and a word with several fields matches when any of them is picked
+- the field, part of speech and lesson multi-selects (`MultiSelect`; the lesson one also has "No lesson" and lists the lessons under their course, where ticking the course picks all its lessons). Nothing picked means any; otherwise a word must match one of the picked values in each, and a word with several fields matches when any of them is picked
 
 ## Pronunciation
 

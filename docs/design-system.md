@@ -22,7 +22,7 @@ code:
 
 shadcn components (style `base-vega`, built on `@base-ui/react`, lucide icons) live in `components/ui/`; add new ones with the shadcn CLI. `components/ui/` is exempt from the 100-line limit because it's CLI output.
 
-shadcn has no multi-select: `components/multi-select/` (`MultiSelect`) builds one on the shadcn Select with Base UI's `multiple`, each option with a checkbox; closed, it shows the picked options as chips. With react-hook-form, wrap it in a `Controller` (see the Field picker in `components/words/word-form/`).
+shadcn has no multi-select: `components/multi-select/` (`MultiSelect`) builds one on the shadcn Select with Base UI's `multiple`, each option with a checkbox; closed, it shows the picked options as chips. Options with a `group` are listed under a checkbox of their own: ticking it picks every option of the group, unticking it drops them, and it shows ticked while all of them are picked (`components/multi-select/lib.ts`). With react-hook-form, wrap it in a `Controller` (see the Field picker in `components/words/word-form/`).
 
 Use `cn()` from `lib/utils.ts` for class merging and `formatDateTime()` from `lib/dates/` for showing timestamps.
 

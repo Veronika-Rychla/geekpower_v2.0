@@ -6,11 +6,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MultiSelectItem } from "./multi-select-item";
+import { fromSelectValue, groupOptions, withGroupValues } from "./lib";
+import { MultiSelectOptions } from "./multi-select-options";
 
 export interface MultiSelectOption<T extends string> {
   value: T;
   label: string;
+  /** Options with the same group are listed together under it as a heading. */
+  group?: string;
 }
 
 interface MultiSelectProps<T extends string> {
@@ -28,7 +31,8 @@ interface MultiSelectProps<T extends string> {
 
 /**
  * A select that picks several options, each with a checkbox. Closed, it shows
- * the picked labels as chips, in option order. For react-hook-form, wrap it in a `Controller`.
+ * the picked labels as chips, in option order. Options with a `group` are
+ * listed under it, and ticking the group picks all of them. For react-hook-form, wrap it in a `Controller`.
  */
 export function MultiSelect<T extends string>({
   id,
@@ -41,12 +45,15 @@ export function MultiSelect<T extends string>({
   onBlur,
 }: MultiSelectProps<T>) {
   const picked = options.filter((option) => value.includes(option.value));
+  const groups = groupOptions(options);
 
   return (
-    <Select<T, true>
+    <Select<string, true>
       multiple
-      value={value}
-      onValueChange={(next) => onValueChange(next)}
+      value={withGroupValues(groups, value)}
+      onValueChange={(next) =>
+        onValueChange(fromSelectValue(groups, value, next))
+      }
       onOpenChange={(open) => !open && onBlur?.()}
     >
       {/* Grows to more lines when the chips don't fit on one. */}
@@ -75,11 +82,7 @@ export function MultiSelect<T extends string>({
         </SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
-        {options.map((option) => (
-          <MultiSelectItem key={option.value} value={option.value}>
-            {option.label}
-          </MultiSelectItem>
-        ))}
+        <MultiSelectOptions groups={groups} />
       </SelectContent>
     </Select>
   );

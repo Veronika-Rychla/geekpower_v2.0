@@ -66,6 +66,7 @@ export function FilterBar({
             ...lessons.map((lesson) => ({
               value: lesson.guid,
               label: lesson.title,
+              group: lesson.courseTitle,
             })),
           ]}
           value={filters.lessons}
