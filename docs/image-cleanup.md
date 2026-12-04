@@ -45,12 +45,4 @@ sequenceDiagram
   R-->>F: report per folder
 ```
 
-## Running it by hand
-
-The route needs `CRON_SECRET` (set it in Netlify's environment variables; without it the route answers 401 and nothing runs). `?dryRun=1` only reports what would be deleted:
-
-```sh
-curl -X POST -H "Authorization: Bearer $CRON_SECRET" "https://app.geekpower.cz/api/cron/cleanup-images?dryRun=1"
-```
-
 Netlify runs scheduled functions only on the published production deploy, never in `next dev` or deploy previews. Its log is under Logs → Functions → cleanup-images.
