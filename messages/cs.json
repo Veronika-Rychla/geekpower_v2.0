@@ -975,7 +975,6 @@
     "sentTitle": "Díky za nahlášení!",
     "sentText": "Podíváme se na to. Stav můžete sledovat v Mých nahlášených chybách.",
     "close": "Zavřít",
-    "empty": "Žádné nahlášené chyby.",
     "emptyMine": "Zatím jste nenahlásili žádnou chybu.",
     "emptyOpen": "Žádné otevřené chyby.",
     "statuses": {
@@ -984,7 +983,10 @@
       "Rejected": "Zamítnuto",
       "Fixed": "Opraveno"
     },
-    "all": "Vše",
+    "resolvedTitle": "Vyřešené",
+    "showResolved": "Zobrazit vyřešené ({count})",
+    "hideResolved": "Skrýt vyřešené",
+    "emptyResolved": "Žádné vyřešené chyby.",
     "reportedBy": "{name} · {organization}",
     "deletedUser": "Smazaný uživatel",
     "page": "Stránka",

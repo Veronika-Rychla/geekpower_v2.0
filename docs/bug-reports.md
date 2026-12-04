@@ -53,7 +53,7 @@ stateDiagram-v2
   Fixed --> Rejected: Admin
 ```
 
-**Acknowledged** tells the reporter the Admin has seen the report and is working on it. Reported and Acknowledged are **open** (`OPEN_BUG_REPORT_STATUSES`); Rejected and Fixed are closed.
+**Acknowledged** tells the reporter the Admin has seen the report and is working on it. Reported and Acknowledged are **open** (`OPEN_BUG_REPORT_STATUSES`); Rejected and Fixed are **resolved** (`RESOLVED_BUG_REPORT_STATUSES`).
 
 The Admin can set any status at any time, with an optional note (up to 2,000 characters) that the reporter sees (`BugStatusDialog`, `updateBugReport`). Statuses are stored in English (`BUG_REPORT_STATUSES`) and translated only for display. Nobody deletes a report. When the reporter's account is deleted, the report stays and shows "Deleted user".
 
@@ -61,8 +61,8 @@ The Admin can set any status at any time, with an optional note (up to 2,000 cha
 
 `/bug-reports` (`app/bug-reports/page.tsx`) is one page for everyone signed in:
 
-- **The Admin** sees every report from every org (`getBugReports`), filtered by status (`?status=Reported|Acknowledged|Rejected|Fixed|all`, Reported by default). Each report shows who sent it and from which org, the page and browser, and the screenshots.
-- **Everyone else** sees only the reports they sent (`getMyBugReports`, by `reporter_guid`): status, description, screenshots and the Admin's note.
+- **The Admin** sees every open report (Reported, Acknowledged) from every org, newest first (`AdminBugReports`, `getBugReportsIn`). Under them, **Show resolved (N)** (`?resolved=1`, `ResolvedSection`) lists the Rejected and Fixed ones; they're loaded only then, and only counted (`countBugReportsIn`) before. Each report shows who sent it and from which org, the page and browser, and the screenshots.
+- **Everyone else** sees only the reports they sent (`MyBugReports`, `getMyBugReports`, by `reporter_guid`): status, description, screenshots and the Admin's note.
 
 This is the one read that isn't scoped by `user.organizationGuid` (see [organizations](organizations.md)). A reporter's read is narrower than the org (only their own rows), and the Admin's is Admin only.
 

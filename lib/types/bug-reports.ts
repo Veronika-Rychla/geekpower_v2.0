@@ -15,6 +15,12 @@ export const OPEN_BUG_REPORT_STATUSES = [
   "Acknowledged",
 ] as const satisfies readonly BugReportStatus[];
 
+/** The Admin has decided: hidden on /bug-reports until asked for. */
+export const RESOLVED_BUG_REPORT_STATUSES = [
+  "Rejected",
+  "Fixed",
+] as const satisfies readonly BugReportStatus[];
+
 export const BUG_TITLE_MAX_LENGTH = 150;
 export const BUG_DESCRIPTION_MAX_LENGTH = 5000;
 export const BUG_SCREENSHOTS_MAX_COUNT = 5;

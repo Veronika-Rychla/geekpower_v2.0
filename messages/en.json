@@ -975,7 +975,6 @@
     "sentTitle": "Thanks for the report!",
     "sentText": "We'll look into it. You can follow its status in My bug reports.",
     "close": "Close",
-    "empty": "No bug reports here.",
     "emptyMine": "You haven't reported any bugs yet.",
     "emptyOpen": "No open bugs.",
     "statuses": {
@@ -984,7 +983,10 @@
       "Rejected": "Rejected",
       "Fixed": "Fixed"
     },
-    "all": "All",
+    "resolvedTitle": "Resolved",
+    "showResolved": "Show resolved ({count})",
+    "hideResolved": "Hide resolved",
+    "emptyResolved": "No resolved bugs.",
     "reportedBy": "{name} · {organization}",
     "deletedUser": "Deleted user",
     "page": "Page",

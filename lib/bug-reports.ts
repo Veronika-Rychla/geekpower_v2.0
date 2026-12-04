@@ -51,20 +51,6 @@ async function selectBugReports(
   }));
 }
 
-/**
- * All reports, newest first, or only those with `status`. Across every org: callers must
- * restrict this to the Admin.
- */
-export async function getBugReports(
-  status: BugReportStatus | null,
-  limit = 500,
-): Promise<BugReport[]> {
-  return selectBugReports(
-    status === null ? undefined : eq(bugReports.status, status),
-    { withReporter: true, limit },
-  );
-}
-
 /** The reports this user sent, newest first. */
 export async function getMyBugReports(userGuid: string): Promise<BugReport[]> {
   return selectBugReports(eq(bugReports.reporterGuid, userGuid), {
@@ -72,14 +58,42 @@ export async function getMyBugReports(userGuid: string): Promise<BugReport[]> {
   });
 }
 
-/** The newest open (Reported or Acknowledged) reports and how many are open in all. Admin only. */
-export async function getOpenBugReports(
-  limit: number,
-): Promise<{ reports: BugReport[]; count: number }> {
-  const isOpen = inArray(bugReports.status, [...OPEN_BUG_REPORT_STATUSES]);
-  const [reports, [row]] = await Promise.all([
-    selectBugReports(isOpen, { withReporter: true, limit }),
-    db.select({ count: count() }).from(bugReports).where(isOpen),
+/** Some of the reports in a group, and how many the group has in all. */
+export interface BugReportsPage {
+  reports: BugReport[];
+  count: number;
+}
+
+/**
+ * The newest reports with one of `statuses` (up to `limit`), and how many there are in all.
+ * Across every org: Admin only.
+ */
+export async function getBugReportsIn(
+  statuses: readonly BugReportStatus[],
+  limit = 500,
+): Promise<BugReportsPage> {
+  const [reports, count] = await Promise.all([
+    selectBugReports(inArray(bugReports.status, [...statuses]), {
+      withReporter: true,
+      limit,
+    }),
+    countBugReportsIn(statuses),
   ]);
-  return { reports, count: row.count };
+  return { reports, count };
+}
+
+/** How many reports have one of `statuses`. Across every org: Admin only. */
+export async function countBugReportsIn(
+  statuses: readonly BugReportStatus[],
+): Promise<number> {
+  const [row] = await db
+    .select({ count: count() })
+    .from(bugReports)
+    .where(inArray(bugReports.status, [...statuses]));
+  return row.count;
+}
+
+/** The newest open (Reported or Acknowledged) reports and how many are open. Admin only. */
+export function getOpenBugReports(limit: number) {
+  return getBugReportsIn(OPEN_BUG_REPORT_STATUSES, limit);
 }
