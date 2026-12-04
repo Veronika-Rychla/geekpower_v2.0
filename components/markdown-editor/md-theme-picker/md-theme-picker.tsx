@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { useDictionary } from "@/components/i18n-provider";
 import { restoreMdTheme } from "@/lib/md-theme";
+import { PALETTE_ICON_CLASS } from "./constants";
 import { MdThemePanel } from "./md-theme-panel";
 
 /**
@@ -47,7 +48,7 @@ export function MdThemePicker({
           />
         }
       >
-        <Palette />
+        <Palette className={PALETTE_ICON_CLASS} />
       </PopoverTrigger>
       <PopoverContent
         anchor={anchor}

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { ToolbarButton } from "@/components/markdown-editor/markdown-toolbar";
 import { useDictionary } from "@/components/i18n-provider";
+import { QUIZ_ICON_CLASS } from "./constants";
 import { QuizForm } from "./quiz-form";
 import { useQuizEditing } from "./use-quiz-editing";
 
@@ -32,7 +33,12 @@ export function QuizToolbarButton({
 
   return (
     <>
-      <ToolbarButton label={t.button} icon={ListChecks} onClick={quiz.open} />
+      <ToolbarButton
+        label={t.button}
+        icon={ListChecks}
+        iconClassName={QUIZ_ICON_CLASS}
+        onClick={quiz.open}
+      />
 
       <Dialog
         open={editing !== null}

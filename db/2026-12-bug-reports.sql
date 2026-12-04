@@ -15,7 +15,7 @@ CREATE TABLE public.bug_reports (
   -- Where the form was opened and in which browser, filled in by the form.
   page_url text CHECK (char_length(page_url) <= 2000),
   user_agent text CHECK (char_length(user_agent) <= 500),
-  status text NOT NULL DEFAULT 'Reported' CHECK (status IN ('Reported', 'Rejected', 'Fixed')),
+  status text NOT NULL DEFAULT 'Reported' CHECK (status IN ('Reported', 'Acknowledged', 'Rejected', 'Fixed')),
   admin_note text CHECK (char_length(admin_note) <= 2000),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()

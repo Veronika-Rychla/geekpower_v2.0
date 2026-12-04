@@ -43,6 +43,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 | [bug-reports](bug-reports.md)                 | Bug reports from the user menu, handled by the Admin            |
 | [pwa](pwa.md)                                 | The installable app and its service worker                      |
 | [blog](blog.md)                               | Blog posts, the Markdown editor, image uploads                  |
+| [image-cleanup](image-cleanup.md)             | The daily job deleting unused Cloudinary images                 |
 | [public-api](public-api.md)                   | The website's JSON endpoints, CORS, caching, rate limits        |
 | [design-system](design-system.md)             | shadcn components, color themes, password fields                |
 

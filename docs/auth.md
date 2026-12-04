@@ -21,6 +21,8 @@ code:
 
 `auth.ts` configures NextAuth v5 with credentials and JWT. The session carries `user.guid`, `user.role` and `user.locale`. Org membership is not trusted from the JWT: `lib/guards.ts` reads it from the DB per request (see [organizations](organizations.md)).
 
+The sign-in form (`components/login-form/`) calls `signIn` without a redirect, then `router.push("/dashboard")` and `router.refresh()`. The refresh matters: a client-side push keeps the root layout, so without it the header (org name, the Admin's menu items, the user's language) would stay as rendered signed out until a reload.
+
 ## Routing
 
 `proxy.ts` (Next 16's replacement for `middleware.ts`):

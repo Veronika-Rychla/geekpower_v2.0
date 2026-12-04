@@ -10,11 +10,11 @@ interface MeetingLinkProps {
 
 /** The permanent call link sent in booking confirmations, with copy and edit controls. */
 export function MeetingLink({ url }: MeetingLinkProps) {
-  const link = useMeetingLink(url);
+  const link = useMeetingLink();
 
   return (
     <div className="flex flex-col gap-1.5">
-      {link.value === null ? (
+      {!link.editing ? (
         <LinkView
           url={url}
           copied={link.copied}
@@ -23,11 +23,9 @@ export function MeetingLink({ url }: MeetingLinkProps) {
         />
       ) : (
         <LinkForm
-          value={link.value}
-          disabled={link.isPending}
-          onChange={link.setValue}
+          defaultValue={url ?? ""}
           onCancel={link.cancel}
-          onSubmit={link.save}
+          onSave={link.save}
         />
       )}
       {link.error && (

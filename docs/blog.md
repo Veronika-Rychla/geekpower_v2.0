@@ -1,7 +1,7 @@
 ---
 title: Blog, Markdown editor and images
 summary: Blog posts and the public JSON API, the shared Markdown editor, and Cloudinary image uploads.
-related: [mdx-and-quizzes, organizations, courses-and-lessons]
+related: [mdx-and-quizzes, organizations, courses-and-lessons, image-cleanup]
 code:
   [
     app/blog/,
@@ -10,7 +10,7 @@ code:
     components/blog/markdown/,
     components/markdown-editor/,
     lib/md-theme/,
-    lib/cloudinary.ts,
+    lib/cloudinary/,
     lib/blog.ts,
     app/markdown.css,
   ]
@@ -41,6 +41,6 @@ The palette button at the right end of the editor toolbar (`components/markdown-
 
 ## Images
 
-Images (blog and lessons) are uploaded from the browser straight to Cloudinary, with parameters signed by the `createImageUpload(folder)` action (`lib/cloudinary.ts`). The Markdown stores the absolute Cloudinary URL. Blog and lesson folders need a teacher; the `bug-reports` folder takes screenshots from any student or teacher (see [bug-reports](bug-reports.md)).
+Images (blog and lessons) are uploaded from the browser straight to Cloudinary, with parameters signed by the `createImageUpload(folder)` action (`lib/cloudinary/`). The Markdown stores the absolute Cloudinary URL. Blog and lesson folders need a teacher; the `bug-reports` folder takes screenshots from any student or teacher (see [bug-reports](bug-reports.md)). Images that end up unused are deleted by a daily job ([image-cleanup](image-cleanup.md)).
 
 Needs `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.

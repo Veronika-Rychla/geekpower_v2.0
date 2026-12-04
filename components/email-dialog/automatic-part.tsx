@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import type { UseFormRegisterReturn } from "react-hook-form";
 
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -8,10 +9,11 @@ interface AutomaticPartProps {
   label: string;
   /** The language of the contents. */
   locale: Locale;
-  /** The checkbox: unticked leaves this part out of the email. */
+  /** Whether the checkbox is ticked: unticked leaves this part out of the email. */
   included: boolean;
   disabled: boolean;
-  onIncludedChange: (included: boolean) => void;
+  /** The registered checkbox. */
+  checkbox: UseFormRegisterReturn<"includeAutomaticPart">;
   children: ReactNode;
 }
 
@@ -21,7 +23,7 @@ export function AutomaticPart({
   locale,
   included,
   disabled,
-  onIncludedChange,
+  checkbox,
   children,
 }: AutomaticPartProps) {
   const id = useId();
@@ -31,9 +33,8 @@ export function AutomaticPart({
         id={id}
         type="checkbox"
         className="mt-3 size-4 shrink-0 accent-primary"
-        checked={included}
         disabled={disabled}
-        onChange={(event) => onIncludedChange(event.target.checked)}
+        {...checkbox}
       />
       <div
         className={cn(

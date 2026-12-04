@@ -43,6 +43,7 @@ export function ReportBugForm({ onSent }: { onSent: () => void }) {
         setFormError(result.error);
         return;
       }
+      screenshots.markSent();
       onSent();
     } catch {
       setFormError(dictionary.errors.unexpected);
