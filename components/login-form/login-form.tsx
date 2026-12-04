@@ -44,6 +44,9 @@ export function LoginForm({ devLogins = [] }: { devLogins?: DevLogin[] }) {
       return;
     }
     router.push("/dashboard");
+    // The header (in the root layout) was rendered signed out, and a client-side push
+    // keeps layouts as they are: re-render them for the signed-in user.
+    router.refresh();
   }
 
   return (
