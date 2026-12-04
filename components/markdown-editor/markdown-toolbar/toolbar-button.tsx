@@ -7,10 +7,13 @@ import { Button } from "@/components/ui/button";
 export function ToolbarButton({
   label,
   icon: Icon,
+  iconClassName,
   onClick,
 }: {
   label: string;
   icon: LucideIcon;
+  /** E.g. the YouTube button's red. */
+  iconClassName?: string;
   onClick: () => void;
 }) {
   return (
@@ -22,7 +25,7 @@ export function ToolbarButton({
       title={label}
       onClick={onClick}
     >
-      <Icon />
+      <Icon className={iconClassName} />
     </Button>
   );
 }

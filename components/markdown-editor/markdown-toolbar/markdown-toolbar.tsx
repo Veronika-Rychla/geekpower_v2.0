@@ -62,11 +62,14 @@ export function MarkdownToolbar({
       <ToolbarButton
         label={t.toolbar.image}
         icon={ImageIcon}
+        // A small picture in the Markdown colors: blue frame, yellow sun, green hill
+        iconClassName="[&>circle]:stroke-(--md-strong) [&>path]:stroke-(--md-code) [&>rect]:stroke-(--md-link)"
         onClick={onPickImage}
       />
       <ToolbarButton
         label={t.toolbar.youtube}
         icon={SquarePlay}
+        iconClassName="text-destructive"
         onClick={() => youtube.openYoutube(true)}
       />
       {children}
