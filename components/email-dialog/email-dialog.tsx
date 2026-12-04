@@ -12,7 +12,6 @@ import type { Locale } from "@/lib/i18n";
 import type { EmailText } from "@/lib/types";
 import { DialogActions } from "./dialog-actions";
 import { EmailFields } from "./email-fields";
-import { isSameText } from "./lib";
 import type { useEmailDialog } from "./use-email-dialog";
 
 type ActionProps = ComponentProps<typeof DialogActions>;
@@ -48,11 +47,8 @@ export function EmailDialog<Draft extends { text: EmailText }>({
   ...fields
 }: EmailDialogProps<Draft>) {
   const t = useDictionary().emailDialog;
-  const { draft, text, error, isLoading, isSending } = email;
-
-  const edited =
-    draft !== null && text !== null && !isSameText(text, draft.text);
-  const complete = !!text?.subject.trim() && !!text.message.trim();
+  const { draft, form, error, isLoading, isSending } = email;
+  const { isDirty, isValid } = form.formState;
 
   return (
     <Dialog
@@ -69,12 +65,11 @@ export function EmailDialog<Draft extends { text: EmailText }>({
           </DialogDescription>
         </DialogHeader>
 
-        {text ? (
+        {draft ? (
           <EmailFields
             {...fields}
             automaticPart={automaticPart ?? undefined}
-            text={text}
-            onChange={email.patchText}
+            form={form}
             disabled={isSending}
           />
         ) : (
@@ -94,10 +89,10 @@ export function EmailDialog<Draft extends { text: EmailText }>({
         <DialogActions
           labels={labels}
           sendVariant={sendVariant}
-          onReset={edited ? email.resetText : null}
+          onReset={draft && isDirty ? email.resetText : null}
           isSending={isSending}
-          sendDisabled={isSending || isLoading || !complete}
-          onSend={() => text && email.send(text)}
+          sendDisabled={!draft || isSending || isLoading || !isValid}
+          onSend={email.send}
         />
       </DialogContent>
     </Dialog>

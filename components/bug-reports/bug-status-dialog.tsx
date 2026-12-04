@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import {
 import { useDictionary } from "@/components/i18n-provider";
 import { updateBugReport } from "@/lib/actions";
 import type { BugReport } from "@/lib/types";
-import { BugStatusFields } from "./bug-status-fields";
+import { BugStatusFields, type BugStatusValues } from "./bug-status-fields";
 
 /** The Admin sets a report's status and a note the reporter sees. */
 export function BugStatusDialog({ report }: { report: BugReport }) {
@@ -24,21 +25,24 @@ export function BugStatusDialog({ report }: { report: BugReport }) {
   const { common } = dictionary;
   const t = dictionary.bugReports;
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState(report.status);
-  const [note, setNote] = useState(report.adminNote ?? "");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const current = (): BugStatusValues => ({
+    status: report.status,
+    adminNote: report.adminNote ?? "",
+  });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<BugStatusValues>({ defaultValues: current() });
 
-  async function save() {
-    setSaving(true);
-    setError(null);
+  async function save(values: BugStatusValues) {
     try {
-      await updateBugReport(report.guid, { status, adminNote: note });
+      await updateBugReport(report.guid, values);
       setOpen(false);
     } catch {
-      setError(dictionary.errors.unexpected);
-    } finally {
-      setSaving(false);
+      setError("root", { message: dictionary.errors.unexpected });
     }
   }
 
@@ -46,11 +50,7 @@ export function BugStatusDialog({ report }: { report: BugReport }) {
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) {
-          setStatus(report.status);
-          setNote(report.adminNote ?? "");
-          setError(null);
-        }
+        if (next) reset(current());
         setOpen(next);
       }}
     >
@@ -65,22 +65,20 @@ export function BugStatusDialog({ report }: { report: BugReport }) {
         <DialogHeader>
           <DialogTitle>{t.changeStatus}</DialogTitle>
         </DialogHeader>
-        <BugStatusFields
-          id={report.guid}
-          status={status}
-          note={note}
-          onStatusChange={setStatus}
-          onNoteChange={setNote}
-        />
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>
-            {common.cancel}
-          </DialogClose>
-          <Button variant="admin" disabled={saving} onClick={save}>
-            {saving ? common.saving : common.save}
-          </Button>
-        </DialogFooter>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit(save)}>
+          <BugStatusFields id={report.guid} register={register} />
+          {errors.root && (
+            <p className="text-sm text-destructive">{errors.root.message}</p>
+          )}
+          <DialogFooter>
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              {common.cancel}
+            </DialogClose>
+            <Button type="submit" variant="admin" disabled={isSubmitting}>
+              {isSubmitting ? common.saving : common.save}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

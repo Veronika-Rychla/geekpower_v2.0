@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,8 +15,8 @@ import {
 import { AutomaticPart } from "./automatic-part";
 
 interface EmailFieldsProps {
-  text: EmailText;
-  onChange: (changes: Partial<EmailText>) => void;
+  /** From `useEmailDialog`. */
+  form: UseFormReturn<EmailText>;
   disabled: boolean;
   /** The language the email goes out in. */
   locale: Locale;
@@ -27,8 +28,7 @@ interface EmailFieldsProps {
 
 /** The editable parts of the email, around what the app adds itself. */
 export function EmailFields({
-  text,
-  onChange,
+  form,
   disabled,
   locale,
   messageNote,
@@ -37,14 +37,27 @@ export function EmailFields({
   const t = useDictionary().emailDialog;
   const id = useId();
 
-  function field(name: "subject" | "message" | "signature") {
+  const included = useWatch({
+    control: form.control,
+    name: "includeAutomaticPart",
+  });
+  // Filled in, not only spaces; the Send button waits until both are
+  const filled = (value: string) => value.trim() !== "";
+
+  function field(
+    name: "subject" | "message" | "signature",
+    maxLength: number,
+    required = false,
+  ) {
     return {
       id: `${id}-${name}`,
       lang: locale,
-      value: text[name],
       disabled,
-      onChange: (event: { target: { value: string } }) =>
-        onChange({ [name]: event.target.value }),
+      maxLength,
+      ...form.register(name, {
+        maxLength,
+        validate: required ? filled : undefined,
+      }),
     };
   }
 
@@ -52,13 +65,12 @@ export function EmailFields({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-subject`}>{t.subject}</Label>
-        <Input {...field("subject")} maxLength={EMAIL_SUBJECT_MAX_LENGTH} />
+        <Input {...field("subject", EMAIL_SUBJECT_MAX_LENGTH, true)} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-message`}>{t.message}</Label>
         <Textarea
-          {...field("message")}
-          maxLength={EMAIL_MESSAGE_MAX_LENGTH}
+          {...field("message", EMAIL_MESSAGE_MAX_LENGTH, true)}
           aria-describedby={`${id}-hint`}
           className="min-h-32"
         />
@@ -71,11 +83,9 @@ export function EmailFields({
         <AutomaticPart
           label={automaticPart.label}
           locale={locale}
-          included={text.includeAutomaticPart ?? true}
+          included={included ?? true}
           disabled={disabled}
-          onIncludedChange={(includeAutomaticPart) =>
-            onChange({ includeAutomaticPart })
-          }
+          checkbox={form.register("includeAutomaticPart")}
         >
           {automaticPart.content}
         </AutomaticPart>
@@ -83,8 +93,7 @@ export function EmailFields({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-signature`}>{t.signature}</Label>
         <Textarea
-          {...field("signature")}
-          maxLength={EMAIL_SIGNATURE_MAX_LENGTH}
+          {...field("signature", EMAIL_SIGNATURE_MAX_LENGTH)}
           className="min-h-0"
         />
       </div>

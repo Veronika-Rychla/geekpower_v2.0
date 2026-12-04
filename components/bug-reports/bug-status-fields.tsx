@@ -1,3 +1,5 @@
+import type { UseFormRegister } from "react-hook-form";
+
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDictionary } from "@/components/i18n-provider";
@@ -7,21 +9,17 @@ import {
   type BugReportStatus,
 } from "@/lib/types";
 
-interface BugStatusFieldsProps {
-  id: string;
+export interface BugStatusValues {
   status: BugReportStatus;
-  note: string;
-  onStatusChange: (status: BugReportStatus) => void;
-  onNoteChange: (note: string) => void;
+  adminNote: string;
 }
 
-export function BugStatusFields({
-  id,
-  status,
-  note,
-  onStatusChange,
-  onNoteChange,
-}: BugStatusFieldsProps) {
+interface BugStatusFieldsProps {
+  id: string;
+  register: UseFormRegister<BugStatusValues>;
+}
+
+export function BugStatusFields({ id, register }: BugStatusFieldsProps) {
   const t = useDictionary().bugReports;
 
   return (
@@ -30,10 +28,7 @@ export function BugStatusFields({
         <Label htmlFor={`bug-status-${id}`}>{t.status}</Label>
         <select
           id={`bug-status-${id}`}
-          value={status}
-          onChange={(event) =>
-            onStatusChange(event.target.value as BugReportStatus)
-          }
+          {...register("status")}
           className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
         >
           {BUG_REPORT_STATUSES.map((value) => (
@@ -54,8 +49,7 @@ export function BugStatusFields({
           rows={4}
           maxLength={BUG_NOTE_MAX_LENGTH}
           placeholder={t.notePlaceholder}
-          value={note}
-          onChange={(event) => onNoteChange(event.target.value)}
+          {...register("adminNote", { maxLength: BUG_NOTE_MAX_LENGTH })}
         />
       </div>
     </div>

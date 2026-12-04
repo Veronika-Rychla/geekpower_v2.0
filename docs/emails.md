@@ -26,7 +26,7 @@ All email goes through `lib/email/`.
 
 ## Editable emails
 
-An editable email (invites, booking status) is built by the same builder for its dialog (`drafts.ts`), and the dialog's text replaces the standard one when it's sent. The dialogs are built on `components/email-dialog/`, with an `includeAutomaticPart` checkbox for the part the app adds (a set-password link, a call link…).
+An editable email (invites, booking status) is built by the same builder for its dialog (`drafts.ts`), and the dialog's text replaces the standard one when it's sent. The dialogs are built on `components/email-dialog/`, with an `includeAutomaticPart` checkbox for the part the app adds (a set-password link, a call link…). The text is a react-hook-form form (`useEmailDialog`): reopening the dialog reloads the draft but keeps the fields the user edited, **Restore original text** goes back to the draft, and **Send** waits for a subject and a message.
 
 ## Senders
 
