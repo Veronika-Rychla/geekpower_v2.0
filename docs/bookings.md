@@ -65,7 +65,7 @@ The app adds its own part unless the teacher unticks it (`includeAutomaticPart`)
 
 ## The call link
 
-The main org's permanent call link (`organizations.meeting_url`, `db/2026-12-meeting-link.sql`) is shown and edited at the top of `/bookings` (`components/bookings/meeting-link/`, `setMeetingUrl`). It's added to confirmations and their calendar entries. Without one, the standard text says the link will follow.
+The main org's permanent call link (`organizations.meeting_url`, `db/2026-12-meeting-link.sql`) is shown and edited at the top of `/bookings` (`components/bookings/meeting-link/`, `setMeetingUrl`). The form and the action check the link with the same `meetingUrlSchema` (`lib/actions/bookings/meeting-url-schema.ts`): https only, and an address typed without `https://` gets it added. It's added to confirmations and their calendar entries. Without one, the standard text says the link will follow.
 
 ## Flow: a visitor books a lesson
 

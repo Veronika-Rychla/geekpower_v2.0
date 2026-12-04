@@ -1,31 +1,35 @@
-import { useId, type SubmitEvent } from "react";
+import { useId } from "react";
+import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDictionary } from "@/components/i18n-provider";
+import { meetingUrlSchema } from "@/lib/actions/bookings/meeting-url-schema";
 import { MEETING_URL_MAX_LENGTH } from "@/lib/types";
 
 interface LinkFormProps {
-  value: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
+  /** The saved link, or "" when there's none. */
+  defaultValue: string;
   onCancel: () => void;
-  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
+  onSave: (url: string) => Promise<void>;
 }
 
-export function LinkForm({
-  value,
-  disabled,
-  onChange,
-  onCancel,
-  onSubmit,
-}: LinkFormProps) {
+export function LinkForm({ defaultValue, onCancel, onSave }: LinkFormProps) {
   const dictionary = useDictionary();
   const t = dictionary.bookings.meetingLink;
   const id = useId();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<{ url: string }>({ defaultValues: { url: defaultValue } });
+
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-1.5">
+    <form
+      onSubmit={handleSubmit(({ url }) => onSave(url))}
+      className="flex flex-col gap-1.5"
+    >
       <Label htmlFor={id}>{t.title}</Label>
       <Input
         id={id}
@@ -33,11 +37,19 @@ export function LinkForm({
         inputMode="url"
         placeholder="https://meet.google.com/abc-defg-hij"
         maxLength={MEETING_URL_MAX_LENGTH}
-        value={value}
-        disabled={disabled}
+        disabled={isSubmitting}
+        aria-invalid={!!errors.url}
         aria-describedby={`${id}-hint`}
-        onChange={(event) => onChange(event.target.value)}
+        {...register("url", {
+          validate: (url) =>
+            meetingUrlSchema.safeParse(url).success || t.invalid,
+        })}
       />
+      {errors.url && (
+        <p role="alert" className="text-xs text-destructive">
+          {errors.url.message}
+        </p>
+      )}
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">
         {t.hint}
       </p>
@@ -46,13 +58,13 @@ export function LinkForm({
           type="button"
           size="sm"
           variant="outline"
-          disabled={disabled}
+          disabled={isSubmitting}
           onClick={onCancel}
         >
           {dictionary.common.cancel}
         </Button>
-        <Button type="submit" size="sm" disabled={disabled}>
-          {disabled ? dictionary.common.saving : dictionary.common.save}
+        <Button type="submit" size="sm" disabled={isSubmitting}>
+          {isSubmitting ? dictionary.common.saving : dictionary.common.save}
         </Button>
       </div>
     </form>

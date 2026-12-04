@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { parseYoutubeUrl } from "@/components/blog/markdown/remark-youtube";
 import { useDictionary } from "@/components/i18n-provider";
 import type { useYoutubeInsert } from "./use-youtube-insert";
 
@@ -21,15 +22,14 @@ type YoutubeDialogProps = ReturnType<typeof useYoutubeInsert> & {
 export function YoutubeDialog({
   textareaRef,
   youtubeOpen,
-  youtubeUrl,
-  youtubeError,
+  form,
   openYoutube,
-  changeUrl,
   submitYoutube,
   insertPendingYoutube,
 }: YoutubeDialogProps) {
   const dictionary = useDictionary();
   const t = dictionary.markdownEditor;
+  const error = form.formState.errors.url;
 
   return (
     <Dialog
@@ -47,13 +47,14 @@ export function YoutubeDialog({
             <Input
               type="url"
               placeholder="https://www.youtube.com/watch?v=…"
-              value={youtubeUrl}
-              onChange={(e) => changeUrl(e.target.value)}
-              aria-invalid={!!youtubeError}
+              aria-invalid={!!error}
               autoFocus
+              {...form.register("url", {
+                validate: (url) => !!parseYoutubeUrl(url) || t.youtube.invalid,
+              })}
             />
-            {youtubeError && (
-              <p className="text-sm text-destructive">{youtubeError}</p>
+            {error && (
+              <p className="text-sm text-destructive">{error.message}</p>
             )}
           </div>
           <DialogFooter>

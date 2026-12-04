@@ -1,24 +1,22 @@
-import { useState, useTransition, type SubmitEvent } from "react";
+import { useState } from "react";
 
 import { setMeetingUrl } from "@/lib/actions";
 import { useDictionary } from "@/components/i18n-provider";
 
-export function useMeetingLink(url: string | null) {
+export function useMeetingLink() {
   const t = useDictionary().bookings.meetingLink;
-  // null while not editing
-  const [value, setValue] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
 
   function edit() {
     setError(null);
-    setValue(url ?? "");
+    setEditing(true);
   }
 
   function cancel() {
     setError(null);
-    setValue(null);
+    setEditing(false);
   }
 
   async function copy(link: string) {
@@ -31,33 +29,19 @@ export function useMeetingLink(url: string | null) {
     }
   }
 
-  function save(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (value === null) return;
+  async function save(url: string) {
     setError(null);
-    startTransition(async () => {
-      try {
-        const result = await setMeetingUrl(value);
-        if (result.success) {
-          setValue(null);
-        } else {
-          setError(result.error);
-        }
-      } catch {
-        setError(t.saveFailed);
+    try {
+      const result = await setMeetingUrl(url);
+      if (result.success) {
+        setEditing(false);
+      } else {
+        setError(result.error);
       }
-    });
+    } catch {
+      setError(t.saveFailed);
+    }
   }
 
-  return {
-    value,
-    setValue,
-    copied,
-    error,
-    isPending,
-    edit,
-    cancel,
-    copy,
-    save,
-  };
+  return { editing, copied, error, edit, cancel, copy, save };
 }
