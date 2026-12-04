@@ -7,7 +7,7 @@ code: [scripts/docs-db/, db/, lib/db/schema/]
 
 # Database schema
 
-Generated from the Neon database on 2026-12-03 by `npm run docs:db` (`scripts/docs-db/`). Don't edit it by hand: run it again after changing the schema.
+Generated from the Neon database on 2026-12-04 by `npm run docs:db` (`scripts/docs-db/`). Don't edit it by hand: run it again after changing the schema.
 
 Each diagram shows one area's tables with their columns (PK primary key, FK foreign key, UK unique), plus the tables they point at. `}o--||` means many rows point at one; `o|` means the link may be empty. Almost every table also points at `organizations`; those links are drawn only in the first diagram (see [data-layer](data-layer.md) and [organizations](organizations.md)).
 
