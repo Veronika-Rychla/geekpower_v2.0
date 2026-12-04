@@ -211,9 +211,51 @@ erDiagram
     _text categories
     _text czech_alternatives
   }
-  content_words }o--o| users : "updated_by"
   content_words }o--o| content_lessons : "lesson_guid"
+  content_words }o--o| users : "updated_by"
   content_lessons["content.lessons"]
+```
+
+## Practice
+
+See [practice](practice.md).
+
+```mermaid
+erDiagram
+  progress_word_cards["progress.word_cards"] {
+    uuid user_guid FK,PK
+    uuid word_guid FK,PK
+    text direction PK
+    int2 state
+    timestamptz due
+    float8 stability
+    float8 difficulty
+    int4 scheduled_days
+    int4 learning_steps
+    int4 reps
+    int4 lapses
+    timestamptz last_review "nullable"
+  }
+  progress_word_reviews["progress.word_reviews"] {
+    uuid guid PK
+    uuid user_guid FK
+    uuid word_guid FK
+    text direction
+    int2 rating
+    int2 state
+    timestamptz due
+    float8 stability
+    float8 difficulty
+    int4 scheduled_days
+    int4 learning_steps
+    timestamptz reviewed_at
+    int4 duration_ms
+  }
+  progress_word_cards }o--|| users : "user_guid"
+  progress_word_cards }o--|| content_words : "word_guid"
+  progress_word_reviews }o--|| users : "user_guid"
+  progress_word_reviews }o--|| content_words : "word_guid"
+  content_words["content.words"]
 ```
 
 ## Website: blog, contact messages and bookings

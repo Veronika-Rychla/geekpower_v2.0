@@ -15,7 +15,7 @@ import { deleteProgress } from "@/lib/actions/admin/delete-progress";
 /**
  * Moves a teacher or student to another org. A teacher's content stays with the old
  * org (it belongs to the org). A student's progress in the old org's lessons
- * (course and lesson unlocks, finished sections, quiz answers) is deleted with the move,
+ * (course and lesson unlocks, finished sections, quiz answers, word practice) is deleted with the move,
  * in the same transaction. A protected teacher can't leave the main org.
  */
 export async function moveUserToOrganization(

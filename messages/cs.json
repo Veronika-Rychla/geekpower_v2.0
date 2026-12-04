@@ -789,8 +789,47 @@
       "abbreviation": "zkratka"
     }
   },
-  "placeholder": {
-    "practice": "Procvičování"
+  "practice": {
+    "title": "Procvičování",
+    "intro": "Slovíčka se vrací těsně předtím, než bys je zapomněl(a). Hodnoť poctivě: plán se ti přizpůsobí.",
+    "lessons": "Lekce",
+    "allLessons": "Všechny lekce",
+    "noLesson": "Bez lekce",
+    "due": "K opakování",
+    "new": "Nová",
+    "learned": "Naučená",
+    "reviewsThisWeek": "Odpovědi za 7 dní",
+    "start": "Začít procvičovat",
+    "allDone": "Pro dnešek hotovo.",
+    "nextReview": "Další opakování: {date}.",
+    "noWords": "Zatím není co procvičovat. Slovíčka se tu objeví, jakmile bude jejich lekce odemčená.",
+    "loadError": "Procvičování se nepodařilo načíst. Zkus stránku načíst znovu.",
+    "enCs": "Angličtina → čeština",
+    "csEn": "Čeština → angličtina",
+    "recallCzech": "Vybav si český překlad",
+    "recallEnglish": "Vybav si anglický výraz",
+    "showAnswer": "Ukázat odpověď",
+    "keyboardHint": "Mezerník ukáže odpověď, klávesy 1–4 ji ohodnotí.",
+    "ratings": {
+      "1": "Znovu",
+      "2": "Těžké",
+      "3": "Dobré",
+      "4": "Snadné"
+    },
+    "left": "Zbývá {count}",
+    "saveError": "Odpověď se nepodařilo uložit. Zkus to znovu.",
+    "stale": "Tuhle kartičku jsi zodpověděl(a) v jiné záložce, tak jsme ji přeskočili.",
+    "sessionDone": "Procvičování dokončeno",
+    "sessionAnswered": "Počet odpovědí: {count}.",
+    "backToOverview": "Zpět na přehled",
+    "endSession": "Ukončit",
+    "statsTitle": "Procvičování",
+    "started": "Rozpracovaná slovíčka",
+    "dueNow": "K opakování teď",
+    "retention": "Zapamatováno (30 dní)",
+    "lastPracticed": "Naposledy procvičoval(a) {date}",
+    "neverPracticed": "Zatím neprocvičoval(a).",
+    "statsError": "Statistiky procvičování se nepodařilo načíst."
   },
   "robot": {
     "errorTitle": "Jejda, zakopl jsem o kabel.",

@@ -17,6 +17,7 @@ export { content, progress } from "./content";
 export { courses, lessons, sublessons, sublessonVersions } from "./lessons";
 export { extras, extraSections, extraSectionVersions } from "./extras";
 export { words } from "./words";
+export { wordCards, wordReviews } from "./practice";
 export {
   courseProgress,
   lessonProgress,

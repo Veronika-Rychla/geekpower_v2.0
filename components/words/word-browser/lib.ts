@@ -1,7 +1,11 @@
-import type { PartOfSpeech, WordCategory, WordView } from "@/lib/types";
+import {
+  NO_LESSON,
+  type PartOfSpeech,
+  type WordCategory,
+  type WordView,
+} from "@/lib/types";
 
-/** The lesson filter's value for words that belong to no lesson. */
-export const NO_LESSON = "none";
+export { NO_LESSON };
 
 /** Each list is "any" while empty, else a word must match one of its values. */
 export interface WordFilters {

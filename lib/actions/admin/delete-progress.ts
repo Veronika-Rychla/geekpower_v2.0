@@ -10,12 +10,18 @@ import {
   lessons,
   sublessonProgress,
   sublessons,
+  wordCards,
+  wordReviews,
+  words,
 } from "@/lib/db/schema";
 
 // In each DELETE, the subquery's content table shadows the progress table of the same
 // name, so its columns are the content table's, as intended.
 
-/** Deletes a student's progress in an org's lessons: quiz answers, finished sections, unlocks. */
+/**
+ * Deletes a student's progress in an org: quiz answers, finished sections, unlocks, and
+ * the practice of its words (cards and answers).
+ */
 export function deleteProgress(userGuid: string, organizationGuid: string) {
   const sectionsInOrg = db
     .select({ guid: sublessons.guid })
@@ -30,7 +36,27 @@ export function deleteProgress(userGuid: string, organizationGuid: string) {
     .select({ guid: courses.guid })
     .from(courses)
     .where(eq(courses.organizationGuid, organizationGuid));
+  const wordsInOrg = db
+    .select({ guid: words.guid })
+    .from(words)
+    .where(eq(words.organizationGuid, organizationGuid));
   return [
+    db
+      .delete(wordReviews)
+      .where(
+        and(
+          eq(wordReviews.userGuid, userGuid),
+          inArray(wordReviews.wordGuid, wordsInOrg),
+        ),
+      ),
+    db
+      .delete(wordCards)
+      .where(
+        and(
+          eq(wordCards.userGuid, userGuid),
+          inArray(wordCards.wordGuid, wordsInOrg),
+        ),
+      ),
     db
       .delete(interactions)
       .where(

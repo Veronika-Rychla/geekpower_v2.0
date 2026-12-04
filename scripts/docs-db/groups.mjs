@@ -42,6 +42,11 @@ export const GROUPS = [
     tables: ["content.words"],
   },
   {
+    title: "Practice",
+    docs: ["practice"],
+    tables: ["progress.word_cards", "progress.word_reviews"],
+  },
+  {
     title: "Website: blog, contact messages and bookings",
     docs: ["blog", "dashboard", "bookings"],
     tables: [

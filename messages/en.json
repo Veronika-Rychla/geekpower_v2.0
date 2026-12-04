@@ -789,8 +789,47 @@
       "abbreviation": "abbreviation"
     }
   },
-  "placeholder": {
-    "practice": "Practice"
+  "practice": {
+    "title": "Practice",
+    "intro": "Words come back just before you'd forget them. Answer honestly: the schedule adapts to you.",
+    "lessons": "Lessons",
+    "allLessons": "All lessons",
+    "noLesson": "No lesson",
+    "due": "Due",
+    "new": "New",
+    "learned": "Learned",
+    "reviewsThisWeek": "Answers in 7 days",
+    "start": "Start practice",
+    "allDone": "All done for today.",
+    "nextReview": "Next review: {date}.",
+    "noWords": "Nothing to practise yet. Words show up here once their lesson is unlocked.",
+    "loadError": "Practice couldn't be loaded. Try reloading the page.",
+    "enCs": "English → Czech",
+    "csEn": "Czech → English",
+    "recallCzech": "Recall the Czech translation",
+    "recallEnglish": "Recall the English term",
+    "showAnswer": "Show answer",
+    "keyboardHint": "Space shows the answer, keys 1–4 rate it.",
+    "ratings": {
+      "1": "Again",
+      "2": "Hard",
+      "3": "Good",
+      "4": "Easy"
+    },
+    "left": "{count} left",
+    "saveError": "Couldn't save the answer. Try again.",
+    "stale": "That card was answered in another tab, so it was skipped.",
+    "sessionDone": "Session finished",
+    "sessionAnswered": "You answered {count} cards.",
+    "backToOverview": "Back to overview",
+    "endSession": "End session",
+    "statsTitle": "Practice",
+    "started": "Words started",
+    "dueNow": "Due now",
+    "retention": "Recalled (30 days)",
+    "lastPracticed": "Last practised {date}",
+    "neverPracticed": "Hasn't practised yet.",
+    "statsError": "Practice stats couldn't be loaded."
   },
   "robot": {
     "errorTitle": "Oops, I tripped over a cable.",

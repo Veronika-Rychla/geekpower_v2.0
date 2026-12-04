@@ -40,6 +40,7 @@ export { BLOG_POST_TYPES, type BlogPostType, type BlogMessage } from "./blog";
 export {
   WORD_CATEGORIES,
   PARTS_OF_SPEECH,
+  NO_LESSON,
   WORD_TEXT_MAX_LENGTH,
   WORD_ALTERNATIVES_MAX_COUNT,
   WORD_DEFINITION_MAX_LENGTH,
@@ -50,6 +51,16 @@ export {
   type WordView,
   type WordInput,
 } from "./words";
+export {
+  PRACTICE_DIRECTIONS,
+  PRACTICE_RATINGS,
+  NEW_CARDS_PER_DAY,
+  type PracticeDirection,
+  type PracticeRating,
+  type CardState,
+  type PracticeCard,
+  type PracticeStats,
+} from "./practice";
 export {
   BUG_REPORT_STATUSES,
   OPEN_BUG_REPORT_STATUSES,

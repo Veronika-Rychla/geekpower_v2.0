@@ -12,6 +12,7 @@
 export { toIsoOrNull, toIso } from "./convert";
 export { formatDateTime, formatDate, currentYear } from "./format";
 export { nowIso, isBefore, isPast } from "./compare";
+export { formatInterval } from "./interval";
 export { pragueDate, pragueTimeToIso, todayInPrague } from "./prague";
 export { isDateString, addDays, weekStart, addMinutes } from "./calendar";
 export {

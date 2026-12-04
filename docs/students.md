@@ -1,7 +1,7 @@
 ---
 title: Students
 summary: How teachers list, create and edit students, see their progress and unlock courses and lessons for them.
-related: [auth, courses-and-lessons, organizations]
+related: [auth, courses-and-lessons, organizations, practice]
 code:
   [
     app/students/,
@@ -40,9 +40,13 @@ The header (`components/students/student-header.tsx`) shows:
 - **Edit** (name, email, status; `updateUser`)
 - **Move to organization**, for the Admin only (`components/admin/move-student-dialog.tsx`, `moveUserToOrganization`): pick the org, then confirm. It deletes the student's progress in the old org (see [organizations](organizations.md)).
 
+## Practice
+
+Below the header, `PracticeStatsSection` shows how the student practises the dictionary's words: words started, learned and due now, retention over 30 days, answers in 7 days and the last practice. A student who hasn't practised yet gets one line instead, and a failed read shows a short message there only. See [practice](practice.md).
+
 ## Unlocking
 
-Below the header there's one box per course (`course-progress-section.tsx`), with one card per lesson (`lesson-progress-card/`):
+Below the practice numbers there's one box per course (`course-progress-section.tsx`), with one card per lesson (`lesson-progress-card/`):
 
 1. A locked course shows only its title and **Unlock course** (`unlockCourse`); its lessons aren't listed.
 2. An unlocked course is a collapsed box (`<details>`) showing how many of its lessons are unlocked; a click expands it to the lessons. Each locked lesson shows **Unlock** (`unlockLesson`), which sends the student a push notification.

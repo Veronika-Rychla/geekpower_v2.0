@@ -1,7 +1,7 @@
 ---
 title: Dictionary
 summary: The org's IT vocabulary at /dictionary, searched and filtered in the browser; teachers add, edit and delete words.
-related: [courses-and-lessons, organizations, data-layer]
+related: [courses-and-lessons, organizations, data-layer, practice]
 code:
   [
     app/dictionary/page.tsx,
@@ -39,7 +39,7 @@ code:
 
 ## Who sees what
 
-Everyone in the org sees every word of the org; nothing is unlocked and nothing is stored per user.
+Everyone in the org sees every word of the org; nothing is unlocked and nothing is stored per user here. Each user's practice of the words (spaced repetition) is stored separately, see practice.md.
 
 - The page loads the words with `getWords(org)` and the lessons this user can open with `getLessons(user)`. A word whose lesson the user can't open (a student's locked or draft lesson) is shown without its lesson, so no hidden lesson title leaks.
 - **Teachers** also get a "New" button and edit and delete buttons on each word. `createWord`, `updateWord` and `deleteWord` (`lib/actions/words/`) need a teacher, touch only rows of the teacher's org, and reject a lesson of another org.

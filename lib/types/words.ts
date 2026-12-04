@@ -28,6 +28,9 @@ export const PARTS_OF_SPEECH = [
 
 export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number];
 
+/** In a lesson filter: words that belong to no lesson. */
+export const NO_LESSON = "none";
+
 export const WORD_TEXT_MAX_LENGTH = 200;
 export const WORD_ALTERNATIVES_MAX_COUNT = 10;
 export const WORD_DEFINITION_MAX_LENGTH = 2000;

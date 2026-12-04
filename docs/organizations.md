@@ -56,7 +56,7 @@ Everything only the Admin sees or can do is drawn in the admin color, orange (se
 Every move asks to confirm first (`ConfirmMoveDialog` in `components/admin/confirm-move-dialog.tsx`), naming who moves, from where and to where, and what it does to them:
 
 - **A teacher** is moved by picking another org in their Edit dialog (`EditTeacherDialog`). `updateTeacher` saves the edits and the new org in one `UPDATE`, so either both are saved or neither. Their content (lessons, Extras, words, blog posts, announcements) stays with the old org, still showing them as author. The dialog warns when they leave the main org (they lose the website's bookings, contact messages, blog and the notifications about them) and when the old org is left without a teacher.
-- **A student** is moved with **Move to organization** on their page (`MoveStudentDialog`). `moveUserToOrganization` deletes their progress in the old org's lessons (course and lesson unlocks, finished sections, quiz answers) and moves them, in one transaction.
+- **A student** is moved with **Move to organization** on their page (`MoveStudentDialog`). `moveUserToOrganization` deletes their progress in the old org (course and lesson unlocks, finished sections, quiz answers, the practice of its words) and moves them, in one transaction.
 
 Both actions return `{ error }` for what the Admin can fix (a protected teacher, a taken email), which the dialog shows. Anything else that throws shows "Something went wrong" instead of breaking the page.
 

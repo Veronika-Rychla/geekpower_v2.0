@@ -36,6 +36,7 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 | [courses-and-lessons](courses-and-lessons.md) | Courses, lessons, sections, unlocking, versions, ordering       |
 | [extras](extras.md)                           | Topics outside courses, kept apart from lessons                 |
 | [dictionary](dictionary.md)                   | The IT vocabulary at /dictionary, search and filters            |
+| [practice](practice.md)                       | Spaced repetition of the words at /practice (FSRS)              |
 | [mdx-and-quizzes](mdx-and-quizzes.md)         | How section MDX is compiled and validated; quizzes              |
 | [bookings](bookings.md)                       | The website's lesson booking, availability, confirmations       |
 | [emails](emails.md)                           | Every email the app sends, from where, and how                  |
@@ -49,7 +50,6 @@ React 19, TypeScript strict, Next.js 16 (App Router) as a fullstack app on Neon 
 
 ## Pages not covered by a doc
 
-- `/practice` is a placeholder: it shows only a title for now.
 - `/settings` holds the device notification switch, a teacher's notification events and the password change; see [notifications](notifications.md) and [auth](auth.md).
 
 ## About these docs

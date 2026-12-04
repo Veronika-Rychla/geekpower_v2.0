@@ -71,6 +71,7 @@ export {
   updateSublesson,
 } from "./lessons";
 export { saveLocale } from "./locale";
+export { reviewWord, type ReviewInput } from "./practice";
 export {
   deletePushSubscription,
   hasPushSubscription,
