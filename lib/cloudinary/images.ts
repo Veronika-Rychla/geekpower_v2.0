@@ -26,14 +26,19 @@ function publicIdOf(url: string, folder: ImageFolder): string {
 }
 
 /**
- * Deletes an image we uploaded to `folder`, and purges it from the CDN
- * (https://cloudinary.com/documentation/image_upload_api_reference#destroy).
- * Callers check the URL with `isUploadedImageUrl` first. Throws when Cloudinary refuses.
+ * Deletes an image we uploaded to `folder`. Callers check the URL with `isUploadedImageUrl`
+ * first. Throws when Cloudinary refuses.
  */
-export async function destroyImage(
-  url: string,
-  folder: ImageFolder,
-): Promise<void> {
+export function destroyImage(url: string, folder: ImageFolder): Promise<void> {
+  return destroyImageById(publicIdOf(url, folder));
+}
+
+/**
+ * Deletes an image by its public ID, and purges it from the CDN
+ * (https://cloudinary.com/documentation/image_upload_api_reference#destroy).
+ * Throws when Cloudinary refuses.
+ */
+export async function destroyImageById(publicId: string): Promise<void> {
   const config = getConfig();
   if (!config) {
     throw new Error("Cloudinary env vars are not set");
@@ -41,7 +46,7 @@ export async function destroyImage(
 
   const params: Record<string, string> = {
     invalidate: "true",
-    public_id: publicIdOf(url, folder),
+    public_id: publicId,
     timestamp: String(Math.floor(Date.now() / 1000)),
   };
   const body = new URLSearchParams({
