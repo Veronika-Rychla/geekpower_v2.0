@@ -1,8 +1,19 @@
 // public.bug_reports (db/2026-12-bug-reports.sql)
 
 /** Stored in English, translated only for display. */
-export const BUG_REPORT_STATUSES = ["Reported", "Rejected", "Fixed"] as const;
+export const BUG_REPORT_STATUSES = [
+  "Reported",
+  "Acknowledged",
+  "Rejected",
+  "Fixed",
+] as const;
 export type BugReportStatus = (typeof BUG_REPORT_STATUSES)[number];
+
+/** Still waiting for the Admin to fix or reject them. */
+export const OPEN_BUG_REPORT_STATUSES = [
+  "Reported",
+  "Acknowledged",
+] as const satisfies readonly BugReportStatus[];
 
 export const BUG_TITLE_MAX_LENGTH = 150;
 export const BUG_DESCRIPTION_MAX_LENGTH = 5000;

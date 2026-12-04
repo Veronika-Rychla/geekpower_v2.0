@@ -1,10 +1,14 @@
 import "server-only";
 
-import { count, desc, eq, sql, type SQL } from "drizzle-orm";
+import { count, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "@/app/database";
 import { bugReports, organizations, users } from "@/lib/db/schema";
 import { toIso } from "@/lib/dates";
-import type { BugReport, BugReportStatus } from "@/lib/types";
+import {
+  OPEN_BUG_REPORT_STATUSES,
+  type BugReport,
+  type BugReportStatus,
+} from "@/lib/types";
 
 /** Reports matching `where`, newest first, with their org's name and (if `withReporter`) the reporter's. */
 async function selectBugReports(
@@ -68,16 +72,14 @@ export async function getMyBugReports(userGuid: string): Promise<BugReport[]> {
   });
 }
 
-/** The newest open reports and how many are open in all. Admin only. */
+/** The newest open (Reported or Acknowledged) reports and how many are open in all. Admin only. */
 export async function getOpenBugReports(
   limit: number,
 ): Promise<{ reports: BugReport[]; count: number }> {
+  const isOpen = inArray(bugReports.status, [...OPEN_BUG_REPORT_STATUSES]);
   const [reports, [row]] = await Promise.all([
-    getBugReports("Reported", limit),
-    db
-      .select({ count: count() })
-      .from(bugReports)
-      .where(eq(bugReports.status, "Reported")),
+    selectBugReports(isOpen, { withReporter: true, limit }),
+    db.select({ count: count() }).from(bugReports).where(isOpen),
   ]);
   return { reports, count: row.count };
 }

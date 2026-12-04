@@ -977,6 +977,7 @@
     "emptyOpen": "Žádné otevřené chyby.",
     "statuses": {
       "Reported": "Nahlášeno",
+      "Acknowledged": "Přijato",
       "Rejected": "Zamítnuto",
       "Fixed": "Opraveno"
     },

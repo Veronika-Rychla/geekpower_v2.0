@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return { title: user && hasAdminAccess(user.role) ? t.title : t.myTitle };
 }
 
-/** ?status=Reported|Rejected|Fixed|all for the Admin; Reported by default. */
+/** ?status=Reported|Acknowledged|Rejected|Fixed|all for the Admin; Reported by default. */
 function parseStatus(param: string | undefined): BugReportStatus | null {
   if (param === "all") return null;
   return BUG_REPORT_STATUSES.find((status) => status === param) ?? "Reported";

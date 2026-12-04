@@ -977,6 +977,7 @@
     "emptyOpen": "No open bugs.",
     "statuses": {
       "Reported": "Reported",
+      "Acknowledged": "Acknowledged",
       "Rejected": "Rejected",
       "Fixed": "Fixed"
     },

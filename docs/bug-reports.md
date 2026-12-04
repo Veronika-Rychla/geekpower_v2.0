@@ -1,6 +1,6 @@
 ---
 title: Bug reports
-summary: Students and teachers report bugs from the user menu; the Admin is notified and sets each one Rejected or Fixed with a note.
+summary: Students and teachers report bugs from the user menu; the Admin is notified and sets each one Acknowledged, Rejected or Fixed with a note.
 related: [notifications, dashboard, blog, organizations]
 code:
   [
@@ -12,12 +12,13 @@ code:
     lib/notifications/notify/bug-report.ts,
     lib/types/bug-reports.ts,
     db/2026-12-bug-reports.sql,
+    db/2026-12-bug-reports-acknowledged.sql,
   ]
 ---
 
 # Bug reports
 
-Everyone except the Admin can report a bug. The Admin reads every report, from every org, and decides what happens to it. Schema in `db/2026-12-bug-reports.sql` (`public.bug_reports`).
+Everyone except the Admin can report a bug. The Admin reads every report, from every org, and decides what happens to it. Schema in `db/2026-12-bug-reports.sql` (`public.bug_reports`), with the Acknowledged status added by `db/2026-12-bug-reports-acknowledged.sql`.
 
 ## Reporting a bug
 
@@ -38,13 +39,18 @@ Screenshots upload as soon as they're picked, straight from the browser to Cloud
 ```mermaid
 stateDiagram-v2
   [*] --> Reported: createBugReport
+  Reported --> Acknowledged: Admin
   Reported --> Rejected: Admin
   Reported --> Fixed: Admin
+  Acknowledged --> Rejected: Admin
+  Acknowledged --> Fixed: Admin
   Rejected --> Reported: Admin
   Fixed --> Reported: Admin
   Rejected --> Fixed: Admin
   Fixed --> Rejected: Admin
 ```
+
+**Acknowledged** tells the reporter the Admin has seen the report and is working on it. Reported and Acknowledged are **open** (`OPEN_BUG_REPORT_STATUSES`); Rejected and Fixed are closed.
 
 The Admin can set any status at any time, with an optional note (up to 2,000 characters) that the reporter sees (`BugStatusDialog`, `updateBugReport`). Statuses are stored in English (`BUG_REPORT_STATUSES`) and translated only for display. Nobody deletes a report. When the reporter's account is deleted, the report stays and shows "Deleted user".
 
@@ -52,12 +58,12 @@ The Admin can set any status at any time, with an optional note (up to 2,000 cha
 
 `/bug-reports` (`app/bug-reports/page.tsx`) is one page for everyone signed in:
 
-- **The Admin** sees every report from every org (`getBugReports`), filtered by status (`?status=Reported|Rejected|Fixed|all`, Reported by default). Each report shows who sent it and from which org, the page and browser, and the screenshots.
+- **The Admin** sees every report from every org (`getBugReports`), filtered by status (`?status=Reported|Acknowledged|Rejected|Fixed|all`, Reported by default). Each report shows who sent it and from which org, the page and browser, and the screenshots.
 - **Everyone else** sees only the reports they sent (`getMyBugReports`, by `reporter_guid`): status, description, screenshots and the Admin's note.
 
 This is the one read that isn't scoped by `user.organizationGuid` (see [organizations](organizations.md)). A reporter's read is narrower than the org (only their own rows), and the Admin's is Admin only.
 
-The Admin's dashboard has a **Reported bugs** card with the open count and the five newest open reports (`getOpenBugReports`, `BugReportsSection`; see [dashboard](dashboard.md)). If loading them fails, the page and the card still render, and the card says so.
+The Admin's dashboard has a **Reported bugs** card with the open count and the five newest open (Reported or Acknowledged) reports (`getOpenBugReports`, `BugReportsSection`; see [dashboard](dashboard.md)). If loading them fails, the page and the card still render, and the card says so.
 
 ## Flow: reporting a bug
 
