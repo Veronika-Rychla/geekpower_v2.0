@@ -22,6 +22,7 @@ export {
 } from "./announcements";
 export {
   createBugReport,
+  discardBugScreenshots,
   updateBugReport,
   type BugReportInput,
   type BugStatusInput,

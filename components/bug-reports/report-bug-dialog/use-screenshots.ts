@@ -6,6 +6,7 @@ import {
 } from "@/components/markdown-editor/upload-image";
 import { useDictionary } from "@/components/i18n-provider";
 import { BUG_SCREENSHOTS_MAX_COUNT } from "@/lib/types";
+import { useUnsentUploads } from "./use-unsent-uploads";
 
 export interface Screenshot {
   key: number;
@@ -15,15 +16,25 @@ export interface Screenshot {
   url: string | null;
 }
 
-/** Screenshots picked in the report form, uploaded to Cloudinary right away. */
+/**
+ * Screenshots picked in the report form, uploaded to Cloudinary right away. Ones removed,
+ * or left when the form closes unsent, are deleted again.
+ */
 export function useScreenshots() {
   const t = useDictionary().markdownEditor;
   const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
   const [error, setError] = useState<string | null>(null);
   const counter = useRef(0);
+  const unsent = useUnsentUploads();
+
+  function drop(key: number) {
+    setScreenshots((list) => list.filter((shot) => shot.key !== key));
+  }
 
   function remove(key: number) {
-    setScreenshots((list) => list.filter((shot) => shot.key !== key));
+    const url = screenshots.find((shot) => shot.key === key)?.url;
+    if (url) unsent.removed(url);
+    drop(key);
   }
 
   async function upload(file: File) {
@@ -32,11 +43,12 @@ export function useScreenshots() {
     setScreenshots((list) => [...list, { key, src: preview, url: null }]);
     try {
       const url = await uploadImage(file, "bug-reports", t);
+      unsent.uploaded(url);
       setScreenshots((list) =>
         list.map((shot) => (shot.key === key ? { key, src: url, url } : shot)),
       );
     } catch (uploadError) {
-      remove(key);
+      drop(key);
       setError(
         `${file.name}: ${uploadError instanceof Error ? uploadError.message : t.uploadFailed}`,
       );
@@ -52,12 +64,15 @@ export function useScreenshots() {
     images.slice(0, Math.max(room, 0)).forEach((file) => void upload(file));
   }
 
-  function reset() {
-    setScreenshots([]);
-    setError(null);
-  }
-
   const uploading = screenshots.some((shot) => shot.url === null);
   const urls = screenshots.flatMap((shot) => (shot.url ? [shot.url] : []));
-  return { screenshots, error, uploading, urls, add, remove, reset };
+  return {
+    screenshots,
+    error,
+    uploading,
+    urls,
+    add,
+    remove,
+    markSent: unsent.markSent,
+  };
 }
